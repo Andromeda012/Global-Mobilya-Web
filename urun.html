@@ -567,7 +567,10 @@ function renderProduct(p) {
         document.getElementById('mainPhoto').style.display = 'none';
         const mv = document.createElement('model-viewer');
         mv.id = 'prodModelViewer3D';
-        mv.setAttribute('src', p.model_3d_url);
+        const safe3dSrc = String(p.model_3d_url || '').startsWith('https://cdn.globalkapakmobilya.com/')
+          ? 'https://erp.globalkapakmobilya.com/r2/' + String(p.model_3d_url).slice('https://cdn.globalkapakmobilya.com/'.length)
+          : p.model_3d_url;
+        mv.setAttribute('src', safe3dSrc);
         mv.setAttribute('alt', title);
         mv.setAttribute('ar', '');
         mv.setAttribute('ar-modes', 'webxr scene-viewer quick-look');
