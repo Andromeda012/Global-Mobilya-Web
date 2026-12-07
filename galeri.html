@@ -947,7 +947,8 @@ function renderIndependentHub() {
       </div>
     ` : '';
 
-    const photosHtml = _galPhotos.filter(ph => ph && ph.anasayfada_goster !== false).length ? `
+    const cleanPhotos = _galPhotos.filter(ph => ph && ph.anasayfada_goster !== false && !/galeri-resimleri\/galeri[123]\.png$/i.test(String(ph.resim || '')));
+    const photosHtml = cleanPhotos.length ? `
       <div style="margin-top:52px;">
         <div class="gal-sec-head hg-reveal" style="margin-bottom:24px;">
           <div>
@@ -956,10 +957,10 @@ function renderIndependentHub() {
           </div>
         </div>
         <div class="indep-hub-grid">
-          ${_galPhotos.filter(ph => ph && ph.anasayfada_goster !== false).map((ph, idx) => `
+          ${cleanPhotos.map((ph, idx) => `
             <article class="indep-item-card hg-reveal" data-delay="${idx * 50}" onclick="openLightbox('${esc(ph.resim || '')}','${esc(ph.baslik || ph.slug || '')}')">
               <div class="ii-thumb" style="cursor:zoom-in;">
-                <img src="${esc(ph.resim || 'resim/logo.png')}" alt="${esc(ph.baslik || ph.slug || '')}" loading="lazy">
+                <img src="${esc(ph.resim || 'resim/logo.png')}" alt="${esc(ph.baslik || ph.slug || '')}" loading="lazy" onerror="this.closest('article')?.remove()">
                 <span class="ii-badge">${esc(ph.kategori || 'Vitrin')}</span>
               </div>
               <div class="ii-body">

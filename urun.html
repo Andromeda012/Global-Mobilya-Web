@@ -303,7 +303,7 @@ img { max-width: 100%; height: auto; display: block; }
 <div class="breadcrumb">
   <a href="index.html">Ana Sayfa</a>
   <span>›</span>
-  <a href="galeri.html">Galeri &amp; Bağımsız Ürünler</a>
+  <a href="galeri.html" id="bcParentLink">Galeri &amp; Bağımsız Ürünler</a>
   <span>›</span>
   <strong id="bcProductTitle">Ürün</strong>
 </div>
@@ -330,6 +330,8 @@ img { max-width: 100%; height: auto; display: block; }
     <h1 class="product-title" id="prodTitle">Ürün Yükleniyor...</h1>
     <div class="product-sku" id="prodSku"></div>
     <p class="product-desc" id="prodDesc"></p>
+
+    <div id="prodFeaturesList" style="display:none; flex-wrap:wrap; gap:8px; margin-bottom:20px;"></div>
 
     <!-- TEKNİK ÖZELLİKLER -->
     <div class="specs-box">
@@ -372,8 +374,8 @@ img { max-width: 100%; height: auto; display: block; }
       </a>
     </div>
 
-    <div style="font-size:12px; color:var(--text-muted); border-top:1px solid var(--border); padding-top:16px;">
-      ✦ <strong>Not:</strong> İlgilendiğiniz modelin gardırop genişliği, ayna ölçüsü veya raf düzeni oda planınıza göre milimetrik olarak üretilebilir.
+    <div id="prodCategoryNote" style="font-size:12px; color:var(--text-muted); border-top:1px solid var(--border); padding-top:16px; padding-right:150px;">
+      ✦ <strong>Not:</strong> İlgilendiğiniz modelin genişliği, yüksekliği ve iç raf düzeni oda planınıza göre milimetrik olarak üretilebilir.
     </div>
   </div>
 
@@ -422,6 +424,11 @@ img { max-width: 100%; height: auto; display: block; }
 <script>
 let currentProduct = null;
 let currentPhotos = [];
+let selectedSwatchName = '';
+
+function isLegacyKapak(txt) {
+  return /(membran|\bmdf\b|vakum\s*pres)/i.test(String(txt || ''));
+}
 
 async function loadProductDetail() {
   const params = new URLSearchParams(window.location.search);
@@ -429,6 +436,7 @@ async function loadProductDetail() {
 
   if (!slug) {
     document.getElementById('prodTitle').textContent = 'Ürün bulunamadı';
+    document.getElementById('prodDesc').textContent = 'İstenen model kodu geçersiz veya yayından kaldırılmış olabilir.';
     return;
   }
 
@@ -437,14 +445,14 @@ async function loadProductDetail() {
     p = await window.GKM_SUPABASE.getProductBySlug(slug);
   }
 
-  if (!p) {
-    // Fallback: look in getProducts()
+  if (!p && window.GKM_SUPABASE?.getProducts) {
     const all = await window.GKM_SUPABASE.getProducts();
     p = (all || []).find(item => item.slug === slug || item.id === slug);
   }
 
   if (!p) {
     document.getElementById('prodTitle').textContent = 'Ürün bulunamadı';
+    document.getElementById('prodDesc').innerHTML = 'Bu model şu anda katalogda bulunmuyor. <a href="koleksiyon.html" style="color:var(--walnut);font-weight:700;text-decoration:underline;">Koleksiyonlara Dön →</a>';
     return;
   }
 
@@ -453,33 +461,86 @@ async function loadProductDetail() {
 }
 
 function renderProduct(p) {
-  const title = p.title || p.baslik || 'Mobilya';
+  const escTxt = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const rawTitle = p.title || p.baslik || 'Mobilya';
+  const pieceRoleLabel = /kucuk-kahve/i.test(p.slug || '') ? 'Küçük Boy Modül'
+    : /orta-kahve/i.test(p.slug || '') ? 'Orta Boy Modül'
+    : /buyuk-kahve/i.test(p.slug || '') ? 'Büyük Boy Modül'
+    : '';
+  const title = (pieceRoleLabel && !rawTitle.toLowerCase().includes(pieceRoleLabel.toLowerCase()))
+    ? `${rawTitle} — ${pieceRoleLabel}`
+    : rawTitle;
+
   document.title = `${title} | Global Mobilya`;
   document.getElementById('bcProductTitle').textContent = title;
   document.getElementById('prodTitle').textContent = title;
   document.getElementById('prodSku').textContent = p.sku ? `MODEL KODU: ${p.sku}` : '';
-  document.getElementById('prodDesc').textContent = p.aciklama || p.description || p.ozellikler || '';
 
-  if (p.olculer || p.dimensions) {
-    document.getElementById('specDimensions').textContent = p.olculer || p.dimensions;
+  const descCandidate = p.kisa_aciklama || p.aciklama || p.description || '';
+  document.getElementById('prodDesc').textContent = !isLegacyKapak(descCandidate)
+    ? descCandidate
+    : 'Atölyemizde 1. sınıf E1 ahşap gövde ve özel mimari işçilikle mekânınızın ölçülerine göre üretilir.';
+
+  // Özellikleri ham virgüllü metin yerine şık etiketler olarak bas
+  const rawFeats = Array.isArray(p.ozellikler)
+    ? p.ozellikler
+    : (typeof p.ozellikler === 'string' ? p.ozellikler.split(/[\n,]/) : []);
+  const cleanFeats = rawFeats
+    .map(f => String(f || '').trim())
+    .filter(f => f && !isLegacyKapak(f));
+  const featBox = document.getElementById('prodFeaturesList');
+  if (featBox && cleanFeats.length) {
+    featBox.style.display = 'flex';
+    featBox.innerHTML = cleanFeats.slice(0, 8).map(f =>
+      `<span style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:var(--ivory);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text-charcoal);">✦ ${escTxt(f)}</span>`
+    ).join('');
+  }
+
+  // Gerçek ölçüler (dimensions / olculer / body)
+  const bodyStr = String(p.body || '').trim();
+  const bodyLooksLikeDim = bodyStr.length > 0 && bodyStr.length <= 42 && /\d/.test(bodyStr);
+  const resolvedDims = p.dimensions || p.olculer || (bodyLooksLikeDim ? bodyStr : '');
+  if (resolvedDims) {
+    document.getElementById('specDimensions').textContent = resolvedDims.includes('cm') ? resolvedDims : `${resolvedDims} cm`;
   }
   if (p.malzeme || p.material) {
     document.getElementById('specMaterial').textContent = p.malzeme || p.material;
   }
 
-  // Linked collection check using live user collections
-  const lowerTitle = title.toLowerCase();
-  if (window.GKM_SUPABASE?.getCollections) {
+  // Kategoriye uygun dipnot
+  const noteEl = document.getElementById('prodCategoryNote');
+  const lowerAll = `${title} ${p.kategori || ''} ${p.slug || ''}`.toLowerCase();
+  if (noteEl) {
+    if (lowerAll.includes('kahve')) {
+      noteEl.innerHTML = '✦ <strong>Not:</strong> Kahve köşesi modülünün genişliği, barista tezgâh yüksekliği, vitrin aydınlatması ve iç raf düzeni mekânınıza göre milimetrik olarak uyarlanabilir.';
+    } else if (lowerAll.includes('dolap') || lowerAll.includes('portmanto')) {
+      noteEl.innerHTML = '✦ <strong>Not:</strong> Dolap ve modül genişliği, tavan yüksekliği, askı ve iç çekmece düzeni oda planınıza göre özel ölçü üretilebilir.';
+    }
+  }
+
+  // Linked collection check + dinamik Breadcrumb
+  const applyLinkedCollection = (matched) => {
+    if (!matched) return;
+    document.getElementById('colLinkedBadgeWrap').style.display = 'block';
+    document.getElementById('colLinkedName').textContent = matched.name;
+    document.getElementById('colLinkedBadge').href = `koleksiyon.html?id=${encodeURIComponent(matched.slug)}`;
+    const bcParent = document.getElementById('bcParentLink');
+    if (bcParent) {
+      bcParent.textContent = matched.name || 'Koleksiyonlar';
+      bcParent.href = `koleksiyon.html?id=${encodeURIComponent(matched.slug)}`;
+    }
+  };
+
+  if (p.parent_collection) {
+    applyLinkedCollection(p.parent_collection);
+  } else if (window.GKM_SUPABASE?.getCollections) {
+    const lowerTitle = rawTitle.toLowerCase();
     window.GKM_SUPABASE.getCollections().then(cols => {
       const matched = (cols || []).find(c => {
         const pieceMatch = Array.isArray(c.pieces) && c.pieces.some(pc => pc.slug === p.slug);
         return pieceMatch || lowerTitle.includes((c.name || '').toLowerCase());
       });
-      if (matched) {
-        document.getElementById('colLinkedBadgeWrap').style.display = 'block';
-        document.getElementById('colLinkedName').textContent = matched.name;
-        document.getElementById('colLinkedBadge').href = `koleksiyon.html?id=${encodeURIComponent(matched.slug)}`;
-      }
+      applyLinkedCollection(matched);
     }).catch(() => {});
   }
 
@@ -552,15 +613,16 @@ function renderProduct(p) {
         'bronz': '#8D6E63',
         'adaçayı': '#81C784'
       };
+      selectedSwatchName = list[0] || '';
       document.getElementById('swatchesGrid').innerHTML = list.map((c, i) => {
-        let dotCol = '#A1887F';
+        let dotCol = /^#[0-9a-f]{3,8}$/i.test(c) ? c : '#A1887F';
         for (let k in colorDots) {
           if (c.toLowerCase().includes(k)) dotCol = colorDots[k];
         }
         return `
-          <div class="swatch-chip ${i===0?'active':''}">
+          <div class="swatch-chip ${i===0?'active':''}" onclick="selectSwatchChip('${escTxt(c)}', this)">
             <span class="swatch-circle" style="background:${dotCol};"></span>
-            <span>${c}</span>
+            <span>${escTxt(c)}</span>
           </div>
         `;
       }).join('');
@@ -568,12 +630,22 @@ function renderProduct(p) {
   }
 
   // WhatsApp
-  const waMsg = encodeURIComponent(`Merhaba Global Mobilya, "${title}" modeli hakkında detaylı bilgi ve özel ölçü fiyatı almak istiyorum.`);
+  const waMsg = encodeURIComponent(`Merhaba Global Mobilya, "${title}" modeli${selectedSwatchName ? ` (${selectedSwatchName})` : ''} hakkında detaylı bilgi ve özel ölçü fiyatı almak istiyorum.`);
   const waUrl = `https://wa.me/905050151035?text=${waMsg}`;
   const prodWa = document.getElementById('prodWaBtn');
   if (prodWa) prodWa.href = waUrl;
   const navWa = document.getElementById('navWaBtn');
   if (navWa) navWa.href = waUrl;
+}
+
+function selectSwatchChip(colorName, el) {
+  selectedSwatchName = colorName || '';
+  document.querySelectorAll('#swatchesGrid .swatch-chip').forEach(ch => ch.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const title = document.getElementById('prodTitle')?.textContent || 'Mobilya';
+  const waMsg = encodeURIComponent(`Merhaba Global Mobilya, "${title}" modeli (${selectedSwatchName}) hakkında detaylı bilgi ve özel ölçü fiyatı almak istiyorum.`);
+  const prodWa = document.getElementById('prodWaBtn');
+  if (prodWa) prodWa.href = `https://wa.me/905050151035?text=${waMsg}`;
 }
 
 function changePhoto(url, el) {
@@ -583,9 +655,8 @@ function changePhoto(url, el) {
 }
 
 function openQuoteModal() {
-  if (currentProduct) {
-    document.getElementById('q_model').value = currentProduct.title || currentProduct.baslik || 'Özel Mobilya';
-  }
+  const baseTitle = document.getElementById('prodTitle')?.textContent || currentProduct?.title || currentProduct?.baslik || 'Özel Mobilya';
+  document.getElementById('q_model').value = selectedSwatchName ? `${baseTitle} — ${selectedSwatchName}` : baseTitle;
   document.getElementById('quoteSuccess').style.display = 'none';
   document.getElementById('quoteForm').style.display = 'block';
   document.getElementById('prodQuoteModal').classList.add('open');

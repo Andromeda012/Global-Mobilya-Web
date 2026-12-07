@@ -49,8 +49,8 @@
 
   const R2_CDN_BASE = 'https://cdn.globalkapakmobilya.com';
   const B2C_API_ENDPOINTS = [
-    'https://erp.globalkapakmobilya.com/api/b2c-public',
-    'https://insta-deployment-rho.vercel.app/api/b2c-public'
+    'https://erp.globalkapakmobilya.com/api/b2c-public?site=mobilya',
+    'https://insta-deployment-rho.vercel.app/api/b2c-public?site=mobilya'
   ];
   let cachedB2CPublicPayload = null;
   let cachedCmsPromise = null;
@@ -442,17 +442,61 @@
 
     async getProductBySlug(slug) {
       if (!slug) return null;
-      const data = await restSelect(`products?select=*&slug=eq.${encodeURIComponent(slug)}&limit=1`);
-      if (Array.isArray(data) && data.length > 0) {
-        const item = data[0];
-        return {
-          ...item,
-          id: item.slug,
-          title: item.title || item.baslik || item.slug,
-          ana_resim: normalizeMediaUrl(item.ana_resim, 'resim/logo.png')
-        };
+      const [data, unified] = await Promise.all([
+        restSelect(`products?select=*&slug=eq.${encodeURIComponent(slug)}&limit=1`),
+        fetchUnifiedB2CPublicCatalog().catch(() => null)
+      ]);
+
+      let extraMeta = null;
+      let parentCol = null;
+      if (unified) {
+        const uProd = (unified.products || []).find(p => p && (p.slug === slug || p.id === slug));
+        if (uProd) extraMeta = uProd;
+        if (!extraMeta && Array.isArray(unified.collections)) {
+          for (const col of unified.collections) {
+            if (col.slug === slug || col.id === slug) {
+              extraMeta = {
+                slug: col.slug,
+                title: col.name,
+                kategori: col.category,
+                kisa_aciklama: col.design_story,
+                ana_resim: col.hero_image_url,
+                renkler: col.color_palette,
+                ozellikler: col.features,
+                model_3d_url: col.model_3d_url || null,
+                model_usdz_url: col.model_usdz_url || null
+              };
+              parentCol = col;
+              break;
+            }
+            const piece = (col.pieces || []).find(pc => pc && pc.slug === slug);
+            if (piece) {
+              extraMeta = {
+                slug: piece.slug,
+                title: piece.name,
+                dimensions: piece.dimensions,
+                ana_resim: piece.image_url,
+                model_3d_url: piece.model_3d_url || col.model_3d_url || null
+              };
+              parentCol = col;
+              break;
+            }
+          }
+        }
       }
-      return null;
+
+      const item = (Array.isArray(data) && data.length > 0) ? data[0] : extraMeta;
+      if (!item) return null;
+      return {
+        ...item,
+        id: item.slug || slug,
+        title: item.title || item.baslik || extraMeta?.title || slug,
+        ana_resim: normalizeMediaUrl(item.ana_resim || extraMeta?.ana_resim, 'resim/logo.png'),
+        dimensions: item.dimensions || item.olculer || extraMeta?.dimensions || '',
+        model_3d_url: item.model_3d_url || extraMeta?.model_3d_url || null,
+        model_usdz_url: item.model_usdz_url || extraMeta?.model_usdz_url || null,
+        parent_collection: parentCol
+      };
     },
 
     async getSuppliers() {
