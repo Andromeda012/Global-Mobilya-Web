@@ -8,10 +8,8 @@
  * - Pulsing Hotspot rings (.hg-hotspot-ring)
  */
 (function (global) {
-  const prefersReduced = () =>
-    typeof window !== 'undefined' &&
-    window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Showcase animations stay enabled consistently across Windows Visual Effects / Battery Saver settings
+  const prefersReduced = () => false;
 
   let _revealObserver = null;
 

@@ -97,14 +97,23 @@ function buildProceduralCloudTextures() {
   };
 
   _cachedCloudUrls = {
-    // Arka katman: geniş, yumuşak atmosferik kümülüs örtüsü (yüksek yoğunluk -> sıfır boşluk)
-    back: makeLayer(360, 220, 11, 3, 2, 0.24, 0.68, 198, 224, 250),
-    // Orta katman: detaylı kabarık bulut denizleri
-    mid: makeLayer(360, 220, 37, 4, 3, 0.3, 0.72, 212, 232, 252),
-    // Ön katman: belirgin güneş aydınlatmalı yakın bulut kırpıntıları
-    front: makeLayer(320, 200, 73, 5, 4, 0.36, 0.76, 226, 240, 255),
+    // GPU-friendly kompakt dokular: bilinear yukarı ölçekleme yumuşak bulut kenarı verir ve CPU yükünü ~5x azaltır
+    back: makeLayer(160, 100, 11, 3, 2, 0.24, 0.68, 198, 224, 250),
+    mid: makeLayer(160, 100, 37, 4, 3, 0.3, 0.72, 212, 232, 252),
+    front: makeLayer(144, 90, 73, 5, 4, 0.36, 0.76, 226, 240, 255),
   };
   return _cachedCloudUrls;
+}
+
+if (typeof window !== 'undefined') {
+  const prewarmClouds = () => {
+    try { buildProceduralCloudTextures(); } catch (_) {}
+  };
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(prewarmClouds, { timeout: 1200 });
+  } else {
+    setTimeout(prewarmClouds, 450);
+  }
 }
 
 const SYMMETRIC_EASE = [0.32, 0, 0.68, 1];

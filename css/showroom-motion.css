@@ -529,26 +529,24 @@
   .hg-mobile-drawer { display: none !important; }
 }
 
-/* ── 4. BLUR-UP STAGGER REVEAL (BIDIRECTIONAL HG & MILES SIGNATURE) ── */
+/* ── 4. SILKY GPU STAGGER REVEAL (BIDIRECTIONAL HG & MILES SIGNATURE) ── */
 .hg-reveal {
   opacity: 0;
-  transform: translateY(52px) scale(0.96);
-  filter: blur(10px);
+  transform: translate3d(0, 44px, 0) scale(0.965);
   transition:
-    opacity 950ms var(--ease-hg),
-    transform 950ms var(--ease-hg),
-    filter 950ms var(--ease-hg);
-  will-change: opacity, transform, filter;
+    opacity 880ms var(--ease-hg),
+    transform 880ms var(--ease-hg);
+  will-change: opacity, transform;
 }
 
 .hg-reveal[data-exit="top"]:not(.revealed) {
-  transform: translateY(-44px) scale(0.96);
+  transform: translate3d(0, -38px, 0) scale(0.965);
 }
 
 .hg-reveal.revealed {
   opacity: 1;
-  transform: none;
-  filter: none;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
 }
 
 /* ── 4B. MILES RADIAL ORBIT SERVICES / PRINCIPLES ("WHAT I DO BEST") ── */
@@ -603,22 +601,20 @@
   gap: 16px;
   box-shadow: 0 18px 42px -24px rgba(42, 41, 37, 0.32);
   opacity: 0;
-  filter: blur(10px);
-  transform: translate(var(--orbit-dx, 0px), var(--orbit-dy, 0px)) scale(0.82);
+  transform: translate3d(var(--orbit-dx, 0px), var(--orbit-dy, 0px), 0) scale(0.84);
   transition:
-    opacity 1000ms var(--ease-hg),
-    transform 1050ms var(--ease-hg),
-    filter 900ms var(--ease-hg),
+    opacity 920ms var(--ease-hg),
+    transform 960ms var(--ease-hg),
     box-shadow 350ms ease,
     border-color 350ms ease;
-  will-change: opacity, transform, filter;
+  will-change: opacity, transform;
   z-index: 2;
 }
 
 .miles-orbit-stage.orbit-open .miles-orbit-card {
   opacity: 1;
-  filter: none;
-  transform: translate(0, 0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
 }
 
 .miles-orbit-stage.orbit-open .miles-orbit-card:hover {
@@ -1214,16 +1210,12 @@
   flex-shrink: 0;
 }
 
+/* Consistent GPU-accelerated transitions across all Windows Animation/Power profiles */
 @media (prefers-reduced-motion: reduce) {
   .hg-reveal,
   .miles-wave-inner,
   .hg-cat-panel,
   .btn-hg-wipe::before {
-    transition: none !important;
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
-    clip-path: none !important;
+    transition-duration: 720ms;
   }
 }

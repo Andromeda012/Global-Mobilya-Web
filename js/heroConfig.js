@@ -309,6 +309,7 @@ function enrichModulesFromPieces(modules, collection) {
       label: validName,
       dimensions: dims && !isLegacyKapak(dims) ? dims : baseMod.dimensions,
       link: matched.slug ? `urun.html?id=${encodeURIComponent(matched.slug)}` : baseMod.link,
+      pieceImageUrl: matched.image_url || collection.hero_image_url || '',
     };
   });
 }

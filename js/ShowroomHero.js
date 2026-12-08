@@ -21,10 +21,34 @@ import { resolveCollectionSceneConfig } from './heroConfig.js';
 const h = React.createElement;
 const STAGE_ENTRIES = new Map();
 const PRELOADED_URLS = new Set();
+let _urunPrefetched = false;
 let _collectionsList = [];
 let _activeSlug = '';
 let _exitingSlug = '';
 let _flightDelaySec = 0.06;
+
+function preloadDetailIntent(item, fallbackImg = '') {
+  if (typeof document === 'undefined') return;
+  if (!_urunPrefetched) {
+    _urunPrefetched = true;
+    try {
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = 'urun.html';
+      link.as = 'document';
+      document.head.appendChild(link);
+    } catch (_) {}
+  }
+  const imgUrl = item?.pieceImageUrl || fallbackImg || '';
+  if (imgUrl && !PRELOADED_URLS.has(imgUrl) && typeof Image !== 'undefined') {
+    PRELOADED_URLS.add(imgUrl);
+    try {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = imgUrl;
+    } catch (_) {}
+  }
+}
 
 function preloadSceneAssets(scene) {
   if (!scene || typeof Image === 'undefined') return;
@@ -118,7 +142,11 @@ function InteractiveHotspotZone({ item, isActive, isDimmed, onActivate, onDeacti
         height: `${item.heightPct}%`,
         zIndex: isActive ? 48 : 42,
       },
-      onMouseEnter: () => onActivate(item.id),
+      onMouseEnter: () => {
+        preloadDetailIntent(item);
+        onActivate(item.id);
+      },
+      onTouchStart: () => preloadDetailIntent(item),
       onMouseLeave: () => onDeactivate(item.id),
       onClick: (e) => {
         e.stopPropagation();
@@ -329,7 +357,11 @@ function CollectionShowcaseStage({ scene, phase, activationKey, flightDelaySec =
                     key: `dock-${mod.id}`,
                     href: mod.link,
                     className: `scase-dock-pill${hoveredId === mod.id ? ' is-active' : ''}`,
-                    onMouseEnter: () => setHoveredId(mod.id),
+                    onMouseEnter: () => {
+                      preloadDetailIntent(mod, scene.finalMaster?.src || '');
+                      setHoveredId(mod.id);
+                    },
+                    onTouchStart: () => preloadDetailIntent(mod, scene.finalMaster?.src || ''),
                     onMouseLeave: () => setHoveredId(null),
                   },
                   h('strong', null, mod.label),

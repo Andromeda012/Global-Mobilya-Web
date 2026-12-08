@@ -52,25 +52,69 @@
     'https://erp.globalkapakmobilya.com/api/b2c-public?site=mobilya',
     'https://insta-deployment-rho.vercel.app/api/b2c-public?site=mobilya'
   ];
+  const B2C_CACHE_KEY = 'gkm_b2c_public_v1';
+  const CMS_CACHE_KEY = 'gkm_cms_bundle_v1';
+  const CACHE_SOFT_TTL_MS = 90 * 1000;
+  const CACHE_HARD_TTL_MS = 20 * 60 * 1000;
   let cachedB2CPublicPayload = null;
+  let inflightUnifiedPromise = null;
   let cachedCmsPromise = null;
   const CMS_KEYS = ['anasayfa_v2', 'koleksiyon_sayfasi', 'galeri_sayfasi', 'iletisim_sayfasi', 'hakkimizda', 'genel'];
 
+  function readSessionCache(key, maxAgeMs) {
+    try {
+      if (typeof sessionStorage === 'undefined') return null;
+      const raw = sessionStorage.getItem(key);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.ts || !parsed.data) return null;
+      const age = Date.now() - Number(parsed.ts);
+      if (age > maxAgeMs) return null;
+      return { data: parsed.data, isStale: age > CACHE_SOFT_TTL_MS };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeSessionCache(key, data) {
+    try {
+      if (typeof sessionStorage === 'undefined' || !data) return;
+      sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+    } catch (_) {}
+  }
+
+  function fetchUnifiedFromNetwork() {
+    if (inflightUnifiedPromise) return inflightUnifiedPromise;
+    inflightUnifiedPromise = (async () => {
+      for (const ep of B2C_API_ENDPOINTS) {
+        try {
+          const res = await fetch(ep, { method: 'GET', cache: 'default' });
+          if (res.ok) {
+            const json = await res.json();
+            if (json && json.ok) {
+              cachedB2CPublicPayload = json;
+              writeSessionCache(B2C_CACHE_KEY, json);
+              return json;
+            }
+          }
+        } catch (_) {}
+      }
+      return null;
+    })().finally(() => {
+      inflightUnifiedPromise = null;
+    });
+    return inflightUnifiedPromise;
+  }
+
   async function fetchUnifiedB2CPublicCatalog() {
     if (cachedB2CPublicPayload) return cachedB2CPublicPayload;
-    for (const ep of B2C_API_ENDPOINTS) {
-      try {
-        const res = await fetch(ep, { method: 'GET', cache: 'no-cache' });
-        if (res.ok) {
-          const json = await res.json();
-          if (json && json.ok) {
-            cachedB2CPublicPayload = json;
-            return json;
-          }
-        }
-      } catch (_) {}
+    const stored = readSessionCache(B2C_CACHE_KEY, CACHE_HARD_TTL_MS);
+    if (stored?.data) {
+      cachedB2CPublicPayload = stored.data;
+      if (stored.isStale) fetchUnifiedFromNetwork().catch(() => {});
+      return cachedB2CPublicPayload;
     }
-    return null;
+    return fetchUnifiedFromNetwork();
   }
 
   function normalizeMediaUrl(url, fallback = 'resim/logo.png') {
@@ -450,14 +494,11 @@
 
     async getProductBySlug(slug) {
       if (!slug) return null;
-      const [data, unified] = await Promise.all([
-        restSelect(`products?select=*&slug=eq.${encodeURIComponent(slug)}&limit=1`),
-        fetchUnifiedB2CPublicCatalog().catch(() => null)
-      ]);
 
-      let extraMeta = null;
-      let parentCol = null;
-      if (unified) {
+      const extractFromUnified = (unified) => {
+        let extraMeta = null;
+        let parentCol = null;
+        if (!unified) return { extraMeta, parentCol };
         const uProd = (unified.products || []).find(p => p && (p.slug === slug || p.id === slug));
         if (uProd) extraMeta = uProd;
         if (!extraMeta && Array.isArray(unified.collections)) {
@@ -484,6 +525,7 @@
                 : (Array.isArray(piece.galeri) ? piece.galeri : [piece.image_url].filter(Boolean));
               extraMeta = {
                 slug: piece.slug,
+                sku: piece.sku || '',
                 title: piece.name,
                 dimensions: piece.dimensions,
                 ana_resim: piece.image_url,
@@ -500,6 +542,17 @@
             }
           }
         }
+        return { extraMeta, parentCol };
+      };
+
+      // 1. Önce önbellekli B2C katalogdan kontrol et (sayfa geçişinde ~0ms!)
+      const unified = await fetchUnifiedB2CPublicCatalog().catch(() => null);
+      let { extraMeta, parentCol } = extractFromUnified(unified);
+
+      // Sadece katalogda yoksa veya ek alan gerekiyorsa canlı Supabase REST sorgusu çalıştır
+      let data = null;
+      if (!extraMeta) {
+        data = await restSelect(`products?select=*&slug=eq.${encodeURIComponent(slug)}&limit=1`);
       }
 
       const item = (Array.isArray(data) && data.length > 0) ? data[0] : extraMeta;
@@ -583,6 +636,16 @@
     async getCmsBundle() {
       if (!cachedCmsPromise) {
         cachedCmsPromise = (async () => {
+          const stored = readSessionCache(CMS_CACHE_KEY, CACHE_HARD_TTL_MS);
+          if (stored?.data) {
+            if (stored.isStale) fetchUnifiedFromNetwork().catch(() => {});
+            return stored.data;
+          }
+          const pub = await fetchUnifiedB2CPublicCatalog().catch(() => null);
+          if (pub?.cms && typeof pub.cms === 'object' && Object.keys(pub.cms).length) {
+            writeSessionCache(CMS_CACHE_KEY, pub.cms);
+            return pub.cms;
+          }
           const out = {};
           try {
             const rows = await restSelect(`site_settings?key=in.(${CMS_KEYS.join(',')})&select=key,data`);
@@ -592,12 +655,7 @@
               }
             }
           } catch (_) {}
-          if (!Object.keys(out).length) {
-            const pub = await fetchUnifiedB2CPublicCatalog().catch(() => null);
-            if (pub?.cms && typeof pub.cms === 'object') {
-              Object.assign(out, pub.cms);
-            }
-          }
+          if (Object.keys(out).length) writeSessionCache(CMS_CACHE_KEY, out);
           return out;
         })();
       }
