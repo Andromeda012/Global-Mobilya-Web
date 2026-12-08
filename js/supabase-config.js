@@ -336,6 +336,13 @@
       const primaryEmail = clerkUser?.primaryEmailAddress?.emailAddress || quoteData.email || null;
       const fullName = String(quoteData.name || quoteData.full_name || [clerkUser?.firstName, clerkUser?.lastName].filter(Boolean).join(' ') || '').trim();
       const phone = String(quoteData.phone || clerkUser?.phoneNumbers?.[0]?.phoneNumber || '').trim();
+      const phoneDigits = phone.replace(/\D/g, '');
+      if (!fullName || fullName.length < 2) {
+        throw new Error('Lütfen adınızı ve soyadınızı yazınız.');
+      }
+      if (phoneDigits.length < 10) {
+        throw new Error('Lütfen geçerli bir 10 haneli telefon/WhatsApp numarası giriniz (Örn: 05XX XXX XX XX).');
+      }
       const collectionName = String(quoteData.collection_id || quoteData.collection_name || '').trim();
 
       let token = '';
@@ -420,6 +427,17 @@
       }
 
       const finalRef = apiResult.reference_code || fallbackRef;
+      try {
+        localStorage.setItem('gkm_last_guest_quote', JSON.stringify({
+          name: fullName,
+          phone,
+          email: primaryEmail || '',
+          city: quoteData.city || '',
+          ref: finalRef,
+          collection: collectionName,
+          ts: Date.now()
+        }));
+      } catch (_) {}
       if (window.NOVA_TELEMETRY?.trackEvent) {
         window.NOVA_TELEMETRY.trackEvent('quote_or_order_submitted', {
           reference_code: finalRef,
@@ -436,6 +454,43 @@
         lead: apiResult.lead || null,
         message: apiResult.message || 'Talebiniz alındı! Teklif durumunuzu dilediğiniz zaman bu telefon numarasıyla giriş yaparak takip edebilirsiniz.'
       };
+    },
+
+    getLastGuestQuote() {
+      try {
+        const raw = localStorage.getItem('gkm_last_guest_quote');
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.ts) return null;
+        if (Date.now() - Number(parsed.ts) > 14 * 86400000) return null;
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    },
+
+    getCustomerPrefill() {
+      const cu = window.Clerk?.user || null;
+      const last = this.getLastGuestQuote() || {};
+      const clerkName = cu ? [cu.firstName, cu.lastName].filter(Boolean).join(' ').trim() || cu.username || '' : '';
+      return {
+        name: clerkName || last.name || '',
+        phone: cu?.phoneNumbers?.[0]?.phoneNumber || last.phone || '',
+        email: cu?.primaryEmailAddress?.emailAddress || last.email || '',
+        city: last.city || ''
+      };
+    },
+
+    copyRefCode(ref, btnEl) {
+      if (!ref) return;
+      try {
+        navigator.clipboard?.writeText(String(ref));
+        if (btnEl) {
+          const orig = btnEl.textContent;
+          btnEl.textContent = '✓ Kopyalandı';
+          setTimeout(() => { btnEl.textContent = orig; }, 1800);
+        }
+      } catch (_) {}
     },
 
     /**
@@ -783,8 +838,11 @@
     });
   }
 
-  async function fetchMyLeads({ phone = '' } = {}) {
-    const qs = phone ? `?phone=${encodeURIComponent(phone)}` : '';
+  async function fetchMyLeads({ phone = '', ref = '' } = {}) {
+    const qp = new URLSearchParams();
+    if (phone) qp.set('phone', phone);
+    if (ref) qp.set('reference_code', ref);
+    const qs = qp.toString() ? `?${qp.toString()}` : '';
     return callAuthenticatedCustomerApi(`/api/b2c-my-leads${qs}`, { method: 'GET' });
   }
 

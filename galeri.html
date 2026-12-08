@@ -695,30 +695,62 @@
 </div>
 
 <!-- Independent Piece Request Modal -->
-<div class="gal-quote-backdrop" id="galQuoteModal" onclick="if(event.target===this) closeGalQuoteModal()">
-  <div class="gal-quote-dialog">
+<div class="gal-quote-backdrop" id="galQuoteModal" onclick="if(event.target===this) closeGalQuoteModal()" style="overflow-y:auto;padding:20px;">
+  <div class="gal-quote-dialog" style="max-height:92vh;overflow-y:auto;">
     <button type="button" onclick="closeGalQuoteModal()" style="position:absolute;top:16px;right:18px;border:1px solid rgba(255,255,255,0.2);border-radius:999px;width:34px;height:34px;background:rgba(255,255,255,0.06);font-size:16px;cursor:pointer;color:#fff;">✕</button>
     <div id="gqFormWrap">
-      <span style="font-size:10.5px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--gal-accent);">Bağımsız Ürün Talebi</span>
-      <h3 id="gqTitle" style="font-family:var(--font-hg-serif);font-size:32px;font-weight:400;margin:6px 0 18px;color:#fff;">Özel Parça Teklifi İste</h3>
+      <span style="font-size:10.5px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--gal-accent);">Bağımsız Ürün Konsiyerj Talebi</span>
+      <h3 id="gqTitle" style="font-family:var(--font-hg-serif);font-size:30px;font-weight:400;margin:6px 0 14px;color:#fff;">Özel Parça Teklifi İste</h3>
+
+      <div class="gkm-qm-summary" id="gqSummary">
+        <img id="gqThumb" class="gkm-qm-thumb" src="resim/showroom/hero_portmanto_entry.jpg" alt="" style="display:none;">
+        <div>
+          <strong id="gqItemName" style="display:block;font-size:15px;color:#fff;">Özel Üretim Mobilya</strong>
+          <span id="gqItemMeta" style="font-size:12px;color:rgba(247,245,240,0.68);">Özel ölçü & atölye imalatı</span>
+        </div>
+      </div>
+
+      <span class="gkm-qm-label">Ölçü & Projelendirme</span>
+      <div class="gkm-qm-chips" id="gqDimChips">
+        <button type="button" class="gkm-qm-chip active" data-val="Standart Ölçü" onclick="selectGalQmChip('dim', this)">Standart Ölçü</button>
+        <button type="button" class="gkm-qm-chip" data-val="Duvara Özel Ölçü" onclick="selectGalQmChip('dim', this)">Duvara Özel Ölçü</button>
+        <button type="button" class="gkm-qm-chip" data-val="Yerinde Keşif Talebi" onclick="selectGalQmChip('dim', this)">Yerinde Keşif Talebi</button>
+      </div>
+
+      <span class="gkm-qm-label">Yüzey & Renk Tercihi</span>
+      <div class="gkm-qm-chips" id="gqColorChips">
+        <button type="button" class="gkm-qm-chip active" data-val="Görseldeki Tasarım" onclick="selectGalQmChip('color', this)">Görseldeki Tasarım</button>
+        <button type="button" class="gkm-qm-chip" data-val="Mat Lake Özel Renk" onclick="selectGalQmChip('color', this)">Mat Lake Özel Renk</button>
+        <button type="button" class="gkm-qm-chip" data-val="Doğal Ahşap Kaplama" onclick="selectGalQmChip('color', this)">Doğal Ahşap Kaplama</button>
+      </div>
+
       <form onsubmit="submitGalQuote(event)">
         <input type="hidden" id="gq_item" value="Bağımsız Ürün Talebi">
         <input type="text" id="gq_name" class="gal-input" required placeholder="Adınız Soyadınız">
         <input type="tel" id="gq_phone" class="gal-input" required placeholder="Telefon / WhatsApp (05XX XXX XX XX)">
         <input type="text" id="gq_city" class="gal-input" placeholder="İl / İlçe (Örn. İstanbul / Kadıköy)">
-        <textarea id="gq_notes" rows="3" class="gal-input" placeholder="İstediğiniz ürün tipi, genişlik ve renk tercihiniz..."></textarea>
+        <textarea id="gq_notes" rows="2" class="gal-input" placeholder="İstediğiniz ölçü, duvar genişliği ve özel tasarım detayları..."></textarea>
         <button type="submit" id="btnGqSubmit" class="btn-gal-primary" style="width:100%;border-radius:12px;">
           ✦ Talebi Atölyeye İlet →
         </button>
       </form>
     </div>
-    <div id="gqSuccess" style="display:none;text-align:center;padding:18px 0;">
+    <div id="gqSuccess" style="display:none;text-align:center;padding:12px 0;">
       <div style="font-size:34px;color:var(--gal-accent);margin-bottom:8px;">✦</div>
-      <h4 style="font-family:var(--font-hg-serif);font-size:28px;font-weight:400;margin-bottom:8px;color:#fff;">Talebiniz Alındı</h4>
-      <p style="font-size:14px;color:var(--gal-muted);margin-bottom:14px;line-height:1.55;">Talebiniz alındı! Teklif durumunuzu dilediğiniz zaman bu telefon numarasıyla giriş yaparak takip edebilirsiniz.</p>
-      <div id="gqRefCode" style="display:none;margin-bottom:16px;font-family:monospace;font-weight:700;color:var(--gal-accent);font-size:14px;"></div>
+      <h4 style="font-family:var(--font-hg-serif);font-size:28px;font-weight:400;margin-bottom:8px;color:#fff;">Talebiniz Atölyemize İletildi</h4>
+      <p style="font-size:14px;color:var(--gal-muted);margin-bottom:8px;line-height:1.55;">Talebiniz alındı! Teklif durumunuzu bu telefon numarasıyla giriş yaparak dilediğiniz zaman takip edebilirsiniz.</p>
+      <div class="gkm-qm-ref-box" id="gqRefBox" style="display:none;">
+        <span class="gkm-qm-ref-code" id="gqRefCode">GM-2026-0000</span>
+        <button type="button" class="gkm-qm-copy" onclick="window.GKM_SUPABASE?.copyRefCode?.(document.getElementById('gqRefCode').textContent, this)">Kopyala</button>
+      </div>
+      <div class="gkm-qm-steps">
+        <div class="gkm-qm-step done">✓ 1. Talep İletildi</div>
+        <div class="gkm-qm-step">2. Mimari Ön İnceleme</div>
+        <div class="gkm-qm-step">3. Resmî Teklif Panelde</div>
+      </div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <a id="gqTrackBtn" href="/hesabim/tekliflerim" class="gal-tab active" style="text-decoration:none;">Hesabımı Oluştur / Takip Et →</a>
+        <a id="gqTrackBtn" href="/hesabim/tekliflerim" class="gal-tab active" style="text-decoration:none;">Teklifimi Takip Et →</a>
+        <a id="gqWaBtn" href="https://wa.me/905050151035" target="_blank" rel="noopener" class="gal-tab" style="text-decoration:none;background:#25D366;border-color:#25D366;color:#fff;">WhatsApp ile Hızlandır</a>
         <button type="button" class="gal-tab" onclick="closeGalQuoteModal()">Tamam</button>
       </div>
     </div>
@@ -1019,9 +1051,58 @@ function closeLightbox() {
   document.getElementById('lightboxModal').classList.remove('open');
 }
 
+let _gqDims = 'Standart Ölçü';
+let _gqColor = 'Görseldeki Tasarım';
+let _gqCategory = '';
+
+function selectGalQmChip(kind, btn) {
+  const wrap = btn?.closest('.gkm-qm-chips');
+  if (wrap) wrap.querySelectorAll('.gkm-qm-chip').forEach(b => b.classList.remove('active'));
+  btn?.classList.add('active');
+  const val = btn?.dataset?.val || '';
+  if (kind === 'dim') _gqDims = val;
+  if (kind === 'color') _gqColor = val;
+}
+
 function openGalQuoteModal(itemName) {
+  _gqDims = 'Standart Ölçü';
+  _gqColor = 'Görseldeki Tasarım';
+  const prod = (_galProducts || []).find(p => p.title === itemName || (p.title && itemName.includes(p.title))) || null;
+  const sc = Object.values(GAL_CATEGORY_SHOWCASES || {}).find(s => s.title && itemName.includes(s.title))
+    || (_galIndepFilter !== 'ALL' ? GAL_CATEGORY_SHOWCASES[_galIndepFilter] : null);
+  const thumb = prod?.ana_resim || sc?.img || 'resim/showroom/hero_portmanto_entry.jpg';
+  _gqCategory = prod?.kategori || sc?.title || (_galIndepFilter !== 'ALL' ? _galIndepFilter : 'Bağımsız Ürün');
+
   document.getElementById('gqTitle').textContent = `${itemName} — Teklif`;
   document.getElementById('gq_item').value = itemName;
+  document.getElementById('gqItemName').textContent = itemName;
+  document.getElementById('gqItemMeta').textContent = [_gqCategory, prod?.olcu || 'Ölçüye Özel Üretim'].filter(Boolean).join(' · ');
+  const thumbEl = document.getElementById('gqThumb');
+  if (thumbEl) {
+    thumbEl.src = thumb;
+    thumbEl.alt = itemName;
+    thumbEl.style.display = 'block';
+  }
+
+  document.querySelectorAll('#gqDimChips .gkm-qm-chip').forEach((b, i) => b.classList.toggle('active', i === 0));
+  document.querySelectorAll('#gqColorChips .gkm-qm-chip').forEach((b, i) => b.classList.toggle('active', i === 0));
+
+  const prefill = window.GKM_SUPABASE?.getCustomerPrefill?.() || {};
+  const nEl = document.getElementById('gq_name');
+  const pEl = document.getElementById('gq_phone');
+  const cEl = document.getElementById('gq_city');
+  if (nEl && !nEl.value && prefill.name) nEl.value = prefill.name;
+  if (pEl && !pEl.value && prefill.phone) pEl.value = prefill.phone;
+  if (cEl && !cEl.value && prefill.city) cEl.value = prefill.city;
+
+  if (window.NOVA_TELEMETRY?.trackEvent) {
+    window.NOVA_TELEMETRY.trackEvent('quote_modal_opened', {
+      source_page: 'galeri',
+      collection_name: itemName,
+      category: _gqCategory
+    });
+  }
+
   document.getElementById('gqFormWrap').style.display = 'block';
   document.getElementById('gqSuccess').style.display = 'none';
   document.getElementById('galQuoteModal').classList.add('open');
@@ -1050,18 +1131,27 @@ async function submitGalQuote(e) {
         city,
         collection_id: item,
         selected_pieces: [item],
-        notes: `Bağımsız Ürün Talebi: ${item} | Not: ${notes}`
+        dimensions: _gqDims,
+        finish_color: _gqColor,
+        category: _gqCategory,
+        notes: notes || `Bağımsız Ürün Talebi: ${item}`
       });
       refCode = res?.reference_code || '';
     }
     const refEl = document.getElementById('gqRefCode');
+    const refBox = document.getElementById('gqRefBox');
     if (refEl && refCode) {
-      refEl.textContent = 'Referans: ' + refCode;
-      refEl.style.display = 'block';
+      refEl.textContent = refCode;
+      if (refBox) refBox.style.display = 'inline-flex';
     }
     const trackBtn = document.getElementById('gqTrackBtn');
     if (trackBtn) {
       trackBtn.href = `/hesabim/tekliflerim?phone=${encodeURIComponent(phone)}&ref=${encodeURIComponent(refCode)}`;
+    }
+    const waBtn = document.getElementById('gqWaBtn');
+    if (waBtn) {
+      const waMsg = `Merhaba Global Mobilya, ${refCode || 'yeni talep'} referans kodu ile "${item}" (${_gqDims} · ${_gqColor}) için teklif talebi bıraktım. Adım: ${name} (${phone}${city ? ' - ' + city : ''}).${notes ? ' Not: ' + notes : ''}`;
+      waBtn.href = `https://wa.me/905050151035?text=${encodeURIComponent(waMsg)}`;
     }
     document.getElementById('gqFormWrap').style.display = 'none';
     document.getElementById('gqSuccess').style.display = 'block';
