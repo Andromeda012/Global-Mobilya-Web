@@ -104,7 +104,7 @@ img { max-width: 100%; height: auto; display: block; }
   font-weight: 600;
 }
 
-/* ── MAIN PRODUCT SHOWCASE (2 KOLONLU MİMARİ DÜZEN) ── */
+/* ── MAIN PRODUCT SHOWCASE (2 KOLONLU EŞİT YÜKSEKLİK DÜZENİ) ── */
 .product-wrapper {
   position: relative;
   z-index: 2;
@@ -112,24 +112,27 @@ img { max-width: 100%; height: auto; display: block; }
   margin: 0 auto;
   padding: 20px clamp(20px, 4.5vw, 56px) 84px;
   display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-  gap: clamp(32px, 4.5vw, 64px);
-  align-items: start;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: stretch;
 }
 
-/* Sol Kolon: Tam Boy Görünürlüklü Müze Pedestalı */
+/* Sol Kolon: Sağ Kolonla Birebir Eşit Yükseklikli Müze Vitrin Çerçevesi */
 .gallery-sticky {
-  position: sticky;
-  top: 98px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
 }
 .main-photo-card {
   position: relative;
+  flex: 1;
   width: 100%;
-  height: clamp(460px, 68vh, 660px);
-  padding: clamp(18px, 2.5vw, 32px);
+  min-height: 540px;
+  padding: 12px;
   border-radius: 22px;
   background:
-    radial-gradient(circle at 50% 42%, rgba(255, 248, 236, 0.085) 0%, rgba(24, 19, 15, 0.92) 68%, rgba(14, 11, 9, 0.98) 100%);
+    radial-gradient(circle at 50% 42%, rgba(255, 248, 236, 0.085) 0%, rgba(24, 19, 15, 0.94) 72%, rgba(14, 11, 9, 0.98) 100%);
   border: 1px solid var(--prod-border);
   box-shadow: 0 34px 80px -18px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   display: flex;
@@ -139,11 +142,24 @@ img { max-width: 100%; height: auto; display: block; }
   cursor: zoom-in;
   transition: border-color 0.35s ease, box-shadow 0.35s ease;
 }
-.main-photo-card:hover {
-  border-color: rgba(223, 199, 147, 0.46);
-  box-shadow: 0 38px 90px -16px rgba(0, 0, 0, 0.85), 0 0 40px rgba(223, 199, 147, 0.08);
+.main-photo-blur-fill {
+  position: absolute;
+  inset: -24px;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  object-fit: cover;
+  filter: blur(34px) saturate(1.1) brightness(0.32);
+  opacity: 0.62;
+  pointer-events: none;
+  z-index: 1;
 }
-.main-photo-card img {
+.main-photo-card:hover {
+  border-color: rgba(223, 199, 147, 0.48);
+  box-shadow: 0 38px 90px -16px rgba(0, 0, 0, 0.85), 0 0 42px rgba(223, 199, 147, 0.09);
+}
+.main-photo-card img#mainPhoto {
+  position: relative;
+  z-index: 2;
   width: 100%;
   height: 100%;
   max-width: 100%;
@@ -151,11 +167,42 @@ img { max-width: 100%; height: auto; display: block; }
   object-fit: contain;
   object-position: center;
   display: block;
-  filter: drop-shadow(0 22px 36px rgba(0, 0, 0, 0.56));
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  filter: drop-shadow(0 22px 38px rgba(0, 0, 0, 0.58));
+  transition: opacity 0.25s ease;
 }
-.main-photo-card:hover img {
-  transform: scale(1.02);
+
+/* Klasik Cursor Büyüteç Lens (Hover Magnifier) */
+.photo-magnifier-lens {
+  position: absolute;
+  z-index: 16;
+  width: 184px;
+  height: 184px;
+  border-radius: 50%;
+  border: 2px solid rgba(223, 199, 147, 0.92);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(18, 14, 11, 0.85),
+    inset 0 0 22px rgba(0, 0, 0, 0.32);
+  background-color: #15100c;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+.photo-magnifier-lens.is-active {
+  display: block;
+  opacity: 1;
+}
+.photo-magnifier-lens::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.16) 0%, transparent 55%);
+}
+.main-photo-card.is-magnifying {
+  cursor: none;
 }
 
 .gallery-top-bar {
@@ -163,7 +210,7 @@ img { max-width: 100%; height: auto; display: block; }
   top: 14px;
   left: 14px;
   right: 14px;
-  z-index: 12;
+  z-index: 18;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -176,10 +223,10 @@ img { max-width: 100%; height: auto; display: block; }
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(14, 11, 9, 0.74);
+  background: rgba(14, 11, 9, 0.78);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(223, 199, 147, 0.32);
+  border: 1px solid rgba(223, 199, 147, 0.34);
   color: var(--prod-ivory);
   font-size: 11px;
   font-weight: 600;
@@ -195,12 +242,12 @@ img { max-width: 100%; height: auto; display: block; }
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 14;
+  z-index: 18;
   width: 38px;
   height: 38px;
   border-radius: 50%;
   border: 1px solid rgba(223, 199, 147, 0.34);
-  background: rgba(14, 11, 9, 0.76);
+  background: rgba(14, 11, 9, 0.78);
   backdrop-filter: blur(10px);
   color: var(--prod-ivory);
   font-size: 16px;
@@ -219,10 +266,10 @@ img { max-width: 100%; height: auto; display: block; }
 .gallery-arrow-btn.next { right: 14px; }
 
 .thumbs-row {
-  display: flex;
+  display: none;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 .thumb-item {
   width: 78px;
@@ -621,9 +668,9 @@ img { max-width: 100%; height: auto; display: block; }
 
 /* ── RESPONSIVE ── */
 @media (max-width: 1024px) {
-  .product-wrapper { grid-template-columns: 1fr; gap: 32px; }
-  .gallery-sticky { position: static; }
-  .main-photo-card { height: clamp(360px, 56vh, 500px); }
+  .product-wrapper { grid-template-columns: 1fr; gap: 32px; align-items: start; }
+  .gallery-sticky { height: auto; }
+  .main-photo-card { flex: none; height: clamp(380px, 58vh, 520px); min-height: 0; }
 }
 @media (max-width: 768px) {
   .breadcrumb { padding-top: 94px; }
@@ -655,9 +702,10 @@ img { max-width: 100%; height: auto; display: block; }
 <!-- PRODUCT CONTENT WRAPPER -->
 <main class="product-wrapper">
 
-  <!-- SOL SÜTUN: TAM BOY FOTOĞRAF GALERİSİ -->
+  <!-- SOL SÜTUN: TAM BOY FOTOĞRAF GALERİSİ + BÜYÜTEÇ -->
   <div class="gallery-sticky">
     <div class="main-photo-card" id="mainPhotoWrap" onclick="handleMainPhotoStageClick(event)">
+      <img id="mainPhotoBlurBg" class="main-photo-blur-fill" src="resim/logo.png" alt="" aria-hidden="true">
       <div class="gallery-top-bar">
         <span class="gallery-pill" id="photoCounterBadge" style="display:none;">1 / 1</span>
         <button type="button" class="gallery-pill" onclick="event.stopPropagation(); openProdLightbox()" title="Tam Boy İncele">
@@ -666,6 +714,7 @@ img { max-width: 100%; height: auto; display: block; }
       </div>
       <button type="button" class="gallery-arrow-btn prev" id="galleryPrevBtn" onclick="event.stopPropagation(); stepGalleryPhoto(-1)" aria-label="Önceki Görsel">←</button>
       <img id="mainPhoto" src="resim/logo.png" alt="Ürün Fotoğrafı">
+      <div id="photoMagnifierLens" class="photo-magnifier-lens" aria-hidden="true"></div>
       <button type="button" class="gallery-arrow-btn next" id="galleryNextBtn" onclick="event.stopPropagation(); stepGalleryPhoto(1)" aria-label="Sonraki Görsel">→</button>
     </div>
     <div class="thumbs-row" id="thumbsRow"></div>
@@ -991,6 +1040,8 @@ function renderProduct(p) {
 
   const mainImgUrl = p.ana_resim || 'resim/logo.png';
   document.getElementById('mainPhoto').src = mainImgUrl;
+  const mainBlurBg = document.getElementById('mainPhotoBlurBg');
+  if (mainBlurBg) mainBlurBg.src = mainImgUrl;
   const bgEl = document.getElementById('atelierBackdropPhoto');
   if (bgEl && !bgEl.getAttribute('src') && mainImgUrl) {
     bgEl.src = mainImgUrl;
@@ -1052,12 +1103,14 @@ function renderProduct(p) {
 
   const thumbsRow = document.getElementById('thumbsRow');
   if (currentPhotos.length > 1) {
+    thumbsRow.style.display = 'flex';
     thumbsRow.innerHTML = currentPhotos.map((url, i) => `
       <div class="thumb-item ${i===0?'active':''}" onclick="changePhoto('${escTxt(url)}', this, ${i})">
         <img src="${escTxt(url)}" alt="Görsel ${i + 1}">
       </div>
     `).join('');
   } else {
+    thumbsRow.style.display = 'none';
     thumbsRow.innerHTML = '';
   }
 
@@ -1111,6 +1164,8 @@ function selectSwatchChip(colorName, el) {
 
 function changePhoto(url, el, idx = null) {
   document.getElementById('mainPhoto').src = url;
+  const mainBlurBg = document.getElementById('mainPhotoBlurBg');
+  if (mainBlurBg) mainBlurBg.src = url;
   if (typeof idx === 'number') {
     currentPhotoIdx = idx;
   } else {
@@ -1121,6 +1176,81 @@ function changePhoto(url, el, idx = null) {
     t.classList.toggle('active', el ? t === el : i === currentPhotoIdx);
   });
   updateGalleryControls();
+}
+
+function initPhotoMagnifier() {
+  const wrap = document.getElementById('mainPhotoWrap');
+  const img = document.getElementById('mainPhoto');
+  const lens = document.getElementById('photoMagnifierLens');
+  if (!wrap || !img || !lens) return;
+  if (window.matchMedia && !window.matchMedia('(hover: hover)').matches) return;
+
+  const ZOOM = 2.4;
+  const LENS_SIZE = 184;
+
+  const hideLens = () => {
+    lens.classList.remove('is-active');
+    wrap.classList.remove('is-magnifying');
+  };
+
+  wrap.addEventListener('mousemove', (e) => {
+    if (document.getElementById('prodModelViewer3D') || img.style.display === 'none') {
+      hideLens();
+      return;
+    }
+    if (e.target && e.target.closest('button, a, .gallery-pill')) {
+      hideLens();
+      return;
+    }
+    const natW = img.naturalWidth || 0;
+    const natH = img.naturalHeight || 0;
+    if (!natW || !natH) {
+      hideLens();
+      return;
+    }
+
+    const imgRect = img.getBoundingClientRect();
+    const boxRatio = imgRect.width / Math.max(1, imgRect.height);
+    const natRatio = natW / natH;
+    let drawnW = imgRect.width;
+    let drawnH = imgRect.height;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    if (natRatio > boxRatio) {
+      drawnH = imgRect.width / natRatio;
+      offsetY = (imgRect.height - drawnH) / 2;
+    } else {
+      drawnW = imgRect.height * natRatio;
+      offsetX = (imgRect.width - drawnW) / 2;
+    }
+
+    const px = e.clientX - (imgRect.left + offsetX);
+    const py = e.clientY - (imgRect.top + offsetY);
+    if (px < 0 || py < 0 || px > drawnW || py > drawnH) {
+      hideLens();
+      return;
+    }
+
+    const wrapRect = wrap.getBoundingClientRect();
+    const lensLeft = e.clientX - wrapRect.left - LENS_SIZE / 2;
+    const lensTop = e.clientY - wrapRect.top - LENS_SIZE / 2;
+    const srcUrl = img.currentSrc || img.src;
+    if (!srcUrl) {
+      hideLens();
+      return;
+    }
+
+    lens.style.left = `${lensLeft}px`;
+    lens.style.top = `${lensTop}px`;
+    lens.style.backgroundImage = `url("${srcUrl}")`;
+    lens.style.backgroundSize = `${(drawnW * ZOOM).toFixed(1)}px ${(drawnH * ZOOM).toFixed(1)}px`;
+    lens.style.backgroundPosition = `${(-(px * ZOOM - LENS_SIZE / 2)).toFixed(1)}px ${(-(py * ZOOM - LENS_SIZE / 2)).toFixed(1)}px`;
+    lens.classList.add('is-active');
+    wrap.classList.add('is-magnifying');
+  });
+
+  wrap.addEventListener('mouseleave', hideLens);
 }
 
 function openQuoteModal() {
@@ -1189,7 +1319,10 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-document.addEventListener('DOMContentLoaded', loadProductDetail);
+document.addEventListener('DOMContentLoaded', () => {
+  initPhotoMagnifier();
+  loadProductDetail();
+});
 </script>
 
 <script src="js/header.js"></script>

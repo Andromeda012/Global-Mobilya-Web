@@ -17,44 +17,62 @@
 
 <style>
   :root {
+    --gal-bg: #120E0B;
+    --gal-surface: rgba(255, 255, 255, 0.036);
+    --gal-surface-strong: rgba(24, 19, 15, 0.94);
+    --gal-border: rgba(223, 199, 147, 0.22);
+    --gal-accent: #DFC793;
     --gal-ivory: #F7F5F0;
-    --gal-linen: #EEEAE2;
-    --gal-sand: #E4DED3;
-    --gal-ink: #2A2925;
-    --gal-muted: #656058;
-    --gal-sage: #5E7462;
-    --gal-sage-dark: #4A6450;
+    --gal-muted: rgba(247, 245, 240, 0.72);
   }
 
   body {
-    background: var(--gal-ivory);
-    color: var(--gal-ink);
+    background: var(--gal-bg);
+    color: var(--gal-ivory);
     font-family: var(--font-hg-sans);
     overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 16% 14%, rgba(223, 199, 147, 0.09) 0%, transparent 45%),
+      radial-gradient(ellipse at 85% 78%, rgba(142, 70, 49, 0.12) 0%, transparent 50%),
+      linear-gradient(180deg, #16110D 0%, #0E0B09 100%);
   }
 
   /* ── HERO ── */
   .gal-hero {
     position: relative;
-    min-height: 62vh;
-    padding: 150px 36px 76px;
-    background: #15120F;
-    color: #F7F5F0;
+    z-index: 1;
+    min-height: 60vh;
+    padding: 152px 36px 76px;
+    background: #14100C;
+    color: var(--gal-ivory);
     display: flex;
     align-items: flex-end;
     overflow: hidden;
+    border-bottom: 1px solid rgba(223, 199, 147, 0.14);
   }
   .gal-hero-bg {
     position: absolute;
     inset: 0;
-    background: url('resim/showroom/hero_portmanto.jpg') center/cover no-repeat;
-    opacity: 0.64;
+    background: url('resim/showroom/hero_portmanto_entry.jpg') center/cover no-repeat;
+    opacity: 0.54;
     transform: scale(1.03);
+    transition: background-image 0.6s ease, transform 1.2s ease;
   }
   .gal-hero-scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(16, 13, 10, 0.36) 0%, rgba(16, 13, 10, 0.86) 100%);
+    background:
+      linear-gradient(180deg, rgba(16, 13, 10, 0.42) 0%, rgba(14, 11, 9, 0.92) 100%),
+      radial-gradient(ellipse at 70% 30%, rgba(223, 199, 147, 0.12), transparent 65%);
   }
   .gal-hero-inner {
     position: relative;
@@ -74,31 +92,32 @@
     font-weight: 700;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: #DFC793;
+    color: var(--gal-accent);
     margin-bottom: 12px;
   }
   .gal-hero h1 {
     font-family: var(--font-hg-serif);
-    font-size: clamp(40px, 5.2vw, 72px);
+    font-size: clamp(42px, 5.2vw, 74px);
     font-weight: 400;
     line-height: 1.02;
-    color: #fff;
+    color: #FFFFFF;
   }
-  .gal-hero h1 em { font-style: italic; color: #DFC793; }
+  .gal-hero h1 em { font-style: italic; color: var(--gal-accent); }
   .gal-hero-sub {
     max-width: 470px;
     font-size: 14.5px;
     line-height: 1.68;
-    color: rgba(247, 245, 240, 0.78);
+    color: rgba(247, 245, 240, 0.82);
   }
 
-  /* ── STICKY NAVIGATION BAR ── */
+  /* ── FROSTED CATEGORY NAVIGATION BAR ── */
   .gal-nav-bar {
     position: relative;
-    top: auto;
     z-index: 20;
-    background: rgba(247, 245, 240, 0.92);
-    border-bottom: 1px solid rgba(42, 41, 37, 0.1);
+    background: rgba(18, 14, 11, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(223, 199, 147, 0.14);
     padding: 16px 36px;
   }
   .gal-nav-inner {
@@ -116,9 +135,9 @@
     gap: 8px;
   }
   .gal-tab {
-    border: 1px solid rgba(42, 41, 37, 0.16);
-    background: #fff;
-    color: var(--gal-ink);
+    border: 1px solid rgba(223, 199, 147, 0.22);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--gal-ivory);
     font-family: var(--font-hg-sans);
     font-size: 12.5px;
     font-weight: 600;
@@ -130,31 +149,25 @@
     gap: 8px;
     transition: all 0.25s var(--ease-hg);
   }
-  .gal-tab:hover { border-color: var(--gal-sage-dark); }
+  .gal-tab:hover {
+    border-color: var(--gal-accent);
+    background: rgba(223, 199, 147, 0.12);
+    color: #FFFFFF;
+  }
   .gal-tab.active {
-    background: var(--gal-ink);
-    color: #F7F5F0;
-    border-color: var(--gal-ink);
-  }
-  .gal-count {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: rgba(42, 41, 37, 0.08);
-  }
-  .gal-tab.active .gal-count {
-    background: rgba(255, 255, 255, 0.18);
+    background: linear-gradient(135deg, #DFC793 0%, #C5A059 100%);
+    color: #16110D;
+    border-color: var(--gal-accent);
+    box-shadow: 0 8px 24px rgba(197, 160, 89, 0.25);
   }
 
   /* ── SECTIONS ── */
   .gal-sec {
-    padding: 72px 36px;
+    position: relative;
+    z-index: 2;
+    padding: 58px 36px 86px;
     max-width: 1380px;
     margin: 0 auto;
-  }
-  .gal-sec-divider {
-    border-top: 1px solid rgba(42, 41, 37, 0.1);
   }
   .gal-sec-head {
     display: flex;
@@ -162,125 +175,152 @@
     align-items: flex-end;
     gap: 24px;
     flex-wrap: wrap;
-    margin-bottom: 32px;
+    margin-bottom: 28px;
   }
   .gal-sec-title {
     font-family: var(--font-hg-serif);
-    font-size: clamp(32px, 3.8vw, 52px);
+    font-size: clamp(32px, 3.8vw, 50px);
     font-weight: 400;
     line-height: 1.06;
-    color: var(--gal-ink);
+    color: #FFFFFF;
   }
-  .gal-sec-title em { font-style: italic; color: var(--gal-sage-dark); }
-  .gal-sec-note {
-    max-width: 470px;
-    font-size: 14px;
-    line-height: 1.65;
-    color: var(--gal-muted);
-  }
+  .gal-sec-title em { font-style: italic; color: var(--gal-accent); }
 
-  /* Subcategory Chips inside Independent Products & Collections */
-  .sub-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 26px;
-  }
-  .sub-chip {
-    border: 1px solid rgba(42, 41, 37, 0.14);
-    background: var(--gal-linen);
-    color: var(--gal-ink);
-    font-family: var(--font-hg-sans);
-    font-size: 12px;
-    font-weight: 600;
-    padding: 7px 15px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: all 0.22s ease;
-  }
-  .sub-chip.active, .sub-chip:hover {
-    background: var(--gal-sage-dark);
-    color: #fff;
-    border-color: var(--gal-sage-dark);
-  }
-
-  /* Independent Products Presentation Hub Cards */
-  .indep-hub-grid {
+  /* ── 4 KATEGORİ MÜZE KARTLARI (ALL VIEW) ── */
+  .all-cats-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px;
   }
-  .indep-item {
-    background: #fff;
-    border: 1px solid rgba(42, 41, 37, 0.08);
-    border-radius: 20px;
+  .all-cat-card {
+    background: var(--gal-surface);
+    border: 1px solid var(--gal-border);
+    border-radius: 24px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 16px 40px -24px rgba(42, 41, 37, 0.25);
-    transition: transform 0.45s var(--ease-hg), box-shadow 0.45s ease;
+    box-shadow: 0 28px 68px -28px rgba(0, 0, 0, 0.72);
+    transition: transform 0.45s var(--ease-hg), border-color 0.35s ease, box-shadow 0.45s ease;
   }
-  .indep-item:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 24px 52px -22px rgba(42, 41, 37, 0.36);
+  .all-cat-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(223, 199, 147, 0.54);
+    box-shadow: 0 34px 78px -22px rgba(0, 0, 0, 0.84), 0 0 38px rgba(223, 199, 147, 0.08);
   }
-  .ii-thumb {
-    position: relative;
-    aspect-ratio: 4 / 3;
+  .all-cat-thumb {
+    aspect-ratio: 16 / 10;
     overflow: hidden;
-    background: var(--gal-linen);
+    position: relative;
+    background: #1A1410;
     cursor: pointer;
   }
-  .ii-thumb img {
+  .all-cat-thumb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(16, 12, 9, 0.14) 0%, transparent 45%, rgba(16, 12, 9, 0.72) 100%);
+    pointer-events: none;
+  }
+  .all-cat-thumb img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: transform 0.9s var(--ease-hg);
   }
-  .indep-item:hover .ii-thumb img { transform: scale(1.06); }
+  .all-cat-card:hover .all-cat-thumb img { transform: scale(1.05); }
   .ii-badge {
     position: absolute;
-    top: 14px;
-    left: 14px;
-    padding: 5px 11px;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
+    padding: 6px 13px;
     border-radius: 999px;
-    background: rgba(25, 22, 19, 0.72);
-    backdrop-filter: blur(8px);
-    color: #fff;
-    font-size: 10.5px;
+    background: rgba(16, 12, 9, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(223, 199, 147, 0.36);
+    color: var(--gal-accent);
+    font-size: 10px;
     font-weight: 700;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
   }
-  .ii-body {
-    padding: 22px;
+  .cat-zoom-badge {
+    position: absolute;
+    right: 16px;
+    bottom: 14px;
+    z-index: 2;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(16, 12, 9, 0.72);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #F7F5F0;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+  .all-cat-body {
+    padding: 26px 28px 28px;
+    flex: 1;
     display: flex;
     flex-direction: column;
-    flex: 1;
+  }
+  .cat-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
   }
   .ii-title {
     font-family: var(--font-hg-serif);
-    font-size: 26px;
+    font-size: clamp(26px, 2.3vw, 34px);
     font-weight: 400;
-    color: var(--gal-ink);
-    margin-bottom: 6px;
+    color: #FFFFFF;
+    margin: 0;
   }
-  .ii-meta {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--gal-sage-dark);
-    margin-bottom: 10px;
+  .cat-chapter-idx {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: rgba(223, 199, 147, 0.65);
+  }
+  .cat-hairline {
+    width: 46px;
+    height: 1.5px;
+    background: linear-gradient(90deg, var(--gal-accent), transparent);
+    margin-bottom: 12px;
   }
   .ii-desc {
     font-size: 13.5px;
-    line-height: 1.55;
+    line-height: 1.64;
     color: var(--gal-muted);
-    margin-bottom: 18px;
+    margin-bottom: 16px;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+  .cat-mini-specs {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 20px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(223, 199, 147, 0.12);
+    font-size: 12px;
+  }
+  .cat-mini-spec-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .cat-mini-spec-row span { color: var(--gal-muted); }
+  .cat-mini-spec-row strong { color: #F7F5F0; font-weight: 600; text-align: right; }
+
   .ii-actions {
     margin-top: auto;
     display: flex;
@@ -291,52 +331,85 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 40px;
+    height: 44px;
     border-radius: 999px;
-    border: 1px solid rgba(42, 41, 37, 0.18);
-    color: var(--gal-ink);
+    border: 1px solid rgba(223, 199, 147, 0.42);
+    background: rgba(223, 199, 147, 0.08);
+    color: var(--gal-accent);
     text-decoration: none;
+    font-family: var(--font-hg-sans);
     font-size: 12px;
     font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
     transition: all 0.25s ease;
   }
   .btn-ii-detail:hover {
-    background: var(--gal-ink);
-    color: #fff;
-    border-color: var(--gal-ink);
+    background: var(--gal-accent);
+    color: #16110D;
+    border-color: var(--gal-accent);
   }
   .btn-ii-quote {
-    height: 40px;
-    padding: 0 16px;
+    height: 44px;
+    padding: 0 20px;
     border-radius: 999px;
-    border: none;
-    background: var(--gal-sage-dark);
-    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.06);
+    color: #FFFFFF;
     font-family: var(--font-hg-sans);
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
-    transition: background-color 0.25s ease;
+    transition: all 0.25s ease;
   }
-  .btn-ii-quote:hover { background: var(--gal-ink); }
+  .btn-ii-quote:hover {
+    border-color: var(--gal-accent);
+    background: rgba(223, 199, 147, 0.16);
+  }
+  .btn-gal-primary {
+    height: 48px;
+    padding: 0 26px;
+    border-radius: 999px;
+    border: 1px solid rgba(223, 199, 147, 0.72);
+    background: linear-gradient(135deg, #DFC793 0%, #C5A059 100%);
+    color: #16110D;
+    font-family: var(--font-hg-sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 12px 32px rgba(197, 160, 89, 0.25);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .btn-gal-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 40px rgba(223, 199, 147, 0.35);
+  }
 
-  /* Architectural Standalone Pavilion (Single Category View) */
+  /* ── SINGLE CATEGORY PAVILION SHOWCASE ── */
   .standalone-pavilion {
-    background: #FFFFFF;
-    border: 1px solid rgba(42, 41, 37, 0.1);
+    background: var(--gal-surface-strong);
+    border: 1px solid var(--gal-border);
     border-radius: 26px;
     overflow: hidden;
     display: grid;
-    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.92fr);
-    box-shadow: 0 26px 64px -28px rgba(42, 41, 37, 0.28);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: stretch;
+    box-shadow: 0 32px 76px -26px rgba(0, 0, 0, 0.78);
     margin-bottom: 28px;
   }
   .sp-media {
     position: relative;
-    min-height: 430px;
-    background: var(--gal-sand);
+    min-height: 480px;
+    height: 100%;
+    background: #1A1410;
     overflow: hidden;
-    cursor: pointer;
+    cursor: zoom-in;
   }
   .sp-media img {
     width: 100%;
@@ -345,24 +418,25 @@
     display: block;
     transition: transform 0.9s var(--ease-hg);
   }
-  .standalone-pavilion:hover .sp-media img { transform: scale(1.04); }
+  .standalone-pavilion:hover .sp-media img { transform: scale(1.03); }
   .sp-media-tag {
     position: absolute;
     left: 20px;
     bottom: 20px;
     padding: 7px 14px;
     border-radius: 999px;
-    background: rgba(16, 13, 10, 0.72);
-    backdrop-filter: blur(8px);
-    color: #F7F5F0;
+    background: rgba(16, 13, 10, 0.78);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(223, 199, 147, 0.32);
+    color: var(--gal-accent);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
   .sp-body {
-    padding: 40px 42px;
-    background: linear-gradient(160deg, #F8F5EF 0%, #EFEAE1 100%);
+    padding: 38px 40px;
+    background: linear-gradient(160deg, rgba(30, 24, 19, 0.96) 0%, rgba(19, 15, 12, 0.98) 100%);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -372,17 +446,17 @@
     font-size: clamp(32px, 3.4vw, 48px);
     font-weight: 400;
     line-height: 1.05;
-    color: var(--gal-ink);
+    color: #FFFFFF;
     margin-bottom: 12px;
   }
   .sp-desc {
     font-size: 14.5px;
-    line-height: 1.7;
+    line-height: 1.72;
     color: var(--gal-muted);
-    margin-bottom: 24px;
+    margin-bottom: 22px;
   }
   .sp-spec-list {
-    border-top: 1px solid rgba(42, 41, 37, 0.12);
+    border-top: 1px solid rgba(223, 199, 147, 0.16);
     margin-bottom: 26px;
   }
   .sp-spec-row {
@@ -390,17 +464,17 @@
     justify-content: space-between;
     align-items: center;
     gap: 14px;
-    padding: 11px 0;
-    border-bottom: 1px solid rgba(42, 41, 37, 0.1);
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     font-size: 13px;
   }
   .sp-spec-row span {
     color: var(--gal-muted);
-    font-weight: 600;
+    font-weight: 500;
   }
   .sp-spec-row strong {
-    color: var(--gal-ink);
-    font-weight: 700;
+    color: #FFFFFF;
+    font-weight: 600;
     text-align: right;
   }
   .sp-config-grid {
@@ -409,235 +483,89 @@
     gap: 18px;
   }
   .sp-config-card {
-    background: #FFFFFF;
-    border: 1px solid rgba(42, 41, 37, 0.1);
-    border-radius: 18px;
-    padding: 22px 24px;
+    background: var(--gal-surface);
+    border: 1px solid rgba(223, 199, 147, 0.18);
+    border-radius: 20px;
+    padding: 24px 26px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     transition: transform 0.35s var(--ease-hg), border-color 0.25s ease, box-shadow 0.35s ease;
   }
   .sp-config-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--gal-sage-dark);
-    box-shadow: 0 18px 40px -24px rgba(42, 41, 37, 0.28);
+    transform: translateY(-4px);
+    border-color: rgba(223, 199, 147, 0.54);
+    box-shadow: 0 22px 48px -22px rgba(0, 0, 0, 0.72);
   }
   .sp-config-dim {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--gal-sage-dark);
-    margin-bottom: 6px;
-  }
-  .sp-config-card h4 {
-    font-family: var(--font-hg-serif);
-    font-size: 24px;
-    font-weight: 400;
-    color: var(--gal-ink);
-    margin-bottom: 8px;
-  }
-  .sp-config-card p {
-    font-size: 13px;
-    line-height: 1.55;
-    color: var(--gal-muted);
-    margin-bottom: 16px;
-  }
-  .all-cats-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-  }
-  .all-cat-card {
-    background: #fff;
-    border: 1px solid rgba(42, 41, 37, 0.1);
-    border-radius: 22px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 18px 46px -26px rgba(42, 41, 37, 0.26);
-    transition: transform 0.45s var(--ease-hg), box-shadow 0.4s ease;
-  }
-  .all-cat-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 28px 60px -22px rgba(42, 41, 37, 0.36);
-  }
-  .all-cat-thumb {
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    position: relative;
-    background: var(--gal-sand);
-    cursor: pointer;
-  }
-  .all-cat-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.8s var(--ease-hg);
-  }
-  .all-cat-card:hover .all-cat-thumb img { transform: scale(1.05); }
-  .all-cat-body {
-    padding: 26px 28px 28px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-  @media (max-width: 1024px) {
-    .standalone-pavilion,
-    .all-cats-grid,
-    .sp-config-grid { grid-template-columns: 1fr; }
-    .sp-media { min-height: 300px; }
-  }
-
-  /* Empty Hub Banner for Independent Products */
-  .presentation-empty-hub {
-    background: linear-gradient(135deg, #EEEAE2 0%, #E7E1D5 100%);
-    border: 1px solid rgba(42, 41, 37, 0.1);
-    border-radius: 26px;
-    padding: 46px;
-    display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 36px;
-    align-items: center;
-  }
-  .presentation-empty-hub h3 {
-    font-family: var(--font-hg-serif);
-    font-size: clamp(30px, 3.2vw, 44px);
-    font-weight: 400;
-    line-height: 1.08;
-    margin-bottom: 12px;
-  }
-  .presentation-pillars {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .pres-slot {
-    background: rgba(255, 255, 255, 0.72);
-    border: 1px solid rgba(42, 41, 37, 0.08);
-    border-radius: 16px;
-    padding: 18px;
-  }
-  .pres-slot strong {
-    display: block;
-    font-size: 13.5px;
-    color: var(--gal-ink);
-    margin-bottom: 4px;
-  }
-  .pres-slot span {
-    font-size: 12px;
-    color: var(--gal-muted);
-    line-height: 1.45;
-  }
-
-  /* Collections Grid */
-  .gal-col-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-  }
-  .gal-col-card {
-    background: #fff;
-    border-radius: 20px;
-    overflow: hidden;
-    border: 1px solid rgba(42, 41, 37, 0.08);
-    text-decoration: none;
-    color: inherit;
-    display: flex;
-    flex-direction: column;
-    transition: transform 0.45s var(--ease-hg), box-shadow 0.45s ease;
-  }
-  .gal-col-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 24px 52px -24px rgba(42, 41, 37, 0.34);
-  }
-  .gal-col-img {
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    background: var(--gal-sand);
-    position: relative;
-  }
-  .gal-col-img img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.9s var(--ease-hg);
-  }
-  .gal-col-card:hover .gal-col-img img { transform: scale(1.06); }
-  .gal-col-body { padding: 22px; flex: 1; display: flex; flex-direction: column; }
-  .gal-col-cat {
     font-size: 10.5px;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--gal-sage-dark);
-    margin-bottom: 6px;
-  }
-  .gal-col-title {
-    font-family: var(--font-hg-serif);
-    font-size: 28px;
-    font-weight: 400;
+    color: var(--gal-accent);
     margin-bottom: 8px;
   }
-  .gal-col-story {
-    font-size: 13.5px;
-    color: var(--gal-muted);
-    line-height: 1.55;
-    margin-bottom: 14px;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  .sp-config-card h4 {
+    font-family: var(--font-hg-serif);
+    font-size: 26px;
+    font-weight: 400;
+    color: #FFFFFF;
+    margin-bottom: 8px;
   }
-  .gal-col-foot {
-    margin-top: auto;
-    padding-top: 12px;
-    border-top: 1px solid rgba(42, 41, 37, 0.08);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--gal-sage-dark);
+  .sp-config-card p {
+    font-size: 13.5px;
+    line-height: 1.58;
+    color: var(--gal-muted);
+    margin-bottom: 18px;
   }
 
-  /* Atelier Tiles */
-  .factory-grid {
+  /* ── DB INDEPENDENT PRODUCTS GRID ── */
+  .indep-hub-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
   }
-  .fact-tile {
-    height: 250px;
-    border-radius: 18px;
+  .indep-item {
+    background: var(--gal-surface);
+    border: 1px solid var(--gal-border);
+    border-radius: 22px;
     overflow: hidden;
-    position: relative;
-    cursor: pointer;
-    background: #1C1814;
-  }
-  .fact-tile img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.7s var(--ease-hg);
-  }
-  .fact-tile:hover img { transform: scale(1.06); }
-  .fact-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(24, 20, 16, 0.65);
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    color: #fff;
-    text-align: center;
-    opacity: 0;
-    transition: opacity 0.3s ease;
+    box-shadow: 0 22px 50px -24px rgba(0, 0, 0, 0.7);
+    transition: transform 0.45s var(--ease-hg), border-color 0.35s ease;
   }
-  .fact-tile:hover .fact-overlay { opacity: 1; }
+  .indep-item:hover {
+    transform: translateY(-4px);
+    border-color: rgba(223, 199, 147, 0.54);
+  }
+  .ii-thumb {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, rgba(255, 248, 236, 0.08), rgba(16, 12, 9, 0.94));
+    cursor: pointer;
+    padding: 8px;
+  }
+  .ii-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.7s var(--ease-hg);
+  }
+  .indep-item:hover .ii-thumb img { transform: scale(1.04); }
+  .ii-body {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .ii-meta {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gal-accent);
+    margin: 6px 0 8px;
+  }
 
   /* Lightbox & Request Modal */
   .lightbox {
@@ -645,16 +573,16 @@
     position: fixed;
     inset: 0;
     z-index: 1600;
-    background: rgba(20, 17, 14, 0.92);
-    backdrop-filter: blur(10px);
+    background: rgba(12, 9, 7, 0.94);
+    backdrop-filter: blur(12px);
     align-items: center;
     justify-content: center;
     padding: 24px;
   }
   .lightbox.open { display: flex; }
-  .lb-box { max-width: 920px; width: 100%; text-align: center; position: relative; }
-  .lb-box img { max-height: 78vh; margin: 0 auto; border-radius: 16px; }
-  .lb-caption { margin-top: 12px; color: #F7F5F0; font-family: var(--font-hg-serif); font-size: 26px; }
+  .lb-box { max-width: 960px; width: 100%; text-align: center; position: relative; }
+  .lb-box img { max-height: 80vh; margin: 0 auto; border-radius: 16px; box-shadow: 0 26px 70px rgba(0,0,0,0.75); }
+  .lb-caption { margin-top: 14px; color: #F7F5F0; font-family: var(--font-hg-serif); font-size: 28px; }
   .lb-close {
     position: fixed;
     top: 22px;
@@ -662,10 +590,10 @@
     width: 44px;
     height: 44px;
     border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.28);
-    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(223, 199, 147, 0.4);
+    background: rgba(16, 12, 9, 0.8);
     color: #fff;
-    font-size: 22px;
+    font-size: 20px;
     cursor: pointer;
   }
 
@@ -673,7 +601,7 @@
     position: fixed;
     inset: 0;
     z-index: 1650;
-    background: rgba(16, 13, 10, 0.78);
+    background: rgba(10, 8, 6, 0.84);
     backdrop-filter: blur(10px);
     display: none;
     align-items: center;
@@ -683,32 +611,41 @@
   .gal-quote-backdrop.open { display: flex; }
   .gal-quote-dialog {
     width: min(520px, 100%);
-    background: var(--gal-ivory);
-    color: var(--gal-ink);
+    background: #1A1511;
+    border: 1px solid rgba(223, 199, 147, 0.34);
+    color: var(--gal-ivory);
     border-radius: 22px;
     padding: 32px;
     position: relative;
-    box-shadow: 0 32px 72px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 32px 72px rgba(0, 0, 0, 0.72);
   }
   .gal-input {
     width: 100%;
     padding: 12px 14px;
     border-radius: 12px;
-    border: 1px solid rgba(42, 41, 37, 0.16);
-    background: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(12, 9, 7, 0.72);
+    color: #FFFFFF;
     font-family: var(--font-hg-sans);
     font-size: 14px;
     margin-bottom: 12px;
   }
+  .gal-input:focus {
+    outline: none;
+    border-color: var(--gal-accent);
+  }
 
   @media (max-width: 1024px) {
-    .indep-hub-grid, .gal-col-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .factory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .presentation-empty-hub { grid-template-columns: 1fr; padding: 30px; }
+    .standalone-pavilion,
+    .all-cats-grid,
+    .sp-config-grid { grid-template-columns: 1fr; }
+    .indep-hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sp-media { min-height: 320px; }
   }
   @media (max-width: 640px) {
     .gal-hero, .gal-nav-bar, .gal-sec { padding-left: 20px; padding-right: 20px; }
-    .indep-hub-grid, .gal-col-grid, .factory-grid, .presentation-pillars { grid-template-columns: 1fr; }
+    .sp-body { padding: 26px 22px; }
+    .indep-hub-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -733,24 +670,24 @@
 <div class="gal-nav-bar">
   <div class="gal-nav-inner">
     <div class="gal-tabs" id="galSwitchTabs" role="tablist" aria-label="Bağımsız Ürün Kategorileri">
-      <button type="button" class="gal-tab active" data-galcat="ALL" onclick="setIndepFilter('ALL')">Tümü</button>
-      <button type="button" class="gal-tab" data-galcat="Kahve Köşeleri" onclick="setIndepFilter('Kahve Köşeleri')">Kahve Köşeleri</button>
-      <button type="button" class="gal-tab" data-galcat="Dolaplar" onclick="setIndepFilter('Dolaplar')">Dolaplar</button>
-      <button type="button" class="gal-tab" data-galcat="Portmantolar" onclick="setIndepFilter('Portmantolar')">Portmantolar</button>
-      <button type="button" class="gal-tab" data-galcat="Şifonyerler" onclick="setIndepFilter('Şifonyerler')">Şifonyerler</button>
+      <button type="button" class="gal-tab active" data-galcat="ALL" onclick="setIndepFilter('ALL')">Tümü (4 Seri)</button>
+      <button type="button" class="gal-tab" data-galcat="Kahve Köşeleri" onclick="setIndepFilter('Kahve Köşeleri')">01 · Kahve Köşeleri</button>
+      <button type="button" class="gal-tab" data-galcat="Dolaplar" onclick="setIndepFilter('Dolaplar')">02 · Dolaplar</button>
+      <button type="button" class="gal-tab" data-galcat="Portmantolar" onclick="setIndepFilter('Portmantolar')">03 · Portmantolar</button>
+      <button type="button" class="gal-tab" data-galcat="Şifonyerler" onclick="setIndepFilter('Şifonyerler')">04 · Şifonyerler</button>
     </div>
-    <button type="button" class="btn-ii-quote" style="height:38px;padding:0 18px;" onclick="openGalQuoteModal('Bağımsız Özel Ölçü Tasarım')">✦ Özel Ölçü Talebi</button>
+    <button type="button" class="btn-gal-primary" style="height:40px;padding:0 18px;font-size:11.5px;" onclick="openGalQuoteModal('Bağımsız Özel Ölçü Tasarım')">✦ Özel Ölçü Talebi</button>
   </div>
 </div>
 
-<!-- BAĞIMSIZ ÜRÜNLER SUNUM MERKEZİ (SADECE SEÇİLİ KATEGORİ VEYA TÜMÜ) -->
+<!-- BAĞIMSIZ ÜRÜNLER SUNUM MERKEZİ -->
 <section class="gal-sec" id="sectionBagimsiz">
   <div id="indepProductsContainer"></div>
 </section>
 
 <!-- Lightbox -->
 <div class="lightbox" id="lightboxModal" onclick="if(event.target===this) closeLightbox()">
-  <button type="button" class="lb-close" onclick="closeLightbox()" aria-label="Görseli Kapat">×</button>
+  <button type="button" class="lb-close" onclick="closeLightbox()" aria-label="Görseli Kapat">✕</button>
   <div class="lb-box">
     <img id="lbImg" src="" alt="">
     <div class="lb-caption" id="lbCaption"></div>
@@ -760,29 +697,26 @@
 <!-- Independent Piece Request Modal -->
 <div class="gal-quote-backdrop" id="galQuoteModal" onclick="if(event.target===this) closeGalQuoteModal()">
   <div class="gal-quote-dialog">
-    <button type="button" onclick="closeGalQuoteModal()" style="position:absolute;top:16px;right:18px;border:none;background:none;font-size:22px;cursor:pointer;color:var(--gal-muted);">×</button>
+    <button type="button" onclick="closeGalQuoteModal()" style="position:absolute;top:16px;right:18px;border:1px solid rgba(255,255,255,0.2);border-radius:999px;width:34px;height:34px;background:rgba(255,255,255,0.06);font-size:16px;cursor:pointer;color:#fff;">✕</button>
     <div id="gqFormWrap">
-      <span style="font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--gal-sage-dark);">Bağımsız Ürün Talebi</span>
-      <h3 id="gqTitle" style="font-family:var(--font-hg-serif);font-size:32px;font-weight:400;margin:6px 0 18px;">Özel Parça Teklifi İste</h3>
+      <span style="font-size:10.5px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--gal-accent);">Bağımsız Ürün Talebi</span>
+      <h3 id="gqTitle" style="font-family:var(--font-hg-serif);font-size:32px;font-weight:400;margin:6px 0 18px;color:#fff;">Özel Parça Teklifi İste</h3>
       <form onsubmit="submitGalQuote(event)">
         <input type="hidden" id="gq_item" value="Bağımsız Ürün Talebi">
         <input type="text" id="gq_name" class="gal-input" required placeholder="Adınız Soyadınız">
         <input type="tel" id="gq_phone" class="gal-input" required placeholder="Telefon / WhatsApp (05XX XXX XX XX)">
         <input type="text" id="gq_city" class="gal-input" placeholder="İl / İlçe (Örn. İstanbul / Kadıköy)">
-        <textarea id="gq_notes" rows="3" class="gal-input" placeholder="İstediğiniz ürün tipi (dresuar, konsol, sehpa vb.), genişlik ve renk tercihiniz..."></textarea>
-        <button type="submit" id="btnGqSubmit" class="btn-hg-wipe" style="width:100%;height:46px;">
-          <span class="btn-hg-wipe-inner" style="width:100%;">
-            <span class="btn-hg-wipe-row main" style="width:100%;">✦ Talebi İlet →</span>
-            <span class="btn-hg-wipe-row clone" style="width:100%;" aria-hidden="true">✦ Talebi İlet →</span>
-          </span>
+        <textarea id="gq_notes" rows="3" class="gal-input" placeholder="İstediğiniz ürün tipi, genişlik ve renk tercihiniz..."></textarea>
+        <button type="submit" id="btnGqSubmit" class="btn-gal-primary" style="width:100%;border-radius:12px;">
+          ✦ Talebi Atölyeye İlet →
         </button>
       </form>
     </div>
     <div id="gqSuccess" style="display:none;text-align:center;padding:18px 0;">
-      <div style="font-size:32px;color:var(--gal-sage-dark);margin-bottom:8px;">✦</div>
-      <h4 style="font-family:var(--font-hg-serif);font-size:28px;font-weight:400;margin-bottom:8px;">Talebiniz Alındı</h4>
+      <div style="font-size:34px;color:var(--gal-accent);margin-bottom:8px;">✦</div>
+      <h4 style="font-family:var(--font-hg-serif);font-size:28px;font-weight:400;margin-bottom:8px;color:#fff;">Talebiniz Alındı</h4>
       <p style="font-size:14px;color:var(--gal-muted);margin-bottom:14px;line-height:1.55;">Talebiniz alındı! Teklif durumunuzu dilediğiniz zaman bu telefon numarasıyla giriş yaparak takip edebilirsiniz.</p>
-      <div id="gqRefCode" style="display:none;margin-bottom:16px;font-family:monospace;font-weight:700;color:var(--gal-ink);font-size:14px;"></div>
+      <div id="gqRefCode" style="display:none;margin-bottom:16px;font-family:monospace;font-weight:700;color:var(--gal-accent);font-size:14px;"></div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <a id="gqTrackBtn" href="/hesabim/tekliflerim" class="gal-tab active" style="text-decoration:none;">Hesabımı Oluştur / Takip Et →</a>
         <button type="button" class="gal-tab" onclick="closeGalQuoteModal()">Tamam</button>
@@ -805,6 +739,7 @@ let _galIndepFilter = 'ALL';
 
 const GAL_CATEGORY_SHOWCASES = {
   'Kahve Köşeleri': {
+    chapter: '01',
     kicker: 'Tekil İkram İstasyonları',
     title: 'Kahve Köşeleri',
     titleHtml: 'Tekil <em>Kahve Köşeleri</em>',
@@ -822,6 +757,7 @@ const GAL_CATEGORY_SHOWCASES = {
     ]
   },
   'Dolaplar': {
+    chapter: '02',
     kicker: 'Modüler Gardırop & Depolama',
     title: 'Dolaplar',
     titleHtml: 'Özel Ölçü <em>Dolaplar</em>',
@@ -839,36 +775,38 @@ const GAL_CATEGORY_SHOWCASES = {
     ]
   },
   'Portmantolar': {
+    chapter: '03',
     kicker: 'Giriş Holü & Karşılama Mimarisi',
     title: 'Portmantolar',
     titleHtml: 'Antre & <em>Portmantolar</em>',
-    desc: 'Ev veya ofis girişlerinde ilk izlenimi kuran; dikey ahşap çıtalı paneller, entegre oturma bankı, yuvarlak hatlı ayna ve gizli ayakkabılık içeren bağımsız portmantolar.',
-    img: 'resim/showroom/hero_portmanto.jpg',
+    desc: 'Ev veya ofis girişlerinde ilk izlenimi kuran; ahşap dokulu yüksek kapaklar, entegre oturma bankı, boy aynası ve gizli ayakkabılık içeren bağımsız portmantolar.',
+    img: 'resim/showroom/hero_portmanto_entry.jpg',
     specs: [
       ['Derinlik Opsiyonu', 'Dar Antre (35 cm) veya Standart Derinlik (42–48 cm)'],
       ['İşlevsel Parçalar', 'Oturma Bankı, Gizli Ayakkabı Çekmecesi & Boy Aynası'],
-      ['Detay İşçiliği', 'Fırçalı Pirinç Askılık, Masif Çıta & Mat Lake Dolap']
+      ['Detay İşçiliği', 'Fırçalı Pirinç Askılık, Masif Ahşap Niş & Mat Yüzey']
     ],
     configs: [
       { dim: 'Dar Koridor · 90–110 cm', title: 'Compact Ayna & Banklı Ünite', desc: 'Dar antre geçişlerini daraltmayan ince derinlikli karşılama portmantosu.' },
-      { dim: 'Standart Antre · 140 cm', title: 'Çıtalı Oturma Köşeli Portmanto', desc: 'Açık palto askılığı, döşemeli bank ve kapalı ayakkabı bölmeli tasarım.' },
+      { dim: 'Standart Antre · 140 cm', title: 'Oturma Nişli Antre Portmantosu', desc: 'Açık palto askılığı, döşemeli oturma bankı ve boy aynalı modern kurgu.' },
       { dim: 'Geniş Hol · 180+ cm', title: 'Tam Boy Vestiyer Ünitesi', desc: 'Valiz ve mevsimlik giysiler için yüksek depolamalı bağımsız vestiyer.' }
     ]
   },
   'Şifonyerler': {
+    chapter: '04',
     kicker: 'Yatak Odası & Tamamlayıcı Saklama',
     title: 'Şifonyerler',
     titleHtml: 'Doğal Ahşap <em>Şifonyerler</em>',
-    desc: 'Doğal ceviz ve meşe dokusunu pürüzsüz mat çekmece önleriyle dengeleyen; ayna üstü, gardırop yanı veya giyinme adası olarak bağımsız kullanılan şifonyer tasarımları.',
-    img: 'resim/showroom/hero_portmanto.jpg',
+    desc: 'Yivli ahşap kenar çerçevesi, ipek mat çekmece önleri ve doğal traverten üst tablasıyla yatak odalarına heykelimsi bir denge katan özel ölçü şifonyer tasarımları.',
+    img: 'resim/showroom/hero_sifonyer.jpg',
     specs: [
       ['Çekmece Düzeni', '3, 4, 6 veya Çift Sıralı Gizli Frenli Raylı Çekmeceler'],
-      ['Üst Tabla Malzemesi', 'Doğal Ahşap Kaplama, Traverten veya Çizilmez Mat Lake'],
+      ['Üst Tabla Malzemesi', 'Doğal Traverten Taş, Meşe Kaplama veya Mat Yüzey'],
       ['Genişlik Alternatifi', '80 cm Dikey Yüksek veya 140–160 cm Yatay Geniş Form']
     ],
     configs: [
       { dim: 'Dikey Yüksek · 70–85 cm', title: 'Yüksek Boy Çekmeceli Şifonyer', desc: 'Küçük yatak odalarında taban alanından tasarruf sağlayan 5 çekmeceli yapı.' },
-      { dim: 'Yatay Geniş · 130 cm', title: 'Çift Sıralı Konsol Şifonyer', desc: 'Takı düzenleyici üst çekmece ve geniş tekstil depolama hacmi.' },
+      { dim: 'Yatay Geniş · 130–160 cm', title: 'Çift Sıralı Konsol Şifonyer', desc: 'Takı düzenleyici üst çekmece ve geniş tekstil depolama hacmi.' },
       { dim: 'Giyinme Adası · 150 cm', title: 'İki Yönlü Orta Şifonyer', desc: 'Giyinme odalarının merkezinde sergi üstü ve derin çekmeceli modül.' }
     ]
   }
@@ -893,7 +831,7 @@ function matchIndepCategory(productCat, selectedFilter) {
 }
 
 let _galHeroCfg = {
-  image_url: 'resim/showroom/hero_portmanto.jpg',
+  image_url: 'resim/showroom/hero_portmanto_entry.jpg',
   kicker: 'Bağımsız Ürünler Sunum Merkezi',
   titleHtml: 'Tekil Tasarım <em>Modülleri</em>',
   desc: 'Kahve köşeleri, tekil dolaplar, antre portmantoları ve yatak odası şifonyerlerini mekânınıza özel ölçülerle bağımsız olarak inceler ve sipariş verebilirsiniz.'
@@ -919,14 +857,24 @@ function renderIndependentHub() {
     const allCardsHtml = Object.entries(GAL_CATEGORY_SHOWCASES).map(([catKey, info], idx) => `
       <article class="all-cat-card hg-reveal" data-delay="${idx * 70}">
         <div class="all-cat-thumb" onclick="setIndepFilter('${esc(catKey)}')">
-          <img src="${esc(info.img)}" alt="${esc(info.title)}" loading="lazy" onerror="this.src='resim/showroom/hero_portmanto.jpg'">
-          <span class="ii-badge">${esc(info.kicker)}</span>
+          <img src="${esc(info.img)}" alt="${esc(info.title)}" loading="lazy" onerror="this.src='resim/showroom/hero_marsilya.jpg'">
+          <span class="ii-badge">${esc(info.chapter || String(idx + 1).padStart(2, '0'))} · ${esc(info.kicker)}</span>
+          <span class="cat-zoom-badge">Seriyi Keşfet →</span>
         </div>
         <div class="all-cat-body">
-          <h3 class="ii-title">${esc(info.title)}</h3>
-          <p class="ii-desc" style="-webkit-line-clamp:3;">${esc(info.desc)}</p>
+          <div class="cat-title-row">
+            <h3 class="ii-title">${esc(info.title)}</h3>
+            <span class="cat-chapter-idx">${esc(info.chapter || String(idx + 1).padStart(2, '0'))} / 04</span>
+          </div>
+          <div class="cat-hairline" aria-hidden="true"></div>
+          <p class="ii-desc">${esc(info.desc)}</p>
+          <div class="cat-mini-specs">
+            ${(info.specs || []).slice(0, 2).map(([k, v]) => `
+              <div class="cat-mini-spec-row"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>
+            `).join('')}
+          </div>
           <div class="ii-actions">
-            <button type="button" class="btn-ii-detail" onclick="setIndepFilter('${esc(catKey)}')" style="cursor:pointer;background:#fff;">Sadece ${esc(catKey)} Gör →</button>
+            <button type="button" class="btn-ii-detail" onclick="setIndepFilter('${esc(catKey)}')">${esc(info.title)} İncele →</button>
             <button type="button" class="btn-ii-quote" onclick="openGalQuoteModal('${esc(catKey)} — Tekil Ürün')">Teklif İste</button>
           </div>
         </div>
@@ -934,10 +882,10 @@ function renderIndependentHub() {
     `).join('');
 
     const dbGridHtml = _galProducts.length ? `
-      <div style="margin-top:46px;">
+      <div style="margin-top:54px;">
         <div class="gal-sec-head hg-reveal" style="margin-bottom:24px;">
           <div>
-            <span class="gal-kicker" style="color:var(--gal-sage-dark);margin-bottom:6px;">Yayındaki Bağımsız Modüller</span>
+            <span class="gal-kicker" style="margin-bottom:6px;">Yayındaki Bağımsız Modüller</span>
             <h2 class="gal-sec-title">Hazır Tekil <em>Ürünler</em></h2>
           </div>
         </div>
@@ -949,16 +897,16 @@ function renderIndependentHub() {
 
     const cleanPhotos = _galPhotos.filter(ph => ph && ph.anasayfada_goster !== false && !/galeri-resimleri\/galeri[123]\.png$/i.test(String(ph.resim || '')));
     const photosHtml = cleanPhotos.length ? `
-      <div style="margin-top:52px;">
+      <div style="margin-top:56px;">
         <div class="gal-sec-head hg-reveal" style="margin-bottom:24px;">
           <div>
-            <span class="gal-kicker" style="color:var(--gal-sage-dark);margin-bottom:6px;">Atölye & Uygulama Arşivi</span>
+            <span class="gal-kicker" style="margin-bottom:6px;">Atölye &amp; Uygulama Arşivi</span>
             <h2 class="gal-sec-title">Vitrin <em>Fotoğrafları</em></h2>
           </div>
         </div>
         <div class="indep-hub-grid">
           ${cleanPhotos.map((ph, idx) => `
-            <article class="indep-item-card hg-reveal" data-delay="${idx * 50}" onclick="openLightbox('${esc(ph.resim || '')}','${esc(ph.baslik || ph.slug || '')}')">
+            <article class="indep-item hg-reveal" data-delay="${idx * 50}" onclick="openLightbox('${esc(ph.resim || '')}','${esc(ph.baslik || ph.slug || '')}')">
               <div class="ii-thumb" style="cursor:zoom-in;">
                 <img src="${esc(ph.resim || 'resim/logo.png')}" alt="${esc(ph.baslik || ph.slug || '')}" loading="lazy" onerror="this.closest('article')?.remove()">
                 <span class="ii-badge">${esc(ph.kategori || 'Vitrin')}</span>
@@ -976,9 +924,10 @@ function renderIndependentHub() {
     return;
   }
 
-  // STRICT SINGLE-CATEGORY STANDALONE PRESENTATION VIEW
+  // TEKİL KATEGORİ ÖZEL MİMARİ VİTRİNİ
   const showcase = GAL_CATEGORY_SHOWCASES[_galIndepFilter] || GAL_CATEGORY_SHOWCASES['Portmantolar'];
   if (heroBg) heroBg.style.backgroundImage = `url('${showcase.img}')`;
+  if (heroKicker) heroKicker.textContent = showcase.kicker;
   if (heroTitle) heroTitle.innerHTML = showcase.titleHtml;
   if (heroSub) heroSub.textContent = showcase.desc;
 
@@ -987,13 +936,14 @@ function renderIndependentHub() {
   const pavilionHtml = `
     <div class="standalone-pavilion hg-reveal">
       <div class="sp-media" onclick="openLightbox('${esc(showcase.img)}', '${esc(showcase.title)}')">
-        <img src="${esc(showcase.img)}" alt="${esc(showcase.title)}" onerror="this.src='resim/showroom/hero_portmanto.jpg'">
-        <span class="sp-media-tag">Büyütmek İçin Tıklayın · Ölçüye Özel Üretim</span>
+        <img src="${esc(showcase.img)}" alt="${esc(showcase.title)}" onerror="this.src='resim/showroom/hero_marsilya.jpg'">
+        <span class="sp-media-tag">Tam Boy İncele ⤢ · Ölçüye Özel Üretim</span>
       </div>
       <div class="sp-body">
         <div>
-          <span class="gal-kicker" style="color:var(--gal-sage-dark);margin-bottom:8px;">${esc(showcase.kicker)}</span>
+          <span class="gal-kicker" style="margin-bottom:8px;">${esc(showcase.chapter || '01')} · ${esc(showcase.kicker)}</span>
           <h2 class="sp-title">${esc(showcase.title)}</h2>
+          <div class="cat-hairline" aria-hidden="true"></div>
           <p class="sp-desc">${esc(showcase.desc)}</p>
           <div class="sp-spec-list">
             ${showcase.specs.map(([k, v]) => `
@@ -1002,12 +952,10 @@ function renderIndependentHub() {
           </div>
         </div>
         <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="btn-hg-wipe" onclick="openGalQuoteModal('${esc(showcase.title)} — Tekil Ürün')">
-            <span class="btn-hg-wipe-inner">
-              <span class="btn-hg-wipe-row main">✦ ${esc(showcase.title)} İçin Teklif İste →</span>
-              <span class="btn-hg-wipe-row clone" aria-hidden="true">✦ ${esc(showcase.title)} İçin Teklif İste →</span>
-            </span>
+          <button type="button" class="btn-gal-primary" onclick="openGalQuoteModal('${esc(showcase.title)} — Tekil Ürün')">
+            ✦ ${esc(showcase.title)} İçin Teklif İste →
           </button>
+          <button type="button" class="btn-ii-quote" onclick="setIndepFilter('ALL')">← Tüm Seriler</button>
         </div>
       </div>
     </div>
@@ -1019,11 +967,11 @@ function renderIndependentHub() {
         ${showcase.configs.map((cfg, idx) => `
           <article class="sp-config-card hg-reveal" data-delay="${idx * 75}">
             <div>
-              <div class="sp-config-dim">${esc(cfg.dim)}</div>
+              <div class="sp-config-dim">0${idx + 1} · ${esc(cfg.dim)}</div>
               <h4>${esc(cfg.title)}</h4>
               <p>${esc(cfg.desc)}</p>
             </div>
-            <button type="button" class="btn-ii-detail" style="cursor:pointer;background:#fff;" onclick="openGalQuoteModal('${esc(showcase.title)} · ${esc(cfg.title)}')">Bu Ölçüde Fiyat Al →</button>
+            <button type="button" class="btn-ii-detail" onclick="openGalQuoteModal('${esc(showcase.title)} · ${esc(cfg.title)}')">Bu Ölçüde Fiyat Al →</button>
           </article>
         `).join('')}
       </div>`;
@@ -1035,16 +983,16 @@ function renderIndependentHub() {
 function renderDbProductCard(p, idx) {
   return `
     <article class="indep-item hg-reveal" data-delay="${Math.min(idx * 65, 320)}">
-      <div class="ii-thumb" onclick="openLightbox('${esc(p.ana_resim || 'resim/showroom/hero_portmanto.jpg')}', '${esc(p.title)}')">
-        <img src="${esc(p.ana_resim || 'resim/showroom/hero_portmanto.jpg')}" alt="${esc(p.title)}" loading="lazy" onerror="this.src='resim/showroom/hero_portmanto.jpg'">
+      <div class="ii-thumb" onclick="openLightbox('${esc(p.ana_resim || 'resim/showroom/hero_portmanto_entry.jpg')}', '${esc(p.title)}')">
+        <img src="${esc(p.ana_resim || 'resim/showroom/hero_portmanto_entry.jpg')}" alt="${esc(p.title)}" loading="lazy" onerror="this.src='resim/showroom/hero_portmanto_entry.jpg'">
         <span class="ii-badge">${esc(p.kategori || 'Bağımsız Ürün')}</span>
       </div>
       <div class="ii-body">
-        <h3 class="ii-title"><span class="miles-underline-link">${esc(p.title)}</span></h3>
-        <div class="ii-meta">${p.olcu ? esc(p.olcu) : 'Özel Ölçü Seçenekli'}${p.fiyat ? ' · ' + esc(String(p.fiyat)) + ' TL' : ''}</div>
-        <p class="ii-desc">${esc(p.aciklama || 'Atölyeden doğrudan özel ölçü ve yüzey seçenekleriyle sunulan tekil tasarım ürünü.')}</p>
+        <h3 class="ii-title">${esc(p.title)}</h3>
+        <div class="ii-meta">${p.olcu ? esc(p.olcu) : 'Özel Ölçü Seçenekli'}</div>
+        <p class="ii-desc">${esc(p.kisa_aciklama || p.aciklama || 'Atölyeden doğrudan özel ölçü ve yüzey seçenekleriyle sunulan tekil tasarım ürünü.')}</p>
         <div class="ii-actions">
-          <a href="urun.html?id=${encodeURIComponent(p.slug)}" class="btn-ii-detail">Ürün Detayı</a>
+          <a href="urun.html?id=${encodeURIComponent(p.slug)}" class="btn-ii-detail">Ürün Detayı →</a>
           <button type="button" class="btn-ii-quote" onclick="openGalQuoteModal('${esc(p.title)}')">Teklif İste</button>
         </div>
       </div>
@@ -1125,6 +1073,13 @@ async function submitGalQuote(e) {
     btn.disabled = false;
   }
 }
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeLightbox();
+    closeGalQuoteModal();
+  }
+});
 
 async function initGalleryPage() {
   const urlCat = new URLSearchParams(window.location.search).get('kategori') || '';
