@@ -1014,7 +1014,7 @@ function renderProduct(p) {
       if (siblingLink) siblingLink.href = `koleksiyon.html?id=${encodeURIComponent(matched.slug)}`;
       document.getElementById('siblingSectionTitle').textContent = `${matched.name} — Diğer Modüller`;
       siblingGrid.innerHTML = siblings.map(pc => `
-        <a href="urun.html?id=${encodeURIComponent(pc.slug)}" class="sibling-card">
+        <a href="/urun?id=${encodeURIComponent(pc.slug)}" class="sibling-card">
           <div class="sibling-thumb">
             <img src="${escTxt(pc.image_url || matched.hero_image_url || 'resim/logo.png')}" alt="${escTxt(pc.name || title)}">
           </div>
@@ -1326,15 +1326,13 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-document.addEventListener('DOMContentLoaded', () => {
-  initPhotoMagnifier();
-  loadProductDetail();
-});
+initPhotoMagnifier();
+loadProductDetail();
 </script>
 
-<script src="js/header.js"></script>
-<script src="js/genel.js"></script>
-<script src="js/footer.js"></script>
-<script src="js/showroom-motion.js"></script>
+<script src="js/header.js" defer></script>
+<script src="js/genel.js" defer></script>
+<script src="js/footer.js" defer></script>
+<script src="js/showroom-motion.js" defer></script>
 </body>
 </html>

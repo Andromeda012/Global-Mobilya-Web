@@ -163,7 +163,7 @@ export const BERGAMO_SCENE_CONFIG = {
       eyebrow: 'Tek Vitrinli Modül',
       label: 'Orta Boy Modül',
       dimensions: '120 / 200 / 45',
-      link: 'urun.html?id=bergamo-kahve-kosesi-61kf-orta-kahve-kosesi-2',
+      link: '/urun?id=bergamo-kahve-kosesi-61kf-orta-kahve-kosesi-2',
     },
     {
       id: 'bergamo-kucuk-merkez',
@@ -182,7 +182,7 @@ export const BERGAMO_SCENE_CONFIG = {
       eyebrow: 'Kompakt İstasyon',
       label: 'Küçük Boy Modül',
       dimensions: '80 / 200 / 45',
-      link: 'urun.html?id=bergamo-kahve-kosesi-61kf-kucuk-kahve-kosesi-1',
+      link: '/urun?id=bergamo-kahve-kosesi-61kf-kucuk-kahve-kosesi-1',
     },
     {
       id: 'bergamo-buyuk-sag',
@@ -201,7 +201,7 @@ export const BERGAMO_SCENE_CONFIG = {
       eyebrow: 'Çift Vitrinli Amiral',
       label: 'Büyük Boy Modül',
       dimensions: '160 / 200 / 45',
-      link: 'urun.html?id=bergamo-kahve-kosesi-61kf-buyuk-kahve-kosesi-3',
+      link: '/urun?id=bergamo-kahve-kosesi-61kf-buyuk-kahve-kosesi-3',
     },
   ],
   decors: [
@@ -308,7 +308,7 @@ function enrichModulesFromPieces(modules, collection) {
       ...baseMod,
       label: validName,
       dimensions: dims && !isLegacyKapak(dims) ? dims : baseMod.dimensions,
-      link: matched.slug ? `urun.html?id=${encodeURIComponent(matched.slug)}` : baseMod.link,
+      link: matched.slug ? `/urun?id=${encodeURIComponent(matched.slug)}` : baseMod.link,
       pieceImageUrl: matched.image_url || collection.hero_image_url || '',
     };
   });

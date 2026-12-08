@@ -1760,7 +1760,7 @@ function renderCategoryDeck(category, initialSlideIdx = 0) {
                   const pTitle = formatPieceTitle(p, c.name);
                   const pDim = p.dimensions || p.olcu || '';
                   return `
-                    <a href="urun.html?id=${encodeURIComponent(p.slug)}" class="scase-dock-pill">
+                    <a href="/urun?id=${encodeURIComponent(p.slug)}" class="scase-dock-pill">
                       <strong>${escHtml(pTitle)}</strong>
                       ${pDim ? `<span>${escHtml(pDim)}</span>` : ''}
                       <em>Detaya Git →</em>

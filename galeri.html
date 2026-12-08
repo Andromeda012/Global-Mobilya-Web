@@ -990,7 +990,7 @@ function renderDbProductCard(p, idx) {
         <div class="ii-meta">${p.olcu ? esc(p.olcu) : 'Özel Ölçü Seçenekli'}</div>
         <p class="ii-desc">${esc(p.kisa_aciklama || p.aciklama || 'Atölyeden doğrudan özel ölçü ve yüzey seçenekleriyle sunulan tekil tasarım ürünü.')}</p>
         <div class="ii-actions">
-          <a href="urun.html?id=${encodeURIComponent(p.slug)}" class="btn-ii-detail">Ürün Detayı →</a>
+          <a href="/urun?id=${encodeURIComponent(p.slug)}" class="btn-ii-detail">Ürün Detayı →</a>
           <button type="button" class="btn-ii-quote" onclick="openGalQuoteModal('${esc(p.title)}')">Teklif İste</button>
         </div>
       </div>

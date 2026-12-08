@@ -2043,7 +2043,7 @@ function renderIndepPreview(products) {
 
   wrap.style.gridTemplateColumns = '';
   wrap.innerHTML = products.slice(0, 4).map(p => `
-    <a href="urun.html?id=${encodeURIComponent(p.slug)}" class="indep-card">
+    <a href="/urun?id=${encodeURIComponent(p.slug)}" class="indep-card">
       <img src="${esc(p.ana_resim || 'resim/showroom/warm_atelier.jpg')}" alt="${esc(p.title)}" loading="lazy" onerror="this.src='resim/showroom/warm_atelier.jpg'">
       <div class="indep-card-body">
         <div class="indep-card-title"><span class="miles-underline-link">${esc(p.title)}</span></div>

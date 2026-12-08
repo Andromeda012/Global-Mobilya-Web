@@ -34,7 +34,7 @@ function preloadDetailIntent(item, fallbackImg = '') {
     try {
       const link = document.createElement('link');
       link.rel = 'prefetch';
-      link.href = 'urun.html';
+      link.href = '/urun';
       link.as = 'document';
       document.head.appendChild(link);
     } catch (_) {}

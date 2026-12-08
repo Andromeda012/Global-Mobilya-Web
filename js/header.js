@@ -283,7 +283,7 @@
             type: p.kategori || 'Bağımsız Ürün',
             title: p.title || p.baslik,
             img: p.ana_resim || '/resim/logo.png',
-            href: `/urun.html?id=${encodeURIComponent(p.slug)}`
+            href: `/urun?id=${encodeURIComponent(p.slug)}`
           }));
         }
       } catch (_) {}
