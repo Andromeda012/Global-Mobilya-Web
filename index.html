@@ -783,7 +783,7 @@
   .nature-lock-track {
     position: relative;
     height: 270vh;
-    background: linear-gradient(158deg, #052919 0%, #0D5533 48%, #093E25 100%);
+    background: #072215;
     color: #F4FDF6;
   }
   .nature-sticky-stage {
@@ -796,6 +796,21 @@
     align-items: center;
     justify-content: center;
     padding: 36px 24px;
+  }
+  .nature-forest-bg {
+    position: absolute;
+    inset: -24px;
+    background: url('/resim/forest-nature-bg.jpg') center center / cover no-repeat;
+    filter: blur(8px) saturate(1.06) brightness(0.54);
+    transform: scale(1.05);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .nature-forest-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 45%, rgba(6, 36, 22, 0.34) 0%, rgba(4, 24, 15, 0.72) 100%);
   }
   .nature-aura-bg {
     position: absolute;
@@ -1394,6 +1409,7 @@
 <!-- ── 5D2. DOĞAYI SEVİYORUZ (SCROLL-PINNED 4-CORNER GROWING IVY VINE FRAME) ── -->
 <section class="nature-lock-track" id="dogayiSeviyoruz" aria-label="Doğayı Seviyoruz ve Sürdürülebilir Üretim">
   <div class="nature-sticky-stage">
+    <div class="nature-forest-bg" aria-hidden="true"></div>
     <div class="nature-aura-bg" aria-hidden="true">
       <div class="nature-orb nature-orb-1"></div>
       <div class="nature-orb nature-orb-2"></div>
@@ -1480,12 +1496,6 @@
           <strong>♻️ Sıfır İsraf Kesim &amp; Paket</strong>
           <p>Akıllı CNC plaka optimizasyonu ile en düşük atık oranı ve geri dönüştürülebilir korumalı ambalaj.</p>
         </div>
-      </div>
-
-      <div class="nature-scroll-meter" id="natureScrollMeter">
-        <span id="natureMeterLabel">Sarmaşık Çerçevesini Örmek İçin Kaydırın ↓</span>
-        <div class="nature-scroll-bar"><div class="nature-scroll-bar-fill" id="natureMeterFill"></div></div>
-        <span id="natureMeterPct">%0</span>
       </div>
     </div>
   </div>
@@ -1684,9 +1694,6 @@ function startHeroAutoCarousel() {
 function initNatureIvyScrollScene() {
   const track = document.getElementById('dogayiSeviyoruz');
   const frameShell = document.getElementById('natureFrameShell');
-  const meterFill = document.getElementById('natureMeterFill');
-  const meterPct = document.getElementById('natureMeterPct');
-  const meterLabel = document.getElementById('natureMeterLabel');
   const particlesWrap = document.getElementById('natureParticles');
   if (!track || !frameShell) return;
 
@@ -1791,14 +1798,6 @@ function initNatureIvyScrollScene() {
       vein.style.opacity = bloom > 0.12 ? '0.85' : '0';
     });
 
-    const pct = Math.round(p * 100);
-    if (meterFill) meterFill.style.width = `${pct}%`;
-    if (meterPct) meterPct.textContent = `%${pct}`;
-    if (meterLabel) {
-      meterLabel.textContent = pct >= 95
-        ? '✓ Doğa Çerçevesi Tamamlandı — Devam Et ↓'
-        : 'Sarmaşık Çerçevesini Örmek İçin Kaydırın ↓';
-    }
     frameShell.classList.toggle('is-framed', p >= 0.92);
   };
 

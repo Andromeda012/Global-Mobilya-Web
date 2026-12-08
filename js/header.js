@@ -222,6 +222,21 @@
       updateScroll();
     });
 
+    // Dropdown menünün tıklama/kaydırma sonrası takılı kalmasını önle
+    const dropdownWraps = wrapper.querySelectorAll('.hg-nav-dropdown-wrap');
+    const closeAllDropdowns = () => dropdownWraps.forEach(w => w.classList.remove('open'));
+    dropdownWraps.forEach(w => {
+      w.addEventListener('mouseleave', () => w.classList.remove('open'));
+      w.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+        a.blur();
+        closeAllDropdowns();
+      }));
+    });
+    window.addEventListener('scroll', closeAllDropdowns, { passive: true });
+    document.addEventListener('click', e => {
+      if (!wrapper.contains(e.target)) closeAllDropdowns();
+    });
+
     mountQuickSearchModal();
   }
 
