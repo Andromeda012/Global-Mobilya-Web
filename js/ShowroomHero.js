@@ -103,12 +103,14 @@ function DroppingModuleVisual({ item, phase, flightDelaySec = 0 }) {
   );
 }
 
-function InteractiveHotspotZone({ item, isActive, isDimmed, onActivate, onDeactivate, onToggleTap }) {
+function InteractiveHotspotZone({ item, isActive, isDimmed, onActivate, onDeactivate }) {
   return h(
-    'div',
+    'a',
     {
+      href: item.link || '#',
       className: `scase-hotspot-zone${isActive ? ' is-hovered' : ''}${isDimmed ? ' is-dimmed' : ''}`,
       'data-module-id': item.id,
+      'aria-label': `${item.label} detaylarını incele`,
       style: {
         left: `${item.leftPct}%`,
         bottom: `${item.bottomPct}%`,
@@ -119,9 +121,7 @@ function InteractiveHotspotZone({ item, isActive, isDimmed, onActivate, onDeacti
       onMouseEnter: () => onActivate(item.id),
       onMouseLeave: () => onDeactivate(item.id),
       onClick: (e) => {
-        if (e.target.closest('a')) return;
         e.stopPropagation();
-        onToggleTap(item.id);
       },
     },
     h('div', { className: 'scase-hotspot-halo', 'aria-hidden': 'true' }),
@@ -134,13 +134,12 @@ function InteractiveHotspotZone({ item, isActive, isDimmed, onActivate, onDeacti
             {
               key: `tip-${item.id}`,
               className: 'scase-tooltip',
-              role: 'dialog',
+              role: 'tooltip',
               'aria-label': item.label,
               initial: { opacity: 0, y: 8, scale: 0.94 },
               animate: { opacity: 1, y: 0, scale: 1 },
               exit: { opacity: 0, y: 6, scale: 0.94 },
               transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
-              onClick: (e) => e.stopPropagation(),
             },
             h('span', { className: 'scase-tooltip-eyebrow' }, item.eyebrow),
             h('strong', { className: 'scase-tooltip-title' }, item.label),
@@ -148,12 +147,11 @@ function InteractiveHotspotZone({ item, isActive, isDimmed, onActivate, onDeacti
               ? h('span', { className: 'scase-tooltip-dim' }, item.dimensions)
               : null,
             h(
-              'a',
+              'span',
               {
-                href: item.link,
                 className: 'scase-tooltip-link',
               },
-              'Detayları Gör →'
+              'İncelemek için tıklayın →'
             )
           )
         : null
@@ -310,7 +308,6 @@ function CollectionShowcaseStage({ scene, phase, activationKey, flightDelaySec =
               isDimmed: Boolean(hoveredId && hoveredId !== mod.id),
               onActivate: (id) => setHoveredId(id),
               onDeactivate: (id) => setHoveredId((prev) => (prev === id ? null : prev)),
-              onToggleTap: (id) => setHoveredId((prev) => (prev === id ? null : id)),
             })
           )
         )

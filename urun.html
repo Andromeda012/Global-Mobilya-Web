@@ -22,161 +22,356 @@
 <style>
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
+:root {
+  --prod-bg: #120E0B;
+  --prod-surface: rgba(255, 255, 255, 0.038);
+  --prod-border: rgba(223, 199, 147, 0.22);
+  --prod-accent: #DFC793;
+  --prod-ivory: #F7F5F0;
+  --prod-muted: rgba(247, 245, 240, 0.68);
+}
+
 body {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  background-color: var(--bg-stone-light);
-  color: var(--text-charcoal);
+  background-color: var(--prod-bg);
+  color: var(--prod-ivory);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
 }
 a { text-decoration: none; color: inherit; }
 img { max-width: 100%; height: auto; display: block; }
 
-/* ── FLOATING PILL HEADER SPACING ── */
-.breadcrumb {
-  background: var(--ivory);
-  border-bottom: 1px solid var(--border);
-  padding: 108px 60px 14px;
-  font-size: 12px;
-  color: var(--text-muted);
+/* ── ATMOSPHERIC STUDIO BACKDROP (Koleksiyon sayfasıyla görsel süreklilik) ── */
+.atelier-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(223, 199, 147, 0.11) 0%, transparent 48%),
+    radial-gradient(ellipse at 86% 84%, rgba(142, 70, 49, 0.14) 0%, transparent 52%),
+    linear-gradient(180deg, #15100C 0%, #0E0B09 100%);
 }
-.breadcrumb a { color: var(--walnut); font-weight: 600; }
-.breadcrumb span { margin: 0 8px; color: var(--taupe); }
+.atelier-backdrop-photo {
+  position: absolute;
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  object-fit: cover;
+  filter: blur(42px) saturate(1.15) brightness(0.28);
+  opacity: 0;
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.atelier-backdrop-photo.is-ready {
+  opacity: 0.72;
+}
+.atelier-backdrop-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 40%, rgba(14, 11, 9, 0.18) 0%, rgba(10, 8, 6, 0.82) 100%);
+}
 
-/* ── MAIN PRODUCT WRAPPER (2 KOLONLU DÜZEN) ── */
-.product-wrapper {
-  max-width: 1300px;
+/* ── TOP BREADCRUMB ── */
+.breadcrumb {
+  position: relative;
+  z-index: 2;
+  max-width: 1360px;
   margin: 0 auto;
-  padding: 50px 60px 90px;
+  padding: 106px clamp(20px, 4.5vw, 56px) 10px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--prod-muted);
+}
+.breadcrumb a {
+  color: var(--prod-accent);
+  font-weight: 600;
+  transition: opacity 0.2s ease;
+}
+.breadcrumb a:hover { opacity: 0.78; }
+.breadcrumb span.sep {
+  color: rgba(223, 199, 147, 0.45);
+}
+.breadcrumb strong {
+  color: var(--prod-ivory);
+  font-weight: 600;
+}
+
+/* ── MAIN PRODUCT SHOWCASE (2 KOLONLU MİMARİ DÜZEN) ── */
+.product-wrapper {
+  position: relative;
+  z-index: 2;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 20px clamp(20px, 4.5vw, 56px) 84px;
   display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: 60px;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  gap: clamp(32px, 4.5vw, 64px);
   align-items: start;
 }
 
-/* Sol Kolon: Galeri */
+/* Sol Kolon: Tam Boy Görünürlüklü Müze Pedestalı */
 .gallery-sticky {
   position: sticky;
-  top: 96px;
+  top: 98px;
 }
 .main-photo-card {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  overflow: hidden;
-  height: 480px;
   position: relative;
-  box-shadow: 0 12px 36px rgba(39, 37, 34, 0.06);
-  cursor: pointer;
+  width: 100%;
+  height: clamp(460px, 68vh, 660px);
+  padding: clamp(18px, 2.5vw, 32px);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 248, 236, 0.085) 0%, rgba(24, 19, 15, 0.92) 68%, rgba(14, 11, 9, 0.98) 100%);
+  border: 1px solid var(--prod-border);
+  box-shadow: 0 34px 80px -18px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: zoom-in;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.main-photo-card:hover {
+  border-color: rgba(223, 199, 147, 0.46);
+  box-shadow: 0 38px 90px -16px rgba(0, 0, 0, 0.85), 0 0 40px rgba(223, 199, 147, 0.08);
 }
 .main-photo-card img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transition: transform 0.5s ease;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  filter: drop-shadow(0 22px 36px rgba(0, 0, 0, 0.56));
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
 }
 .main-photo-card:hover img {
-  transform: scale(1.03);
+  transform: scale(1.02);
 }
-.thumbs-row {
+
+.gallery-top-bar {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 12;
   display: flex;
-  gap: 12px;
-  margin-top: 14px;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
 }
-.thumb-item {
-  width: 80px;
-  height: 80px;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 2px solid var(--border);
-  background: var(--white);
+.gallery-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(14, 11, 9, 0.74);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(223, 199, 147, 0.32);
+  color: var(--prod-ivory);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   cursor: pointer;
   transition: all 0.2s ease;
 }
+.gallery-pill:hover {
+  border-color: var(--prod-accent);
+  color: var(--prod-accent);
+}
+.gallery-arrow-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 14;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(223, 199, 147, 0.34);
+  background: rgba(14, 11, 9, 0.76);
+  backdrop-filter: blur(10px);
+  color: var(--prod-ivory);
+  font-size: 16px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+.gallery-arrow-btn:hover {
+  background: var(--prod-accent);
+  color: #16110D;
+  border-color: var(--prod-accent);
+}
+.gallery-arrow-btn.prev { left: 14px; }
+.gallery-arrow-btn.next { right: 14px; }
+
+.thumbs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.thumb-item {
+  width: 78px;
+  height: 78px;
+  padding: 6px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid rgba(223, 199, 147, 0.2);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.22s ease;
+}
 .thumb-item.active, .thumb-item:hover {
-  border-color: var(--walnut);
+  border-color: var(--prod-accent);
+  background: rgba(223, 199, 147, 0.1);
   transform: translateY(-2px);
 }
 .thumb-item img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
-/* Sağ Kolon: Detaylar */
+/* Sağ Kolon: Mimari Kimlik & Özellikler */
 .details-col {
   display: flex;
   flex-direction: column;
+  padding-top: 4px;
 }
 .col-linked-badge {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--beige-light);
-  border: 1px solid var(--border);
-  padding: 6px 14px;
-  border-radius: 30px;
-  font-size: 11px;
+  background: rgba(223, 199, 147, 0.1);
+  border: 1px solid rgba(223, 199, 147, 0.34);
+  padding: 7px 15px;
+  border-radius: 999px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--walnut-dark);
-  margin-bottom: 14px;
+  color: var(--prod-accent);
+  margin-bottom: 16px;
   width: fit-content;
+  transition: all 0.25s ease;
+}
+.col-linked-badge:hover {
+  background: rgba(223, 199, 147, 0.2);
+  transform: translateX(2px);
 }
 .product-title {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(32px, 4vw, 46px);
-  font-weight: 600;
-  line-height: 1.15;
-  color: var(--charcoal);
-  margin-bottom: 8px;
+  font-size: clamp(34px, 3.8vw, 52px);
+  font-weight: 400;
+  line-height: 1.06;
+  color: #FFFFFF;
+  margin-bottom: 12px;
+  letter-spacing: -0.01em;
+}
+.title-hairline {
+  width: 56px;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--prod-accent), transparent);
+  margin-bottom: 12px;
 }
 .product-sku {
   font-size: 11px;
   font-weight: 700;
-  color: var(--taupe);
-  letter-spacing: 1px;
-  margin-bottom: 20px;
+  color: rgba(223, 199, 147, 0.78);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
 }
 .product-desc {
   font-size: 15px;
-  color: var(--text-muted);
-  line-height: 1.7;
-  margin-bottom: 28px;
+  color: rgba(247, 245, 240, 0.84);
+  line-height: 1.72;
+  margin-bottom: 24px;
 }
 
-/* Teknik Özellikler Kutusu */
+.prod-features-list {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.prod-feat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(223, 199, 147, 0.24);
+  font-size: 12px;
+  font-weight: 500;
+  color: #F4ECE0;
+}
+.prod-feat-pill i {
+  font-style: normal;
+  color: var(--prod-accent);
+  font-size: 10px;
+}
+
+/* Teknik Mimari Özellikler Kartı */
 .specs-box {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 24px;
-  margin-bottom: 28px;
+  background: var(--prod-surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(223, 199, 147, 0.18);
+  border-radius: 18px;
+  padding: 22px 24px;
+  margin-bottom: 24px;
 }
 .specs-box-title {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 2px;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--taupe);
+  color: var(--prod-accent);
   display: block;
   margin-bottom: 14px;
 }
 .spec-row {
   display: flex;
   justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border-light);
+  align-items: center;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   font-size: 13px;
 }
-.spec-row:last-child { border-bottom: none; }
-.spec-label { color: var(--text-muted); }
-.spec-value { font-weight: 700; color: var(--charcoal); }
+.spec-row:last-child { border-bottom: none; padding-bottom: 2px; }
+.spec-label {
+  color: var(--prod-muted);
+  font-weight: 500;
+}
+.spec-value {
+  font-weight: 600;
+  color: #FFFFFF;
+  text-align: right;
+}
 
 /* Renk Kartelası */
 .color-swatches-box {
-  margin-bottom: 30px;
+  margin-bottom: 26px;
 }
 .swatches-grid {
   display: flex;
@@ -188,41 +383,169 @@ img { max-width: 100%; height: auto; display: block; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
-  background: var(--white);
-  border: 1.5px solid var(--border);
-  border-radius: 30px;
+  padding: 8px 15px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--charcoal);
+  color: var(--prod-ivory);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.22s ease;
 }
 .swatch-chip:hover, .swatch-chip.active {
-  border-color: var(--walnut);
-  background: var(--beige-light);
+  border-color: var(--prod-accent);
+  background: rgba(223, 199, 147, 0.14);
+  color: #FFFFFF;
 }
 .swatch-circle {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 1px solid rgba(0,0,0,0.1);
+  border: 1px solid rgba(255, 255, 255, 0.35);
 }
 
 /* Eylem Butonları */
 .action-buttons {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
+}
+.btn-prod-primary {
+  flex: 1;
+  min-width: 220px;
+  height: 50px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(223, 199, 147, 0.72);
+  background: linear-gradient(135deg, #DFC793 0%, #C5A059 100%);
+  color: #16110D;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 14px 34px rgba(197, 160, 89, 0.24);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.btn-prod-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 42px rgba(223, 199, 147, 0.34);
+}
+.btn-prod-wa {
+  height: 50px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  color: var(--prod-ivory);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.22s ease;
+}
+.btn-prod-wa:hover {
+  border-color: #25D366;
+  background: rgba(37, 211, 102, 0.14);
+  color: #FFFFFF;
 }
 
-/* ── MODAL ── */
+.prod-category-note {
+  font-size: 12.5px;
+  color: var(--prod-muted);
+  border-top: 1px solid rgba(223, 199, 147, 0.16);
+  padding-top: 16px;
+  line-height: 1.6;
+}
+
+/* Koleksiyonun Diğer Parçaları Şeridi */
+.sibling-section {
+  position: relative;
+  z-index: 2;
+  max-width: 1360px;
+  margin: 0 auto 70px;
+  padding: 0 clamp(20px, 4.5vw, 56px);
+  display: none;
+}
+.sibling-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(223, 199, 147, 0.16);
+}
+.sibling-head h2 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 400;
+  color: #FFFFFF;
+}
+.sibling-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+.sibling-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(223, 199, 147, 0.18);
+  background: rgba(255, 255, 255, 0.03);
+  transition: transform 0.28s ease, border-color 0.28s ease;
+}
+.sibling-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(223, 199, 147, 0.5);
+}
+.sibling-thumb {
+  height: 190px;
+  padding: 14px;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 248, 236, 0.07), rgba(14, 11, 9, 0.9));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sibling-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sibling-info {
+  padding: 14px 16px;
+}
+.sibling-info strong {
+  display: block;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 3px;
+}
+.sibling-info span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--prod-muted);
+}
+
+/* ── MODAL & LIGHTBOX ── */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(39, 37, 34, 0.85);
-  backdrop-filter: blur(8px);
+  background: rgba(10, 8, 6, 0.86);
+  backdrop-filter: blur(10px);
   z-index: 99999;
   display: none;
   align-items: center;
@@ -231,24 +554,27 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .modal-backdrop.open { display: flex; }
 .modal-box {
-  background: var(--white);
-  border-radius: 16px;
-  max-width: 500px;
+  background: #1A1511;
+  border: 1px solid rgba(223, 199, 147, 0.34);
+  color: var(--prod-ivory);
+  border-radius: 20px;
+  max-width: 520px;
   width: 100%;
   padding: 34px;
   position: relative;
-  box-shadow: 0 25px 60px rgba(0,0,0,0.3);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
 }
 .modal-close {
   position: absolute;
   top: 16px;
   right: 16px;
-  background: var(--ivory);
-  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  font-size: 18px;
+  font-size: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -257,44 +583,62 @@ img { max-width: 100%; height: auto; display: block; }
 .form-input, .form-textarea {
   width: 100%;
   padding: 11px 14px;
-  border: 1.5px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(12, 9, 7, 0.72);
+  color: #FFFFFF;
+  border-radius: 10px;
   font-size: 13px;
   font-family: inherit;
   margin-bottom: 12px;
 }
+.form-input::placeholder, .form-textarea::placeholder {
+  color: rgba(247, 245, 240, 0.45);
+}
 .form-input:focus, .form-textarea:focus {
   outline: none;
-  border-color: var(--walnut);
+  border-color: var(--prod-accent);
+}
+
+.prod-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(8, 6, 5, 0.94);
+  backdrop-filter: blur(12px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+}
+.prod-lightbox.open { display: flex; }
+.prod-lightbox img {
+  max-width: 92vw;
+  max-height: 86vh;
+  object-fit: contain;
+  border-radius: 14px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
 }
 
 /* ── RESPONSIVE ── */
 @media (max-width: 1024px) {
-  header.site-header { padding: 14px 24px; }
-  .product-wrapper { padding: 40px 24px; grid-template-columns: 1fr; gap: 40px; }
+  .product-wrapper { grid-template-columns: 1fr; gap: 32px; }
   .gallery-sticky { position: static; }
-  .main-photo-card { height: 380px; }
+  .main-photo-card { height: clamp(360px, 56vh, 500px); }
 }
 @media (max-width: 768px) {
-  .hamburger { display: block; }
-  .header-nav {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: var(--white);
-    flex-direction: column;
-    padding: 24px;
-    border-bottom: 1px solid var(--border);
-  }
-  .header-nav.open { display: flex; }
-  .header-actions { display: none; }
-  .main-photo-card { height: 300px; }
+  .breadcrumb { padding-top: 94px; }
+  .main-photo-card { height: clamp(300px, 48vh, 420px); padding: 14px; }
+  .spec-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .spec-value { text-align: left; }
 }
 </style>
 </head>
 <body>
+
+<div class="atelier-backdrop" aria-hidden="true">
+  <img id="atelierBackdropPhoto" class="atelier-backdrop-photo" src="" alt="">
+  <div class="atelier-backdrop-vignette"></div>
+</div>
 
 <!-- FLOATING PILL HEADER -->
 <header id="hgSiteHeader" class="site-header"></header>
@@ -302,19 +646,27 @@ img { max-width: 100%; height: auto; display: block; }
 <!-- BREADCRUMB -->
 <div class="breadcrumb">
   <a href="index.html">Ana Sayfa</a>
-  <span>›</span>
+  <span class="sep">›</span>
   <a href="galeri.html" id="bcParentLink">Galeri &amp; Bağımsız Ürünler</a>
-  <span>›</span>
+  <span class="sep">›</span>
   <strong id="bcProductTitle">Ürün</strong>
 </div>
 
 <!-- PRODUCT CONTENT WRAPPER -->
 <main class="product-wrapper">
 
-  <!-- SOL SÜTUN: FOTOĞRAF GALERİSİ -->
+  <!-- SOL SÜTUN: TAM BOY FOTOĞRAF GALERİSİ -->
   <div class="gallery-sticky">
-    <div class="main-photo-card" id="mainPhotoWrap">
+    <div class="main-photo-card" id="mainPhotoWrap" onclick="handleMainPhotoStageClick(event)">
+      <div class="gallery-top-bar">
+        <span class="gallery-pill" id="photoCounterBadge" style="display:none;">1 / 1</span>
+        <button type="button" class="gallery-pill" onclick="event.stopPropagation(); openProdLightbox()" title="Tam Boy İncele">
+          Tam Boy İncele ⤢
+        </button>
+      </div>
+      <button type="button" class="gallery-arrow-btn prev" id="galleryPrevBtn" onclick="event.stopPropagation(); stepGalleryPhoto(-1)" aria-label="Önceki Görsel">←</button>
       <img id="mainPhoto" src="resim/logo.png" alt="Ürün Fotoğrafı">
+      <button type="button" class="gallery-arrow-btn next" id="galleryNextBtn" onclick="event.stopPropagation(); stepGalleryPhoto(1)" aria-label="Sonraki Görsel">→</button>
     </div>
     <div class="thumbs-row" id="thumbsRow"></div>
   </div>
@@ -323,97 +675,120 @@ img { max-width: 100%; height: auto; display: block; }
   <div class="details-col">
     <div id="colLinkedBadgeWrap" style="display:none;">
       <a id="colLinkedBadge" href="#" class="col-linked-badge">
-        🏛️ Koleksiyon Parçası: <span id="colLinkedName"></span> →
+        ← <span id="colLinkedName"></span> Koleksiyonuna Dön
       </a>
     </div>
 
     <h1 class="product-title" id="prodTitle">Ürün Yükleniyor...</h1>
+    <div class="title-hairline" aria-hidden="true"></div>
     <div class="product-sku" id="prodSku"></div>
     <p class="product-desc" id="prodDesc"></p>
 
-    <div id="prodFeaturesList" style="display:none; flex-wrap:wrap; gap:8px; margin-bottom:20px;"></div>
+    <div id="prodFeaturesList" class="prod-features-list"></div>
 
     <!-- TEKNİK ÖZELLİKLER -->
     <div class="specs-box">
-      <span class="specs-box-title">TEKNİK MİMARİ ÖZELLİKLER</span>
+      <span class="specs-box-title">Teknik Mimari Özellikler</span>
       <div class="spec-row">
-        <span class="spec-label">📐 Ölçüler</span>
+        <span class="spec-label">Ölçü &amp; Oranlar</span>
         <span class="spec-value" id="specDimensions">Özel Ölçüye Uygun</span>
       </div>
       <div class="spec-row">
-        <span class="spec-label">🪵 Gövde Malzemesi</span>
-        <span class="spec-value" id="specMaterial">Doğal Kaplama &amp; Masif Gövde</span>
+        <span class="spec-label">Gövde Malzemesi</span>
+        <span class="spec-value" id="specMaterial">Doğal Kaplama &amp; E1 Ahşap Gövde</span>
       </div>
       <div class="spec-row">
-        <span class="spec-label">🪞 Yüzey Teknolojisi</span>
+        <span class="spec-label">Yüzey Teknolojisi</span>
         <span class="spec-value">Mat Cila &amp; İnce Kenar İşçiliği</span>
       </div>
       <div class="spec-row">
-        <span class="spec-label">⚙️ Ray & Mekanizma</span>
-        <span class="spec-value">Frenli Tandem Ray & Gizli Kulp</span>
+        <span class="spec-label">Ray &amp; Mekanizma</span>
+        <span class="spec-value">Frenli Tandem Ray &amp; Gizli Kulp</span>
       </div>
       <div class="spec-row">
-        <span class="spec-label">🛡️ Üretici Garantisi</span>
-        <span class="spec-value">5 Yıl İstanbul Fabrika Güvencesi</span>
+        <span class="spec-label">Üretici Güvencesi</span>
+        <span class="spec-value">5 Yıl İstanbul Atölye Garantisi</span>
       </div>
     </div>
 
     <!-- RENK VE YÜZEY SEÇENEKLERİ -->
     <div class="color-swatches-box" id="colorsBox" style="display:none;">
-      <span class="specs-box-title">RENK VE YÜZEY SEÇENEKLERİ</span>
+      <span class="specs-box-title">Renk ve Yüzey Seçenekleri</span>
       <div class="swatches-grid" id="swatchesGrid"></div>
     </div>
 
     <!-- EYLEM BUTONLARI -->
     <div class="action-buttons">
-      <button class="btn-editorial-cta" style="flex:1; padding:13px; font-size:12.5px;" onclick="openQuoteModal()">
-        ✦ Özel Ölçü & Fiyat Teklifi Al
+      <button class="btn-prod-primary" onclick="openQuoteModal()">
+        ✦ Özel Ölçü &amp; Fiyat Teklifi Al
       </button>
-      <a id="prodWaBtn" href="#" target="_blank" class="btn-wa-pill" style="padding:13px 22px; font-size:13px;">
-        💬 WhatsApp ile Danış
+      <a id="prodWaBtn" href="#" target="_blank" class="btn-prod-wa">
+        WhatsApp ile Danış →
       </a>
     </div>
 
-    <div id="prodCategoryNote" style="font-size:12px; color:var(--text-muted); border-top:1px solid var(--border); padding-top:16px; padding-right:150px;">
+    <div id="prodCategoryNote" class="prod-category-note">
       ✦ <strong>Not:</strong> İlgilendiğiniz modelin genişliği, yüksekliği ve iç raf düzeni oda planınıza göre milimetrik olarak üretilebilir.
     </div>
   </div>
 
 </main>
 
+<!-- KOLEKSİYONUN DİĞER MODÜLLERİ -->
+<section class="sibling-section" id="siblingPiecesSection">
+  <div class="sibling-head">
+    <div>
+      <span class="specs-box-title" style="margin-bottom:4px;">Seri Bütünlüğü</span>
+      <h2 id="siblingSectionTitle">Aynı Koleksiyondaki Diğer Parçalar</h2>
+    </div>
+    <a id="siblingCollectionLink" href="koleksiyon.html" class="col-linked-badge" style="margin-bottom:0;">
+      Tüm Koleksiyonu Gör →
+    </a>
+  </div>
+  <div class="sibling-grid" id="siblingPiecesGrid"></div>
+</section>
+
+<!-- FULLSCREEN GÖRSEL İNCELEYİCİ -->
+<div class="prod-lightbox" id="prodLightbox" onclick="if(event.target===this) closeProdLightbox()">
+  <button type="button" class="modal-close" style="position:fixed;top:22px;right:26px;width:42px;height:42px;font-size:20px;" onclick="closeProdLightbox()" aria-label="Kapat">✕</button>
+  <button type="button" class="gallery-arrow-btn prev" id="lbPrevBtn" style="position:fixed;left:24px;display:none;" onclick="stepGalleryPhoto(-1); syncLightboxImg();" aria-label="Önceki">←</button>
+  <img id="prodLightboxImg" src="" alt="">
+  <button type="button" class="gallery-arrow-btn next" id="lbNextBtn" style="position:fixed;right:24px;display:none;" onclick="stepGalleryPhoto(1); syncLightboxImg();" aria-label="Sonraki">→</button>
+</div>
+
 <!-- TEKLİF FORMU MODALI -->
 <div class="modal-backdrop" id="prodQuoteModal" onclick="if(event.target===this) closeQuoteModal()">
   <div class="modal-box">
     <button class="modal-close" onclick="closeQuoteModal()">✕</button>
-    <span style="font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--walnut);">MİMARİ TEKLİF FORMU</span>
-    <h3 style="font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:700; color:var(--charcoal); margin:4px 0 10px;">Özel Ölçü & Fiyat Talebi</h3>
-    <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:18px;">
+    <span style="font-size:10.5px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:var(--prod-accent);">Mimari Teklif Formu</span>
+    <h3 style="font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:600; color:#FFFFFF; margin:4px 0 8px;">Özel Ölçü &amp; Fiyat Talebi</h3>
+    <p style="font-size:12.5px; color:var(--prod-muted); margin-bottom:18px;">
       Bu model için ölçü ve iletişim bilgilerinizi iletin; 2 saat içinde özel teklifinizi hazırlayalım.
     </p>
 
-    <div id="quoteSuccess" style="display:none; background:#EAF5ED; border:1px solid #25D366; padding:18px; border-radius:12px; text-align:center; margin-bottom:14px;">
-      <strong style="color:#1EBE5D; font-size:15px; display:block;">Talebiniz Alındı!</strong>
-      <p style="font-size:12.5px; color:#272522; margin-top:6px; line-height:1.5;">
+    <div id="quoteSuccess" style="display:none; background:rgba(16, 185, 129, 0.14); border:1px solid rgba(52, 211, 153, 0.55); padding:18px; border-radius:14px; text-align:center; margin-bottom:14px;">
+      <strong style="color:#34d399; font-size:15px; display:block;">Talebiniz Alındı</strong>
+      <p style="font-size:12.5px; color:var(--prod-ivory); margin-top:6px; line-height:1.5;">
         Teklif durumunuzu dilediğiniz zaman bu telefon numarasıyla giriş yaparak takip edebilirsiniz.<br>
-        Referans Kodunuz: <span id="refCodeDisplay" style="font-weight:700; font-family:monospace; background:#fff; padding:2px 8px; border-radius:4px;"></span>
+        Referans Kodunuz: <span id="refCodeDisplay" style="font-weight:700; font-family:monospace; background:rgba(0,0,0,0.45); color:#fde68a; padding:2px 8px; border-radius:4px;"></span>
       </p>
-      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
-        <a id="successTrackBtn" href="/hesabim/tekliflerim" style="display:inline-flex;align-items:center;padding:9px 16px;border-radius:999px;background:#272522;color:#fff;font-size:12.5px;font-weight:700;text-decoration:none;">
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px;">
+        <a id="successTrackBtn" href="/hesabim/tekliflerim" style="display:inline-flex;align-items:center;padding:9px 16px;border-radius:999px;background:#DFC793;color:#16110D;font-size:12.5px;font-weight:700;text-decoration:none;">
           Hesabımı Oluştur / Takip Et →
         </a>
-        <a id="successWaBtn" href="#" target="_blank" class="btn-wa-pill" style="display:inline-flex;">
-          💬 WhatsApp'tan Başlat
+        <a id="successWaBtn" href="#" target="_blank" class="btn-prod-wa" style="height:36px;padding:0 16px;font-size:12px;">
+          WhatsApp'tan Başlat
         </a>
       </div>
     </div>
 
     <form id="quoteForm" onsubmit="submitQuote(event)">
-      <input type="text" id="q_model" class="form-input" readonly style="background:var(--ivory); font-weight:700;">
+      <input type="text" id="q_model" class="form-input" readonly style="font-weight:700; color:#DFC793;">
       <input type="text" id="q_name" class="form-input" required placeholder="Adınız Soyadınız">
       <input type="tel" id="q_phone" class="form-input" required placeholder="Telefon / WhatsApp Numaranız">
       <input type="text" id="q_city" class="form-input" placeholder="Şehir / İlçe">
       <textarea id="q_notes" class="form-textarea" rows="3" placeholder="Özel ölçüleriniz veya notlarınız"></textarea>
-      <button type="submit" id="btnSubmitQuote" class="btn-editorial-cta" style="width:100%; border-radius:8px; padding:12px;">
+      <button type="submit" id="btnSubmitQuote" class="btn-prod-primary" style="width:100%; border-radius:10px;">
         ✦ Talebi Fabrikaya İlet
       </button>
     </form>
@@ -424,6 +799,7 @@ img { max-width: 100%; height: auto; display: block; }
 <script>
 let currentProduct = null;
 let currentPhotos = [];
+let currentPhotoIdx = 0;
 let selectedSwatchName = '';
 
 function isLegacyKapak(txt) {
@@ -452,12 +828,57 @@ async function loadProductDetail() {
 
   if (!p) {
     document.getElementById('prodTitle').textContent = 'Ürün bulunamadı';
-    document.getElementById('prodDesc').innerHTML = 'Bu model şu anda katalogda bulunmuyor. <a href="koleksiyon.html" style="color:var(--walnut);font-weight:700;text-decoration:underline;">Koleksiyonlara Dön →</a>';
+    document.getElementById('prodDesc').innerHTML = 'Bu model şu anda katalogda bulunmuyor. <a href="koleksiyon.html" style="color:var(--prod-accent);font-weight:700;text-decoration:underline;">Koleksiyonlara Dön →</a>';
     return;
   }
 
   currentProduct = p;
   renderProduct(p);
+}
+
+function updateGalleryControls() {
+  const counter = document.getElementById('photoCounterBadge');
+  const prevBtn = document.getElementById('galleryPrevBtn');
+  const nextBtn = document.getElementById('galleryNextBtn');
+  const lbPrev = document.getElementById('lbPrevBtn');
+  const lbNext = document.getElementById('lbNextBtn');
+  const hasMultiple = currentPhotos.length > 1;
+  if (counter) {
+    counter.style.display = hasMultiple ? 'inline-flex' : 'none';
+    counter.textContent = `${currentPhotoIdx + 1} / ${currentPhotos.length}`;
+  }
+  [prevBtn, nextBtn, lbPrev, lbNext].forEach(btn => {
+    if (btn) btn.style.display = hasMultiple ? 'flex' : 'none';
+  });
+}
+
+function stepGalleryPhoto(delta) {
+  if (currentPhotos.length <= 1) return;
+  currentPhotoIdx = (currentPhotoIdx + delta + currentPhotos.length) % currentPhotos.length;
+  const thumbs = document.querySelectorAll('#thumbsRow .thumb-item');
+  changePhoto(currentPhotos[currentPhotoIdx], thumbs[currentPhotoIdx] || null, currentPhotoIdx);
+}
+
+function handleMainPhotoStageClick(ev) {
+  if (document.getElementById('prodModelViewer3D')) return;
+  if (ev.target && ev.target.closest('button, a')) return;
+  openProdLightbox();
+}
+
+function openProdLightbox() {
+  const src = currentPhotos[currentPhotoIdx] || document.getElementById('mainPhoto')?.src;
+  if (!src) return;
+  document.getElementById('prodLightboxImg').src = src;
+  document.getElementById('prodLightbox').classList.add('open');
+}
+
+function syncLightboxImg() {
+  const src = currentPhotos[currentPhotoIdx] || document.getElementById('mainPhoto')?.src;
+  if (src) document.getElementById('prodLightboxImg').src = src;
+}
+
+function closeProdLightbox() {
+  document.getElementById('prodLightbox').classList.remove('open');
 }
 
 function renderProduct(p) {
@@ -474,14 +895,13 @@ function renderProduct(p) {
   document.title = `${title} | Global Mobilya`;
   document.getElementById('bcProductTitle').textContent = title;
   document.getElementById('prodTitle').textContent = title;
-  document.getElementById('prodSku').textContent = p.sku ? `MODEL KODU: ${p.sku}` : '';
+  document.getElementById('prodSku').textContent = p.sku ? `Model Kodu · ${p.sku}` : 'Mimari Atölye Serisi';
 
   const descCandidate = p.kisa_aciklama || p.aciklama || p.description || '';
   document.getElementById('prodDesc').textContent = !isLegacyKapak(descCandidate)
     ? descCandidate
     : 'Atölyemizde 1. sınıf E1 ahşap gövde ve özel mimari işçilikle mekânınızın ölçülerine göre üretilir.';
 
-  // Özellikleri ham virgüllü metin yerine şık etiketler olarak bas
   const rawFeats = Array.isArray(p.ozellikler)
     ? p.ozellikler
     : (typeof p.ozellikler === 'string' ? p.ozellikler.split(/[\n,]/) : []);
@@ -492,11 +912,10 @@ function renderProduct(p) {
   if (featBox && cleanFeats.length) {
     featBox.style.display = 'flex';
     featBox.innerHTML = cleanFeats.slice(0, 8).map(f =>
-      `<span style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:var(--ivory);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text-charcoal);">✦ ${escTxt(f)}</span>`
+      `<span class="prod-feat-pill"><i>✦</i> ${escTxt(f)}</span>`
     ).join('');
   }
 
-  // Gerçek ölçüler (dimensions / olculer / body)
   const bodyStr = String(p.body || '').trim();
   const bodyLooksLikeDim = bodyStr.length > 0 && bodyStr.length <= 42 && /\d/.test(bodyStr);
   const resolvedDims = p.dimensions || p.olculer || (bodyLooksLikeDim ? bodyStr : '');
@@ -507,7 +926,6 @@ function renderProduct(p) {
     document.getElementById('specMaterial').textContent = p.malzeme || p.material;
   }
 
-  // Kategoriye uygun dipnot
   const noteEl = document.getElementById('prodCategoryNote');
   const lowerAll = `${title} ${p.kategori || ''} ${p.slug || ''}`.toLowerCase();
   if (noteEl) {
@@ -518,7 +936,6 @@ function renderProduct(p) {
     }
   }
 
-  // Linked collection check + dinamik Breadcrumb
   const applyLinkedCollection = (matched) => {
     if (!matched) return;
     document.getElementById('colLinkedBadgeWrap').style.display = 'block';
@@ -528,6 +945,34 @@ function renderProduct(p) {
     if (bcParent) {
       bcParent.textContent = matched.name || 'Koleksiyonlar';
       bcParent.href = `koleksiyon.html?id=${encodeURIComponent(matched.slug)}`;
+    }
+    const bgEl = document.getElementById('atelierBackdropPhoto');
+    if (bgEl && matched.hero_image_url) {
+      bgEl.src = matched.hero_image_url;
+      bgEl.classList.add('is-ready');
+    }
+
+    const siblings = Array.isArray(matched.pieces)
+      ? matched.pieces.filter(pc => pc && pc.slug && pc.slug !== p.slug)
+      : [];
+    const siblingSec = document.getElementById('siblingPiecesSection');
+    const siblingGrid = document.getElementById('siblingPiecesGrid');
+    const siblingLink = document.getElementById('siblingCollectionLink');
+    if (siblingSec && siblingGrid && siblings.length) {
+      if (siblingLink) siblingLink.href = `koleksiyon.html?id=${encodeURIComponent(matched.slug)}`;
+      document.getElementById('siblingSectionTitle').textContent = `${matched.name} — Diğer Modüller`;
+      siblingGrid.innerHTML = siblings.map(pc => `
+        <a href="urun.html?id=${encodeURIComponent(pc.slug)}" class="sibling-card">
+          <div class="sibling-thumb">
+            <img src="${escTxt(pc.image_url || matched.hero_image_url || 'resim/logo.png')}" alt="${escTxt(pc.name || title)}">
+          </div>
+          <div class="sibling-info">
+            <strong>${escTxt(pc.name || 'Koleksiyon Modülü')}</strong>
+            <span>${escTxt(pc.dimensions || 'Özel Ölçü')}</span>
+          </div>
+        </a>
+      `).join('');
+      siblingSec.style.display = 'block';
     }
   };
 
@@ -544,16 +989,21 @@ function renderProduct(p) {
     }).catch(() => {});
   }
 
-  // Photos + Optional Cloudflare R2 3D (<model-viewer>) Interactive Showroom
   const mainImgUrl = p.ana_resim || 'resim/logo.png';
   document.getElementById('mainPhoto').src = mainImgUrl;
+  const bgEl = document.getElementById('atelierBackdropPhoto');
+  if (bgEl && !bgEl.getAttribute('src') && mainImgUrl) {
+    bgEl.src = mainImgUrl;
+    bgEl.classList.add('is-ready');
+  }
+
   if (p.model_3d_url) {
     const photoWrap = document.getElementById('mainPhotoWrap');
     if (photoWrap && !document.getElementById('toggle3dBtn')) {
       const btn3d = document.createElement('button');
       btn3d.id = 'toggle3dBtn';
       btn3d.type = 'button';
-      btn3d.style.cssText = 'position:absolute;bottom:16px;right:16px;z-index:20;background:rgba(15,23,42,0.88);color:#fde68a;border:1px solid #d4af37;padding:10px 16px;border-radius:30px;font-size:12px;font-weight:700;cursor:pointer;backdrop-filter:blur(8px);';
+      btn3d.style.cssText = 'position:absolute;bottom:16px;right:16px;z-index:20;background:rgba(16,13,10,0.88);color:#DFC793;border:1px solid rgba(223,199,147,0.65);padding:9px 16px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:0.06em;cursor:pointer;backdrop-filter:blur(10px);';
       btn3d.textContent = '🧊 3D & AR İncele';
       btn3d.onclick = (ev) => {
         ev.stopPropagation();
@@ -577,7 +1027,7 @@ function renderProduct(p) {
         mv.setAttribute('camera-controls', '');
         mv.setAttribute('auto-rotate', '');
         mv.setAttribute('shadow-intensity', '1');
-        mv.style.cssText = 'width:100%;height:100%;background:#111827;';
+        mv.style.cssText = 'width:100%;height:100%;background:#110d0a;';
         photoWrap.appendChild(mv);
         btn3d.textContent = '🖼️ Fotoğrafa Dön';
         if (window.NOVA_TELEMETRY?.trackEvent) {
@@ -587,24 +1037,33 @@ function renderProduct(p) {
       photoWrap.appendChild(btn3d);
     }
   }
+
   currentPhotos = [mainImgUrl];
-  if (p.galeri && Array.isArray(p.galeri)) {
-    p.galeri.forEach(g => { if (g && !currentPhotos.includes(g)) currentPhotos.push(g); });
-  }
+  const rawExtras = [
+    ...(Array.isArray(p.galeri) ? p.galeri : []),
+    ...(Array.isArray(p.gallery_images) ? p.gallery_images : [])
+  ];
+  rawExtras.forEach(g => {
+    const cleanUrl = window.GKM_SUPABASE?.normalizeMediaUrl ? window.GKM_SUPABASE.normalizeMediaUrl(g, '') : g;
+    if (cleanUrl && !currentPhotos.includes(cleanUrl)) currentPhotos.push(cleanUrl);
+  });
+  currentPhotoIdx = 0;
+  updateGalleryControls();
 
   const thumbsRow = document.getElementById('thumbsRow');
   if (currentPhotos.length > 1) {
     thumbsRow.innerHTML = currentPhotos.map((url, i) => `
-      <div class="thumb-item ${i===0?'active':''}" onclick="changePhoto('${url}', this)">
-        <img src="${url}" alt="Thumbnail">
+      <div class="thumb-item ${i===0?'active':''}" onclick="changePhoto('${escTxt(url)}', this, ${i})">
+        <img src="${escTxt(url)}" alt="Görsel ${i + 1}">
       </div>
     `).join('');
+  } else {
+    thumbsRow.innerHTML = '';
   }
 
-  // Colors
   const rawColors = p.renkler || p.colors || p.renk || '';
   if (rawColors) {
-    const list = Array.isArray(rawColors) ? rawColors : rawColors.split(',').map(s => s.trim());
+    const list = (Array.isArray(rawColors) ? rawColors : rawColors.split(',').map(s => s.trim())).filter(Boolean);
     if (list.length > 0) {
       document.getElementById('colorsBox').style.display = 'block';
       const colorDots = {
@@ -632,7 +1091,6 @@ function renderProduct(p) {
     }
   }
 
-  // WhatsApp
   const waMsg = encodeURIComponent(`Merhaba Global Mobilya, "${title}" modeli${selectedSwatchName ? ` (${selectedSwatchName})` : ''} hakkında detaylı bilgi ve özel ölçü fiyatı almak istiyorum.`);
   const waUrl = `https://wa.me/905050151035?text=${waMsg}`;
   const prodWa = document.getElementById('prodWaBtn');
@@ -651,10 +1109,18 @@ function selectSwatchChip(colorName, el) {
   if (prodWa) prodWa.href = `https://wa.me/905050151035?text=${waMsg}`;
 }
 
-function changePhoto(url, el) {
+function changePhoto(url, el, idx = null) {
   document.getElementById('mainPhoto').src = url;
-  document.querySelectorAll('.thumb-item').forEach(t => t.classList.remove('active'));
-  if (el) el.classList.add('active');
+  if (typeof idx === 'number') {
+    currentPhotoIdx = idx;
+  } else {
+    const found = currentPhotos.indexOf(url);
+    if (found >= 0) currentPhotoIdx = found;
+  }
+  document.querySelectorAll('.thumb-item').forEach((t, i) => {
+    t.classList.toggle('active', el ? t === el : i === currentPhotoIdx);
+  });
+  updateGalleryControls();
 }
 
 function openQuoteModal() {
@@ -712,6 +1178,16 @@ async function submitQuote(e) {
     btn.textContent = '✦ Talebi Fabrikaya İlet';
   }
 }
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeProdLightbox();
+    closeQuoteModal();
+  } else if (currentPhotos.length > 1 && document.getElementById('prodLightbox').classList.contains('open')) {
+    if (e.key === 'ArrowRight') { stepGalleryPhoto(1); syncLightboxImg(); }
+    else if (e.key === 'ArrowLeft') { stepGalleryPhoto(-1); syncLightboxImg(); }
+  }
+});
 
 document.addEventListener('DOMContentLoaded', loadProductDetail);
 </script>

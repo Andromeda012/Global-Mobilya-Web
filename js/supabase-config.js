@@ -188,12 +188,20 @@
             design_story: (c.design_story || '').replace(/\b(18mm\s*E1\s*masif\s*MDF|MDF|membran(?:\s+kapak)?)\b/gi, 'E1 Sertifikalı Ahşap'),
             hero_image_url: normalizeMediaUrl(c.hero_image_url, 'resim/showroom/luxury_showroom.jpg'),
             model_3d_url: c.model_3d_url ? normalizeMediaUrl(c.model_3d_url, '') : null,
-            pieces: (c.pieces || []).map(pc => ({
-              ...pc,
-              material: (pc.material && !/membran|mdf|kapak/i.test(pc.material)) ? pc.material : '1. Sınıf E1 Ahşap Gövde & Mimari İşçilik',
-              image_url: normalizeMediaUrl(pc.image_url, 'resim/logo.png'),
-              model_3d_url: pc.model_3d_url ? normalizeMediaUrl(pc.model_3d_url, '') : null
-            }))
+            pieces: (c.pieces || []).map(pc => {
+              const rawGallery = Array.isArray(pc.gallery_images)
+                ? pc.gallery_images
+                : (Array.isArray(pc.galeri) ? pc.galeri : []);
+              const primaryUrl = normalizeMediaUrl(pc.image_url, 'resim/logo.png');
+              const galleryUrls = [primaryUrl, ...rawGallery.map(g => normalizeMediaUrl(g, '')).filter(Boolean)];
+              return {
+                ...pc,
+                material: (pc.material && !/membran|mdf|kapak/i.test(pc.material)) ? pc.material : '1. Sınıf E1 Ahşap Gövde & Mimari İşçilik',
+                image_url: primaryUrl,
+                gallery_images: [...new Set(galleryUrls)],
+                model_3d_url: pc.model_3d_url ? normalizeMediaUrl(pc.model_3d_url, '') : null
+              };
+            })
           };
         });
       }
@@ -471,11 +479,20 @@
             }
             const piece = (col.pieces || []).find(pc => pc && pc.slug === slug);
             if (piece) {
+              const pieceGallery = Array.isArray(piece.gallery_images) && piece.gallery_images.length
+                ? piece.gallery_images
+                : (Array.isArray(piece.galeri) ? piece.galeri : [piece.image_url].filter(Boolean));
               extraMeta = {
                 slug: piece.slug,
                 title: piece.name,
                 dimensions: piece.dimensions,
                 ana_resim: piece.image_url,
+                galeri: pieceGallery,
+                gallery_images: pieceGallery,
+                ozellikler: (Array.isArray(piece.features) && piece.features.length)
+                  ? piece.features
+                  : (Array.isArray(col.features) ? col.features : []),
+                kisa_aciklama: piece.description || col.design_story || '',
                 model_3d_url: piece.model_3d_url || col.model_3d_url || null
               };
               parentCol = col;
@@ -487,11 +504,27 @@
 
       const item = (Array.isArray(data) && data.length > 0) ? data[0] : extraMeta;
       if (!item) return null;
+      const mergedMainImg = normalizeMediaUrl(item.ana_resim || extraMeta?.ana_resim, 'resim/logo.png');
+      const rawGalleries = [
+        ...(Array.isArray(item.galeri) ? item.galeri : []),
+        ...(Array.isArray(item.gallery_images) ? item.gallery_images : []),
+        ...(Array.isArray(extraMeta?.galeri) ? extraMeta.galeri : []),
+        ...(Array.isArray(extraMeta?.gallery_images) ? extraMeta.gallery_images : [])
+      ].map(g => normalizeMediaUrl(g, '')).filter(Boolean);
+      const mergedGallery = [...new Set([mergedMainImg, ...rawGalleries].filter(Boolean))];
+      const mergedFeatures = (Array.isArray(item.ozellikler) && item.ozellikler.length)
+        ? item.ozellikler
+        : (Array.isArray(extraMeta?.ozellikler) ? extraMeta.ozellikler : []);
+
       return {
         ...item,
         id: item.slug || slug,
         title: item.title || item.baslik || extraMeta?.title || slug,
-        ana_resim: normalizeMediaUrl(item.ana_resim || extraMeta?.ana_resim, 'resim/logo.png'),
+        ana_resim: mergedMainImg,
+        galeri: mergedGallery,
+        gallery_images: mergedGallery,
+        ozellikler: mergedFeatures,
+        kisa_aciklama: item.kisa_aciklama || extraMeta?.kisa_aciklama || '',
         dimensions: item.dimensions || item.olculer || extraMeta?.dimensions || '',
         model_3d_url: item.model_3d_url || extraMeta?.model_3d_url || null,
         model_usdz_url: item.model_usdz_url || extraMeta?.model_usdz_url || null,

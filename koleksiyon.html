@@ -810,6 +810,9 @@
   }
   .scase-hotspot-zone {
     position: absolute;
+    display: block;
+    text-decoration: none;
+    color: inherit;
     pointer-events: auto;
     cursor: pointer;
     border-radius: 6px;
@@ -1719,6 +1722,7 @@ function renderCategoryDeck(category, initialSlideIdx = 0) {
       </div>
       <div class="cam-intro-bottom">
         ${introCtaHtml}
+        ${_visibleList.length ? `<div style="margin-top:10px;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(247,245,240,0.62);font-weight:600;">Fare tekerleği ile aşağı kaydırarak da gezebilirsiniz</div>` : ''}
       </div>
     </section>
   `;
@@ -1957,7 +1961,84 @@ async function initCollectionsPage() {
   selectCategory(CATEGORIES[0], 0);
 }
 
-document.addEventListener('DOMContentLoaded', initCollectionsPage);
+let _scrollNavInitialized = false;
+function initDeckScrollNavigation() {
+  if (_scrollNavInitialized) return;
+  _scrollNavInitialized = true;
+
+  let wheelLockUntil = 0;
+  let wheelAccum = 0;
+  let wheelResetTimer = null;
+  let touchStartY = 0;
+  let touchStartX = 0;
+
+  const isOverlayOrInputActive = (target) => {
+    if (document.querySelector('#quoteModal.open, #col3dModal.open, #colLightbox.open, .hg-mobile-drawer.open')) {
+      return true;
+    }
+    if (target && target.closest && target.closest('.quote-modal, .col-lightbox-box, .hg-mobile-drawer, .scase-dock-pills')) {
+      return true;
+    }
+    const activeTag = (document.activeElement?.tagName || '').toUpperCase();
+    return activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+  };
+
+  const stepSlide = (delta) => {
+    if (_isTransitioning || !_visibleList.length) return;
+    const now = Date.now();
+    if (now < wheelLockUntil) return;
+    const nextIdx = _activeSlideIdx + delta;
+    if (nextIdx < 0 || nextIdx > _visibleList.length) return;
+    wheelLockUntil = now + 1100;
+    wheelAccum = 0;
+    flyCameraToSlide(nextIdx);
+  };
+
+  window.addEventListener('wheel', (e) => {
+    if (isOverlayOrInputActive(e.target)) return;
+    e.preventDefault();
+    if (_isTransitioning || Date.now() < wheelLockUntil) return;
+    const dy = Number(e.deltaY || 0);
+    if (Math.abs(dy) < 2) return;
+    clearTimeout(wheelResetTimer);
+    wheelAccum += e.deltaMode === 1 ? dy * 32 : dy;
+    wheelResetTimer = setTimeout(() => { wheelAccum = 0; }, 220);
+    if (Math.abs(wheelAccum) >= 28) {
+      stepSlide(wheelAccum > 0 ? 1 : -1);
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    touchStartY = e.touches[0].clientY;
+    touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+
+  window.addEventListener('touchend', (e) => {
+    if (isOverlayOrInputActive(e.target) || !e.changedTouches.length) return;
+    const dy = touchStartY - e.changedTouches[0].clientY;
+    const dx = Math.abs(touchStartX - e.changedTouches[0].clientX);
+    if (Math.abs(dy) >= 54 && Math.abs(dy) > dx * 1.25) {
+      stepSlide(dy > 0 ? 1 : -1);
+    }
+  }, { passive: true });
+
+  window.addEventListener('keydown', (e) => {
+    if (isOverlayOrInputActive(e.target)) return;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+      e.preventDefault();
+      stepSlide(1);
+    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      stepSlide(-1);
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initDeckScrollNavigation();
+  initCollectionsPage();
+});
 </script>
 <script type="module" src="js/SkyElevatorTransition.js"></script>
 <script type="module" src="js/ShowroomHero.js"></script>

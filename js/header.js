@@ -5,7 +5,7 @@
  */
 (function () {
   const PAGE = document.documentElement.dataset.page || '';
-  const DARK_SURFACE_PAGES = new Set(['home', 'koleksiyon', 'galeri', 'hakkimizda', 'iletisim', 'kvkk-ve-gizlilik', 'tekliflerim']);
+  const DARK_SURFACE_PAGES = new Set(['home', 'koleksiyon', 'galeri', 'urun', 'hakkimizda', 'iletisim', 'kvkk-ve-gizlilik', 'tekliflerim']);
   const isDarkSurface = DARK_SURFACE_PAGES.has(PAGE);
 
   function ensureHeaderCssLoaded() {
