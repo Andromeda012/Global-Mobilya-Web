@@ -51,6 +51,25 @@
           <nav class="hg-nav-center" aria-label="Ana Menü">
             <a href="/index.html" ${navClass('home')}>Ana Sayfa</a>
             <div class="hg-nav-dropdown-wrap">
+              <a href="/koleksiyon.html?kategori=Kahve%20K%C3%B6%C5%9Fesi%20Koleksiyonlar%C4%B1" ${navClass('koleksiyon')} aria-haspopup="true">Koleksiyonlar <span class="hg-caret" aria-hidden="true">▾</span></a>
+              <div class="hg-nav-dropdown" role="menu" aria-label="Koleksiyon Kategorileri">
+                <div class="hg-nav-dropdown-panel">
+                  <a href="/koleksiyon.html?kategori=Kahve%20K%C3%B6%C5%9Fesi%20Koleksiyonlar%C4%B1" class="hg-nav-drop-item" role="menuitem">
+                    <span>Kahve Köşesi Koleksiyonları</span>
+                    <span class="hg-nav-drop-arrow">→</span>
+                  </a>
+                  <a href="/koleksiyon.html?kategori=Dolap%20Koleksiyonlar%C4%B1" class="hg-nav-drop-item" role="menuitem">
+                    <span>Dolap Koleksiyonları</span>
+                    <span class="hg-nav-drop-arrow">→</span>
+                  </a>
+                  <a href="/koleksiyon.html?kategori=Yatak%20Odas%C4%B1%20Koleksiyonlar%C4%B1" class="hg-nav-drop-item" role="menuitem">
+                    <span>Yatak Odası Koleksiyonları</span>
+                    <span class="hg-nav-drop-arrow">→</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="hg-nav-dropdown-wrap">
               <a href="/galeri.html" ${navClass('galeri')} aria-haspopup="true">Galeri <span class="hg-caret" aria-hidden="true">▾</span></a>
               <div class="hg-nav-dropdown" role="menu" aria-label="Galeri Kategorileri">
                 <div class="hg-nav-dropdown-panel">
@@ -84,6 +103,12 @@
             </button>
             <a href="https://wa.me/905050151035?text=Merhaba%20Global%20Mobilya%2C%20mobilya%20koleksiyonlar%C4%B1%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener" class="hg-icon-circle hg-wa-green" aria-label="WhatsApp Mimari Danışma" title="WhatsApp Hattı">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            </a>
+            <a href="/koleksiyon.html?kategori=Kahve%20K%C3%B6%C5%9Fesi%20Koleksiyonlar%C4%B1" class="btn-hg-wipe">
+              <span class="btn-hg-wipe-inner">
+                <span class="btn-hg-wipe-row main">✦ Koleksiyonlar <span>→</span></span>
+                <span class="btn-hg-wipe-row clone" aria-hidden="true">✦ Koleksiyonlar <span>→</span></span>
+              </span>
             </a>
           </div>
         </div>
@@ -391,17 +416,17 @@
 
       const combined = [...hits, ...fallbackRoutes].slice(0, 10);
       const headerNote = (!hits.length && rawQ)
-        ? `<div style="font-size:12px;font-weight:700;color:#4A6450;padding:4px 4px 2px;">“${rawQ.replace(/[<>&"]/g, '')}” için akıllı yönlendirmeler:</div>`
+        ? `<div style="font-size:12px;font-weight:700;color:#254F78;padding:4px 4px 2px;">“${rawQ.replace(/[<>&"]/g, '')}” için akıllı yönlendirmeler:</div>`
         : '';
 
       resultsEl.innerHTML = headerNote + combined.map(h => `
         <a href="${h.href}" ${h.external ? 'target="_blank" rel="noopener"' : ''} class="hg-search-hit">
           <img src="${h.img}" alt="${h.title}" onerror="this.src='/resim/logo.png'">
           <div style="min-width:0;flex:1;">
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#5E7462;">${h.type}</div>
-            <div style="font-size:15px;font-weight:600;color:#2A2925;">${h.title}</div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#2B6294;">${h.type}</div>
+            <div style="font-size:15px;font-weight:600;color:#15253A;">${h.title}</div>
           </div>
-          <span style="color:#5E7462;font-weight:700;">→</span>
+          <span style="color:#254F78;font-weight:700;">→</span>
         </a>
       `).join('');
     }

@@ -948,9 +948,9 @@
       backdrop.id = 'gkm-clerk-virtual-modal';
       backdrop.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(15,20,28,0.86);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;';
       backdrop.innerHTML = `
-        <div style="position:relative;background:#fff;border-radius:20px;padding:28px 24px 24px;max-width:460px;width:100%;box-shadow:0 30px 90px rgba(0,0,0,0.45);text-align:center;">
-          <button type="button" id="gkm-clerk-modal-close" style="position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:1px solid #e2e8f0;background:#f8fafc;cursor:pointer;font-size:16px;">✕</button>
-          <div style="font-size:11px;font-weight:800;letter-spacing:2px;color:#5E7462;text-transform:uppercase;margin-bottom:6px;">GLOBAL MOBİLYA • MÜŞTERİ PORTALI</div>
+        <div style="position:relative;background:#FAF8F4;border-radius:20px;padding:28px 24px 24px;max-width:460px;width:100%;box-shadow:0 30px 90px rgba(8,17,30,0.45);text-align:center;">
+          <button type="button" id="gkm-clerk-modal-close" style="position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:1px solid #d5e0ec;background:#f3f7fb;cursor:pointer;font-size:16px;">✕</button>
+          <div style="font-size:11px;font-weight:800;letter-spacing:2px;color:#254F78;text-transform:uppercase;margin-bottom:6px;">GLOBAL MOBİLYA • MÜŞTERİ PORTALI</div>
           <h3 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;color:#1e293b;margin:0 0 8px;">Tekliflerinizi Takip Etmek İçin Giriş Yapın</h3>
           <p style="font-size:12.5px;color:#64748b;margin:0 0 18px;line-height:1.55;">
             Talebinizi oluşturduğunuz telefon numarası veya e-posta ile giriş yaptığınızda tüm teklifleriniz hesabınıza otomatik aktarılır.

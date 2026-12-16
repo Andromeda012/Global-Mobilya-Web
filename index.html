@@ -53,15 +53,15 @@
 
 <style>
   :root {
-    --surface-ivory: #F7F5F0;
-    --surface-linen: #EEEAE2;
-    --surface-sand: #E4DED3;
-    --surface-espresso: #15120F;
-    --surface-espresso-card: #1D1915;
-    --ink-primary: #2A2925;
-    --ink-muted: #656058;
-    --sage: #5E7462;
-    --sage-dark: #4A6450;
+    --surface-ivory: #FAF8F4;
+    --surface-linen: #F3EFE7;
+    --surface-sand: #E6E1D8;
+    --surface-espresso: #0E1D31;
+    --surface-espresso-card: #162B45;
+    --ink-primary: #15253A;
+    --ink-muted: #526275;
+    --sage: #4FA2CE;
+    --sage-dark: #254F78;
   }
 
   body {
@@ -104,8 +104,8 @@
     inset: 0;
     z-index: 2;
     background:
-      radial-gradient(ellipse at 50% 48%, rgba(16, 13, 10, 0.72) 0%, rgba(16, 13, 10, 0.44) 56%, rgba(16, 13, 10, 0.72) 100%),
-      linear-gradient(180deg, rgba(16, 13, 10, 0.48) 0%, rgba(16, 13, 10, 0.24) 45%, rgba(16, 13, 10, 0.68) 100%);
+      radial-gradient(ellipse at 50% 48%, rgba(12, 25, 43, 0.72) 0%, rgba(12, 25, 43, 0.44) 56%, rgba(12, 25, 43, 0.74) 100%),
+      linear-gradient(180deg, rgba(12, 25, 43, 0.5) 0%, rgba(12, 25, 43, 0.24) 45%, rgba(12, 25, 43, 0.7) 100%);
   }
   .hg-hero-container {
     position: relative;
@@ -125,9 +125,9 @@
     gap: 10px;
     padding: 8px 18px;
     border-radius: 999px;
-    background: rgba(18, 15, 12, 0.46);
+    background: rgba(14, 29, 49, 0.52);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.24);
+    border: 1px solid rgba(226, 196, 127, 0.34);
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.18em;
@@ -141,22 +141,22 @@
     font-weight: 400;
     line-height: 0.97;
     letter-spacing: -0.02em;
-    color: #fff;
+    color: #FAF8F4;
     margin: 0 auto 26px;
     max-width: 980px;
-    text-shadow: 0 10px 40px rgba(10, 8, 6, 0.42);
+    text-shadow: 0 10px 40px rgba(8, 17, 30, 0.46);
   }
   .hg-hero-title em {
     font-style: italic;
-    color: #F3DC9E;
+    color: #E8CA86;
   }
   .hg-hero-desc {
     font-size: clamp(16.5px, 1.5vw, 21px);
     line-height: 1.72;
-    color: rgba(255, 252, 246, 0.94);
+    color: rgba(250, 248, 244, 0.94);
     max-width: 720px;
     margin: 0 auto 38px;
-    text-shadow: 0 4px 20px rgba(10, 8, 6, 0.4);
+    text-shadow: 0 4px 20px rgba(8, 17, 30, 0.42);
   }
   .hg-hero-cta-row {
     display: flex;
@@ -203,9 +203,9 @@
     gap: 8px;
     padding: 6px 12px;
     border-radius: 999px;
-    background: rgba(14, 12, 10, 0.42);
+    background: rgba(12, 25, 43, 0.48);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.18);
   }
   .hg-hero-dot {
     width: 7px;
@@ -219,10 +219,7 @@
   }
   .hg-hero-dot.active {
     width: 24px;
-    background: #F3DC9E;
-  }
-    backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #E8CA86;
   }
   .hg-mood-btn {
     border: none;
@@ -556,8 +553,8 @@
   }
   .craft-pillar:hover {
     transform: translateY(-4px);
-    border-color: rgba(74, 100, 80, 0.32);
-    box-shadow: 0 18px 36px -22px rgba(42, 41, 37, 0.32);
+    border-color: rgba(79, 162, 206, 0.42);
+    box-shadow: 0 18px 36px -22px rgba(14, 29, 49, 0.32);
   }
   .craft-pillar h4 {
     font-size: 14px;
@@ -779,30 +776,28 @@
     background: #fff;
   }
 
-  /* ── 4B. DOĞAYI SEVİYORUZ (SCROLL-PINNED 4-CORNER GROWING IVY FRAME) ── */
+  /* ── 4B. DOĞAYI SEVİYORUZ (SADE & STATİK EDİTORYAL BÖLÜM) ── */
   .nature-lock-track {
     position: relative;
-    height: 270vh;
-    background: #072215;
-    color: #F4FDF6;
+    background: linear-gradient(135deg, #0D1C30 0%, #163050 100%);
+    color: #FAF8F4;
+    padding: clamp(68px, 7.5vw, 104px) 24px;
+    overflow: hidden;
+    border-top: 1px solid rgba(226, 196, 127, 0.18);
+    border-bottom: 1px solid rgba(226, 196, 127, 0.18);
   }
   .nature-sticky-stage {
-    position: sticky;
-    top: 0;
-    height: 100svh;
+    position: relative;
     width: 100%;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 36px 24px;
+    max-width: 1120px;
+    margin: 0 auto;
+    z-index: 2;
   }
   .nature-forest-bg {
     position: absolute;
-    inset: -24px;
+    inset: 0;
     background: url('/resim/forest-nature-bg.jpg') center center / cover no-repeat;
-    filter: blur(8px) saturate(1.06) brightness(0.54);
-    transform: scale(1.05);
+    opacity: 0.14;
     pointer-events: none;
     z-index: 0;
   }
@@ -810,170 +805,63 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 50% 45%, rgba(6, 36, 22, 0.34) 0%, rgba(4, 24, 15, 0.72) 100%);
-  }
-  .nature-aura-bg {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    overflow: hidden;
-  }
-  .nature-orb {
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-    will-change: transform;
-  }
-  .nature-orb-1 {
-    width: min(58vw, 720px);
-    height: min(58vw, 720px);
-    top: -18%;
-    left: -12%;
-    background: radial-gradient(circle, rgba(34, 197, 94, 0.56) 0%, transparent 70%);
-    animation: natureFloatA 14s ease-in-out infinite alternate;
-  }
-  .nature-orb-2 {
-    width: min(54vw, 680px);
-    height: min(54vw, 680px);
-    bottom: -18%;
-    right: -10%;
-    background: radial-gradient(circle, rgba(74, 222, 128, 0.46) 0%, transparent 70%);
-    animation: natureFloatB 17s ease-in-out infinite alternate;
-  }
-  .nature-orb-3 {
-    width: min(44vw, 540px);
-    height: min(44vw, 540px);
-    top: 28%;
-    left: 34%;
-    background: radial-gradient(circle, rgba(132, 204, 22, 0.28) 0%, transparent 72%);
-    animation: natureFloatA 19s ease-in-out infinite alternate-reverse;
-  }
-  @keyframes natureFloatA {
-    0% { transform: translate3d(0, 0, 0) scale(1); }
-    100% { transform: translate3d(4vw, 4vh, 0) scale(1.12); }
-  }
-  @keyframes natureFloatB {
-    0% { transform: translate3d(0, 0, 0) scale(1.05); }
-    100% { transform: translate3d(-4vw, -3vh, 0) scale(0.95); }
-  }
-  .nature-corner-svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 2;
-  }
-  .nature-floating-particles {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 2;
-    overflow: hidden;
-  }
-  .nature-mote {
-    position: absolute;
-    bottom: -30px;
-    border-radius: 100% 0 100% 0;
-    background: linear-gradient(135deg, rgba(134, 239, 172, 0.72), rgba(22, 163, 74, 0.22));
-    animation: natureLeafDrift linear infinite;
-    opacity: 0;
-  }
-  @keyframes natureLeafDrift {
-    0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.8); opacity: 0; }
-    14% { opacity: 0.78; }
-    85% { opacity: 0.5; }
-    100% { transform: translate3d(45px, -110vh, 0) rotate(240deg) scale(1.15); opacity: 0; }
+    background: linear-gradient(180deg, rgba(13, 28, 48, 0.72) 0%, rgba(16, 36, 61, 0.88) 100%);
   }
   .nature-frame-shell {
     position: relative;
-    z-index: 4;
-    width: min(920px, 100%);
-    padding: clamp(32px, 4.4vw, 56px) clamp(26px, 4vw, 54px);
-    border-radius: 28px;
-    background: linear-gradient(160deg, rgba(8, 48, 28, 0.78) 0%, rgba(10, 62, 36, 0.66) 100%);
-    backdrop-filter: blur(18px);
-    border: 1px solid rgba(74, 222, 128, 0.26);
-    box-shadow: 0 32px 84px -22px rgba(2, 20, 11, 0.72);
+    width: 100%;
+    padding: clamp(34px, 4.4vw, 54px) clamp(24px, 4vw, 52px);
+    border-radius: 26px;
+    background: rgba(11, 24, 42, 0.78);
+    border: 1px solid rgba(226, 196, 127, 0.28);
+    box-shadow: 0 24px 60px -24px rgba(5, 11, 20, 0.65);
     text-align: center;
-    transition: border-color 0.55s ease, box-shadow 0.55s ease;
-  }
-  .nature-frame-shell.is-framed {
-    border-color: rgba(134, 239, 172, 0.72);
-    box-shadow: 0 0 60px rgba(34, 197, 94, 0.34), 0 32px 84px -20px rgba(2, 20, 11, 0.8);
-  }
-  .nature-frame-svg {
-    position: absolute;
-    inset: -26px;
-    width: calc(100% + 52px);
-    height: calc(100% + 52px);
-    pointer-events: none;
-    overflow: visible;
-    z-index: 6;
-  }
-  .ivy-stem-path {
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    filter: drop-shadow(0 2px 8px rgba(34, 197, 94, 0.45));
-  }
-  .ivy-leaf-node {
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
   }
   .nature-kicker {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 15px;
+    padding: 6px 16px;
     border-radius: 999px;
-    background: rgba(34, 197, 94, 0.16);
-    border: 1px solid rgba(74, 222, 128, 0.4);
+    background: rgba(79, 162, 206, 0.14);
+    border: 1px solid rgba(124, 194, 230, 0.36);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: #86EFAC;
+    color: #93D2F2;
     margin-bottom: 16px;
   }
   .nature-heading {
     font-family: var(--font-hg-serif);
-    font-size: clamp(38px, 4.8vw, 68px);
+    font-size: clamp(36px, 4.4vw, 58px);
     font-weight: 400;
-    line-height: 1.04;
-    color: #fff;
+    line-height: 1.06;
+    color: #FAF8F4;
     margin-bottom: 16px;
   }
   .nature-heading em {
     font-style: italic;
-    color: #4ADE80;
+    color: #E2C47F;
   }
   .nature-lead {
     font-size: clamp(14.5px, 1.3vw, 17px);
-    line-height: 1.7;
-    color: rgba(236, 253, 245, 0.88);
+    line-height: 1.72;
+    color: rgba(250, 248, 244, 0.88);
     max-width: 680px;
-    margin: 0 auto 28px;
+    margin: 0 auto 30px;
   }
   .nature-pillars-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
+    gap: 16px;
     text-align: left;
-    margin-bottom: 24px;
   }
   .nature-pillar {
-    padding: 18px 18px;
+    padding: 20px 20px;
     border-radius: 16px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(74, 222, 128, 0.24);
-    transition: transform 0.35s var(--ease-hg), background-color 0.3s ease, border-color 0.3s ease;
-  }
-  .nature-pillar:hover {
-    transform: translateY(-3px);
-    background: rgba(34, 197, 94, 0.14);
-    border-color: rgba(134, 239, 172, 0.56);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(226, 196, 127, 0.2);
   }
   .nature-pillar strong {
     display: flex;
@@ -981,40 +869,14 @@
     gap: 7px;
     font-size: 13.5px;
     font-weight: 700;
-    color: #86EFAC;
-    margin-bottom: 6px;
+    color: #E2C47F;
+    margin-bottom: 7px;
   }
   .nature-pillar p {
-    font-size: 12.5px;
-    line-height: 1.55;
-    color: rgba(220, 252, 231, 0.82);
+    font-size: 13px;
+    line-height: 1.58;
+    color: rgba(235, 241, 247, 0.84);
     margin: 0;
-  }
-  .nature-scroll-meter {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 7px 16px;
-    border-radius: 999px;
-    background: rgba(6, 40, 24, 0.72);
-    border: 1px solid rgba(74, 222, 128, 0.35);
-    font-size: 11.5px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: #BBF7D0;
-  }
-  .nature-scroll-bar {
-    width: 72px;
-    height: 4px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.16);
-    overflow: hidden;
-  }
-  .nature-scroll-bar-fill {
-    height: 100%;
-    width: 0%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #22C55E, #A3E635);
   }
 
   /* ── 4C. HOMEPAGE BLOGS BAND (MATCHING İLKELERİMİZ & MİSYON) ── */
@@ -1037,8 +899,8 @@
   }
   .home-blog-card:hover {
     transform: translateY(-5px);
-    border-color: rgba(74, 100, 80, 0.3);
-    box-shadow: 0 28px 60px -24px rgba(42, 41, 37, 0.32);
+    border-color: rgba(79, 162, 206, 0.42);
+    box-shadow: 0 28px 60px -24px rgba(14, 29, 49, 0.32);
   }
   .home-blog-thumb {
     aspect-ratio: 16 / 10;
@@ -1176,12 +1038,14 @@
   </div>
 </div>
 
-<!-- ── 3. FULL-BLEED ALTERNATING 3 COLLECTION SHOWCASE BANDS ── -->
+<!-- ── 3. ALTERNATING FULL-VIEW 3 COLLECTION SHOWCASE BANDS ── -->
 <section class="hg-col-showcase-stack" id="homeCollectionBands" aria-label="Üç Ana Koleksiyon Dünyası">
-  <!-- Band 1: Sağdan sola kararan (Karanlık taraf sol · Görsel sağda aydınlık) -->
+  <!-- Band 1: Solda karanlık metin · Sağda görselin tamamı (sağdan sola yumuşak geçiş) -->
   <article class="hg-col-showcase-band fade-left" id="catPanelKahve">
-    <img src="resim/showroom/hero_bergamo.jpg" alt="Kahve Köşesi Koleksiyonları" id="catImgKahve" class="hg-col-band-bg" loading="lazy">
-    <div class="hg-col-band-scrim" aria-hidden="true"></div>
+    <div class="hg-col-band-media">
+      <img src="resim/showroom/hero_bergamo.jpg" alt="Kahve Köşesi Koleksiyonları" id="catImgKahve" class="hg-col-band-bg" loading="lazy">
+      <div class="hg-col-band-scrim" aria-hidden="true"></div>
+    </div>
     <div class="hg-col-band-inner">
       <div class="hg-col-band-copy hg-reveal" data-delay="60">
         <div class="hg-col-band-meta">
@@ -1202,10 +1066,12 @@
     </div>
   </article>
 
-  <!-- Band 2: Soldan sağa kararan (Görsel solda aydınlık · Karanlık taraf sağ) -->
+  <!-- Band 2: Solda görselin tamamı · Sağda karanlık metin (soldan sağa yumuşak geçiş) -->
   <article class="hg-col-showcase-band fade-right" id="catPanelDolap">
-    <img src="resim/showroom/hero_dolap.jpg" alt="Dolap Koleksiyonları" id="catImgDolap" class="hg-col-band-bg" loading="lazy">
-    <div class="hg-col-band-scrim" aria-hidden="true"></div>
+    <div class="hg-col-band-media">
+      <img src="resim/showroom/hero_dolap.jpg" alt="Dolap Koleksiyonları" id="catImgDolap" class="hg-col-band-bg" loading="lazy">
+      <div class="hg-col-band-scrim" aria-hidden="true"></div>
+    </div>
     <div class="hg-col-band-inner">
       <div class="hg-col-band-copy hg-reveal" data-delay="80">
         <div class="hg-col-band-meta">
@@ -1226,10 +1092,12 @@
     </div>
   </article>
 
-  <!-- Band 3: İlk halindeki gibi sağdan sola kararan (Karanlık taraf sol · Görsel sağda aydınlık) -->
+  <!-- Band 3: Solda karanlık metin · Sağda görselin tamamı (ilk halindeki gibi) -->
   <article class="hg-col-showcase-band fade-left" id="catPanelYatak">
-    <img src="resim/showroom/hero_portmanto.jpg" alt="Yatak Odası Koleksiyonları" id="catImgYatak" class="hg-col-band-bg" loading="lazy">
-    <div class="hg-col-band-scrim" aria-hidden="true"></div>
+    <div class="hg-col-band-media">
+      <img src="resim/showroom/hero_portmanto.jpg" alt="Yatak Odası Koleksiyonları" id="catImgYatak" class="hg-col-band-bg" loading="lazy">
+      <div class="hg-col-band-scrim" aria-hidden="true"></div>
+    </div>
     <div class="hg-col-band-inner">
       <div class="hg-col-band-copy hg-reveal" data-delay="100">
         <div class="hg-col-band-meta">
@@ -1425,94 +1293,28 @@
   </div>
 </section>
 
-<!-- ── 5D2. DOĞAYI SEVİYORUZ (SCROLL-PINNED 4-CORNER GROWING IVY VINE FRAME) ── -->
+<!-- ── 5D2. DOĞAYI SEVİYORUZ (SADE & STATİK EDİTORYAL BÖLÜM) ── -->
 <section class="nature-lock-track" id="dogayiSeviyoruz" aria-label="Doğayı Seviyoruz ve Sürdürülebilir Üretim">
+  <div class="nature-forest-bg" aria-hidden="true"></div>
   <div class="nature-sticky-stage">
-    <div class="nature-forest-bg" aria-hidden="true"></div>
-    <div class="nature-aura-bg" aria-hidden="true">
-      <div class="nature-orb nature-orb-1"></div>
-      <div class="nature-orb nature-orb-2"></div>
-      <div class="nature-orb nature-orb-3"></div>
-    </div>
-
-    <div class="nature-floating-particles" id="natureParticles" aria-hidden="true"></div>
-
-    <!-- 4 Screen Corner Botanical Tendrils -->
-    <svg class="nature-corner-svg" style="top:0;left:0;width:clamp(190px,26vw,410px);height:clamp(190px,34vh,360px);" viewBox="0 0 400 360" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="ivyVineGradTL" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#16A34A"/>
-          <stop offset="55%" stop-color="#22C55E"/>
-          <stop offset="100%" stop-color="#86EFAC"/>
-        </linearGradient>
-      </defs>
-      <path id="cVineTL" class="ivy-stem-path" data-sprout-start="0.0" data-sprout-end="0.68" stroke="url(#ivyVineGradTL)" stroke-width="5" d="M -8 -8 C 48 62, 118 32, 178 108 C 228 172, 266 154, 344 252 C 368 282, 384 316, 396 346"/>
-      <path id="cVineTLSub" class="ivy-stem-path" data-sprout-start="0.12" data-sprout-end="0.72" stroke="#4ADE80" stroke-width="3.2" d="M 96 54 C 165 44, 240 84, 318 66"/>
-      <g id="cLeavesTL"></g>
-    </svg>
-
-    <svg class="nature-corner-svg" style="top:0;left:auto;right:0;width:clamp(190px,26vw,410px);height:clamp(190px,34vh,360px);" viewBox="0 0 400 360" fill="none" aria-hidden="true">
-      <path id="cVineTR" class="ivy-stem-path" data-sprout-start="0.0" data-sprout-end="0.68" stroke="url(#ivyVineGradTL)" stroke-width="5" d="M 408 -8 C 350 66, 280 34, 222 108 C 174 170, 134 152, 58 250 C 32 284, 18 316, 6 346"/>
-      <path id="cVineTRSub" class="ivy-stem-path" data-sprout-start="0.12" data-sprout-end="0.72" stroke="#4ADE80" stroke-width="3.2" d="M 304 54 C 234 46, 158 84, 82 66"/>
-      <g id="cLeavesTR"></g>
-    </svg>
-
-    <svg class="nature-corner-svg" style="top:auto;bottom:0;left:0;width:clamp(190px,26vw,410px);height:clamp(190px,34vh,360px);" viewBox="0 0 400 360" fill="none" aria-hidden="true">
-      <path id="cVineBL" class="ivy-stem-path" data-sprout-start="0.0" data-sprout-end="0.68" stroke="url(#ivyVineGradTL)" stroke-width="5" d="M -8 368 C 52 296, 122 326, 182 252 C 230 190, 272 206, 344 108 C 368 74, 384 42, 396 14"/>
-      <path id="cVineBLSub" class="ivy-stem-path" data-sprout-start="0.12" data-sprout-end="0.72" stroke="#4ADE80" stroke-width="3.2" d="M 96 306 C 166 314, 240 276, 318 294"/>
-      <g id="cLeavesBL"></g>
-    </svg>
-
-    <svg class="nature-corner-svg" style="top:auto;bottom:0;left:auto;right:0;width:clamp(190px,26vw,410px);height:clamp(190px,34vh,360px);" viewBox="0 0 400 360" fill="none" aria-hidden="true">
-      <path id="cVineBR" class="ivy-stem-path" data-sprout-start="0.0" data-sprout-end="0.68" stroke="url(#ivyVineGradTL)" stroke-width="5" d="M 408 368 C 348 296, 278 326, 218 252 C 170 190, 128 206, 56 108 C 32 74, 18 42, 6 14"/>
-      <path id="cVineBRSub" class="ivy-stem-path" data-sprout-start="0.12" data-sprout-end="0.72" stroke="#4ADE80" stroke-width="3.2" d="M 304 306 C 234 314, 158 276, 82 294"/>
-      <g id="cLeavesBR"></g>
-    </svg>
-
-    <!-- Central Typography + Living Perimeter Ivy Frame -->
     <div class="nature-frame-shell" id="natureFrameShell">
-      <svg class="nature-frame-svg" id="natureFrameSvg" viewBox="0 0 1000 580" preserveAspectRatio="none" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="frameIvyGrad" x1="0" y1="0" x2="1000" y2="580" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#16A34A"/>
-            <stop offset="35%" stop-color="#4ADE80"/>
-            <stop offset="65%" stop-color="#22C55E"/>
-            <stop offset="100%" stop-color="#86EFAC"/>
-          </linearGradient>
-        </defs>
-        <!-- 8 interlocking organic frame vines growing from all 4 corners to enclose the card -->
-        <path id="fVineTL_H" class="ivy-stem-path" data-sprout-start="0.22" data-sprout-end="0.96" stroke="url(#frameIvyGrad)" stroke-width="5.5" d="M -24 -12 C 18 18, 86 6, 175 16 C 268 26, 360 4, 514 14"/>
-        <path id="fVineTL_V" class="ivy-stem-path" data-sprout-start="0.22" data-sprout-end="0.96" stroke="url(#frameIvyGrad)" stroke-width="5.5" d="M -18 -20 C 18 44, 6 122, 16 198 C 24 252, 8 282, 14 306"/>
-
-        <path id="fVineTR_H" class="ivy-stem-path" data-sprout-start="0.22" data-sprout-end="0.96" stroke="url(#frameIvyGrad)" stroke-width="5.5" d="M 1024 -12 C 982 18, 914 6, 825 16 C 732 26, 640 4, 486 14"/>
-        <path id="fVineTR_V" class="ivy-stem-path" data-sprout-start="0.22" data-sprout-end="0.96" stroke="url(#frameIvyGrad)" stroke-width="5.5" d="M 1018 -20 C 982 44, 994 122, 984 198 C 976 252, 992 282, 986 306"/>
-
-        <path id="fVineBL_H" class="ivy-stem-path" data-sprout-start="0.22" data-sprout-end="0.96" stroke="url(#frameIvyGrad)" stroke-width="5.5" d="M -24 592 C 18 562, 86 574, 175 564 C 268 554, 360 576, 514 566"/>
-        <path id="fVineBL_V" class="ivy-stem-path" data-sprout-start="0.22" data-sprout-end="0.96" stroke="url(#frameIvyGrad)" stroke-width="5.5" d="M -18 600 C 18 536, 6 458, 16 382 C 24 328, 8 298, 14 274"/>
-
-        <path id="fVineBR_H" class="ivy-stem-path" data-sprout-start="0.22" data-sprout-end="0.96" stroke="url(#frameIvyGrad)" stroke-width="5.5" d="M 1024 592 C 982 562, 914 574, 825 564 C 732 554, 640 576, 486 566"/>
-        <path id="fVineBR_V" class="ivy-stem-path" data-sprout-start="0.22" data-sprout-end="0.96" stroke="url(#frameIvyGrad)" stroke-width="5.5" d="M 1018 600 C 982 536, 994 458, 984 382 C 976 328, 992 298, 986 274"/>
-
-        <g id="frameLeavesLayer"></g>
-      </svg>
-
-      <div class="nature-kicker">🌱 Sürdürülebilir Üretim &amp; Yaşam Manifestosu</div>
+      <div class="nature-kicker">Sürdürülebilir Üretim &amp; Yaşam Manifestosu</div>
       <h2 class="nature-heading">Doğayı Seviyoruz,<br><em>Geleceği</em> İşliyoruz.</h2>
       <p class="nature-lead">
-        Ürettiğimiz her kahve köşesi, dolap ve portmanto tasarımında yalnızca zamansız çizgiyi değil, ekosistemin dengesini de koruyoruz. E1 sertifikalı çevre dostu gövdeler ve su bazlı cilalarla gelecek nesillere nefes alan yaşam alanları bırakıyoruz.
+        Ürettiğimiz her kahve köşesi, dolap ve yatak odası tasarımında yalnızca zamansız çizgiyi değil, ekosistemin dengesini de koruyoruz. E1 sertifikalı çevre dostu gövdeler ve su bazlı cilalarla gelecek nesillere nefes alan yaşam alanları bırakıyoruz.
       </p>
 
       <div class="nature-pillars-grid">
         <div class="nature-pillar">
-          <strong>🌿 E1 &amp; FSC Sertifikalı Gövde</strong>
+          <strong>E1 &amp; FSC Sertifikalı Gövde</strong>
           <p>Düşük emisyonlu, yönetilebilir orman kaynaklarından elde edilen 1. sınıf ahşap esaslı yapılar.</p>
         </div>
         <div class="nature-pillar">
-          <strong>💧 Su Bazlı Ekolojik Cila</strong>
+          <strong>Su Bazlı Ekolojik Cila</strong>
           <p>Çözücü oranı minimize edilmiş, insan sağlığına ve doğaya saygılı uzun ömürlü mat kaplamalar.</p>
         </div>
         <div class="nature-pillar">
-          <strong>♻️ Sıfır İsraf Kesim &amp; Paket</strong>
+          <strong>Sıfır İsraf Kesim &amp; Paket</strong>
           <p>Akıllı CNC plaka optimizasyonu ile en düşük atık oranı ve geri dönüştürülebilir korumalı ambalaj.</p>
         </div>
       </div>
@@ -1605,7 +1407,7 @@
         <div class="miles-wave-inner" style="position:absolute;inset:0;">
           <img src="resim/anasayfa-resimleri/warm-hero.jpg" alt="Showroom Galerisi" style="width:100%;height:100%;object-fit:cover;">
         </div>
-        <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(16,13,10,0.12) 20%, rgba(16,13,10,0.92) 100%);"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(13,27,46,0.14) 20%, rgba(13,27,46,0.92) 100%);"></div>
         <div style="position:relative;z-index:2;padding:34px;margin-top:auto;">
           <span class="section-kicker" style="margin-bottom:8px;">Kürasyon &amp; Atmosfer</span>
           <h3 style="font-family:var(--font-hg-serif);font-size:32px;font-weight:400;margin-bottom:10px;">Koleksiyon Kareleri</h3>
@@ -1664,7 +1466,7 @@
             </span>
           </button>
 
-          <div id="hqSuccess" style="display:none;margin-top:14px;padding:12px 16px;border-radius:12px;background:#EEF5EF;border:1px solid #B7D3BC;color:#2E5436;font-size:13.5px;text-align:center;">
+          <div id="hqSuccess" style="display:none;margin-top:14px;padding:12px 16px;border-radius:12px;background:#EDF5FA;border:1px solid #A8CDE5;color:#183654;font-size:13.5px;text-align:center;">
             ✦ Talebiniz atölye danışmanlarımıza ulaştı. En kısa sürede iletişime geçeceğiz.
           </div>
         </form>
@@ -1709,147 +1511,7 @@ function startHeroAutoCarousel() {
 }
 
 function initNatureIvyScrollScene() {
-  const track = document.getElementById('dogayiSeviyoruz');
-  const frameShell = document.getElementById('natureFrameShell');
-  const particlesWrap = document.getElementById('natureParticles');
-  if (!track || !frameShell) return;
-
-  // Spawn ambient rising green leaf motes inside nature canopy
-  if (particlesWrap && !particlesWrap.childElementCount) {
-    for (let i = 0; i < 16; i++) {
-      const mote = document.createElement('span');
-      mote.className = 'nature-mote';
-      const sz = 8 + (i % 4) * 4;
-      mote.style.width = `${sz}px`;
-      mote.style.height = `${Math.round(sz * 1.4)}px`;
-      mote.style.left = `${(i * 6.3 + 3) % 96}%`;
-      mote.style.animationDuration = `${8 + (i % 5) * 2.4}s`;
-      mote.style.animationDelay = `${-(i * 1.15)}s`;
-      particlesWrap.appendChild(mote);
-    }
-  }
-
-  const NS = 'http://www.w3.org/2000/svg';
-  const leafPalette = ['#22C55E', '#4ADE80', '#16A34A', '#86EFAC', '#15803D'];
-  const stemEntries = [];
-  const leafEntries = [];
-
-  const registerStemLeaves = (pathId, targetGroupId, count, leafScale) => {
-    const pathEl = document.getElementById(pathId);
-    const groupEl = document.getElementById(targetGroupId);
-    if (!pathEl || !groupEl || typeof pathEl.getTotalLength !== 'function') return;
-    const len = pathEl.getTotalLength();
-    if (!len) return;
-
-    pathEl.style.strokeDasharray = `${len}`;
-    pathEl.style.strokeDashoffset = `${len}`;
-
-    const s0 = parseFloat(pathEl.dataset.sproutStart || '0');
-    const s1 = parseFloat(pathEl.dataset.sproutEnd || '1');
-    stemEntries.push({ el: pathEl, len, s0, s1 });
-
-    for (let i = 1; i <= count; i++) {
-      const t = i / (count + 0.6);
-      const pt = pathEl.getPointAtLength(t * len);
-      const ptNext = pathEl.getPointAtLength(Math.min(len, t * len + 4));
-      const baseAngle = Math.atan2(ptNext.y - pt.y, ptNext.x - pt.x) * (180 / Math.PI);
-      const side = i % 2 === 0 ? 1 : -1;
-      const rot = baseAngle + side * (46 + (i % 3) * 8);
-      const sc = leafScale * (0.76 + (i % 3) * 0.16);
-
-      const g = document.createElementNS(NS, 'g');
-      g.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${rot.toFixed(1)})`);
-      const leaf = document.createElementNS(NS, 'path');
-      leaf.setAttribute('class', 'ivy-leaf-node');
-      leaf.setAttribute('d', 'M 0 0 C 8 -14, 24 -16, 32 0 C 24 16, 8 14, 0 0 Z');
-      leaf.setAttribute('fill', leafPalette[i % leafPalette.length]);
-      leaf.setAttribute('stroke', '#14532D');
-      leaf.setAttribute('stroke-width', '0.9');
-      leaf.style.transform = 'scale(0)';
-      leaf.style.opacity = '0';
-
-      const vein = document.createElementNS(NS, 'path');
-      vein.setAttribute('class', 'ivy-leaf-node');
-      vein.setAttribute('d', 'M 2 0 L 24 0');
-      vein.setAttribute('stroke', '#BBF7D0');
-      vein.setAttribute('stroke-width', '0.8');
-      vein.style.transform = 'scale(0)';
-      vein.style.opacity = '0';
-
-      g.appendChild(leaf);
-      g.appendChild(vein);
-      groupEl.appendChild(g);
-
-      const threshold = s0 + t * (s1 - s0);
-      leafEntries.push({ leaf, vein, threshold, sc });
-    }
-  };
-
-  registerStemLeaves('cVineTL', 'cLeavesTL', 10, 0.96);
-  registerStemLeaves('cVineTLSub', 'cLeavesTL', 6, 0.72);
-  registerStemLeaves('cVineTR', 'cLeavesTR', 10, 0.96);
-  registerStemLeaves('cVineTRSub', 'cLeavesTR', 6, 0.72);
-  registerStemLeaves('cVineBL', 'cLeavesBL', 10, 0.96);
-  registerStemLeaves('cVineBLSub', 'cLeavesBL', 6, 0.72);
-  registerStemLeaves('cVineBR', 'cLeavesBR', 10, 0.96);
-  registerStemLeaves('cVineBRSub', 'cLeavesBR', 6, 0.72);
-
-  ['fVineTL_H', 'fVineTL_V', 'fVineTR_H', 'fVineTR_V', 'fVineBL_H', 'fVineBL_V', 'fVineBR_H', 'fVineBR_V']
-    .forEach(fid => registerStemLeaves(fid, 'frameLeavesLayer', fid.endsWith('_H') ? 9 : 6, 0.9));
-
-  let smoothP = 0;
-  let targetP = 0;
-  let rafOn = false;
-
-  const paintProgress = (p) => {
-    stemEntries.forEach(({ el, len, s0, s1 }) => {
-      const local = Math.max(0, Math.min(1, (p - s0) / Math.max(0.05, s1 - s0)));
-      el.style.strokeDashoffset = `${(len * (1 - local)).toFixed(1)}`;
-    });
-    leafEntries.forEach(({ leaf, vein, threshold, sc }) => {
-      const bloom = Math.max(0, Math.min(1, (p - threshold + 0.04) / 0.14));
-      const tr = `scale(${(bloom * sc).toFixed(3)})`;
-      leaf.style.transform = tr;
-      leaf.style.opacity = bloom > 0.04 ? '1' : '0';
-      vein.style.transform = tr;
-      vein.style.opacity = bloom > 0.12 ? '0.85' : '0';
-    });
-
-    frameShell.classList.toggle('is-framed', p >= 0.92);
-  };
-
-  const computeScrollTarget = () => {
-    const rect = track.getBoundingClientRect();
-    const scrollable = Math.max(1, rect.height - window.innerHeight);
-    return Math.max(0, Math.min(1, -rect.top / scrollable));
-  };
-
-  const tick = () => {
-    const diff = targetP - smoothP;
-    if (Math.abs(diff) < 0.0018) {
-      smoothP = targetP;
-      paintProgress(smoothP);
-      rafOn = false;
-      return;
-    }
-    smoothP += diff * 0.18;
-    paintProgress(smoothP);
-    requestAnimationFrame(tick);
-  };
-
-  const onScroll = () => {
-    targetP = computeScrollTarget();
-    if (!rafOn) {
-      rafOn = true;
-      requestAnimationFrame(tick);
-    }
-  };
-
-  targetP = computeScrollTarget();
-  smoothP = targetP;
-  paintProgress(smoothP);
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
+  // Static minimalist architecture section; intentional no-op.
 }
 
 const CURATED_HOME_BLOGS = [
@@ -2516,7 +2178,7 @@ async function handleQuickQuote(e) {
     const box = document.getElementById('hqSuccess');
     if (box) {
       const trackHref = `/hesabim/tekliflerim?phone=${encodeURIComponent(phone)}&ref=${encodeURIComponent(refCode)}`;
-      box.innerHTML = `✦ Talebiniz alındı${refCode ? ` (<strong>${refCode}</strong>)` : ''}! Teklif durumunuzu dilediğiniz zaman bu telefon numarasıyla giriş yaparak takip edebilirsiniz.<div style="margin-top:10px;"><a href="${trackHref}" style="display:inline-block;padding:8px 16px;border-radius:999px;background:#2E5436;color:#fff;font-size:12.5px;font-weight:700;text-decoration:none;">Hesabımı Oluştur / Takip Et →</a></div>`;
+      box.innerHTML = `✦ Talebiniz alındı${refCode ? ` (<strong>${refCode}</strong>)` : ''}! Teklif durumunuzu dilediğiniz zaman bu telefon numarasıyla giriş yaparak takip edebilirsiniz.<div style="margin-top:10px;"><a href="${trackHref}" style="display:inline-block;padding:8px 16px;border-radius:999px;background:#254F78;color:#FAF8F4;font-size:12.5px;font-weight:700;text-decoration:none;">Hesabımı Oluştur / Takip Et →</a></div>`;
       box.style.display = 'block';
     }
     e.target.reset();

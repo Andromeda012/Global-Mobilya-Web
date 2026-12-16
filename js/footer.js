@@ -79,12 +79,12 @@
   const FOOTER_CSS = `
 <style id="footer-dynamic-css">
 footer {
-  background: linear-gradient(180deg, #272522 0%, #1A1917 100%) !important;
+  background: linear-gradient(180deg, #102136 0%, #091422 100%) !important;
   padding: 0 40px 32px !important;
-  color: #D8CBBE;
+  color: #D8E2ED;
   position: relative;
   overflow: hidden;
-  border-top: 1px solid rgba(216, 203, 190, 0.16);
+  border-top: 1px solid rgba(226, 196, 127, 0.22);
 }
 .footer-cta-banner {
   max-width: 1180px;
@@ -92,8 +92,8 @@ footer {
   padding-top: 52px;
 }
 .footer-cta-inner {
-  background: linear-gradient(135deg, rgba(96, 74, 61, 0.5) 0%, rgba(39, 37, 34, 0.85) 100%);
-  border: 1px solid rgba(216, 203, 190, 0.25);
+  background: linear-gradient(135deg, rgba(37, 79, 120, 0.56) 0%, rgba(13, 28, 48, 0.92) 100%);
+  border: 1px solid rgba(226, 196, 127, 0.28);
   border-radius: 20px;
   padding: 36px 42px;
   display: flex;
@@ -102,14 +102,14 @@ footer {
   gap: 30px;
   flex-wrap: wrap;
   backdrop-filter: blur(12px);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 20px 50px rgba(5, 11, 20, 0.38);
 }
 .footer-cta-tag {
   display: inline-block;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 2.5px;
-  color: #D8CBBE;
+  color: #E2C47F;
   margin-bottom: 8px;
   font-family: 'Plus Jakarta Sans', 'Montserrat', sans-serif;
 }
@@ -117,13 +117,13 @@ footer {
   font-family: 'Cormorant Garamond', Georgia, serif !important;
   font-size: 32px !important;
   font-weight: 700 !important;
-  color: #FFFFFF !important;
+  color: #FAF8F4 !important;
   margin-bottom: 6px;
   line-height: 1.2;
 }
 .footer-cta-text p {
   font-size: 14px;
-  color: rgba(216, 203, 190, 0.82);
+  color: rgba(235, 241, 247, 0.84);
   max-width: 580px;
   line-height: 1.65;
 }
@@ -133,20 +133,21 @@ footer {
   flex-wrap: wrap;
 }
 .f-btn-primary {
-  background: #604A3D;
-  color: #FFFFFF !important;
+  background: linear-gradient(135deg, #2B6294 0%, #1C4266 100%);
+  color: #FAF8F4 !important;
   padding: 14px 26px;
   border-radius: 12px;
   font-size: 13px;
   font-weight: 700;
   font-family: 'Plus Jakarta Sans', 'Montserrat', sans-serif;
   text-decoration: none;
-  box-shadow: 0 10px 24px rgba(96, 74, 61, 0.35);
+  box-shadow: 0 10px 24px rgba(10, 22, 38, 0.42);
   transition: all 0.3s ease;
-  border: 1px solid rgba(216, 203, 190, 0.3);
+  border: 1px solid rgba(226, 196, 127, 0.42);
 }
 .f-btn-primary:hover {
-  background: #43332A;
+  background: linear-gradient(135deg, #E2C47F 0%, #C9A45C 100%);
+  color: #0D1B2E !important;
   transform: translateY(-2px);
 }
 .f-btn-wa {
@@ -183,7 +184,7 @@ footer {
 }
 .footer-brand p {
   font-size: 13.5px;
-  color: rgba(216, 203, 190, 0.72);
+  color: rgba(216, 226, 237, 0.76);
   line-height: 1.8;
   margin-bottom: 16px;
 }
@@ -196,9 +197,9 @@ footer {
 .f-badges span {
   font-size: 11px;
   font-weight: 600;
-  color: #D8CBBE;
-  background: rgba(96, 74, 61, 0.25);
-  border: 1px solid rgba(216, 203, 190, 0.22);
+  color: #EBF1F7;
+  background: rgba(79, 162, 206, 0.16);
+  border: 1px solid rgba(124, 194, 230, 0.28);
   padding: 5px 11px;
   border-radius: 30px;
 }
@@ -211,17 +212,17 @@ footer {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  border: 1px solid rgba(124, 194, 230, 0.25);
-  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(124, 194, 230, 0.28);
+  background: rgba(255, 255, 255, 0.05);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(226, 236, 245, 0.72);
+  color: rgba(226, 236, 245, 0.78);
   transition: all 0.25s ease;
 }
 .f-socials a:hover {
-  border-color: #7CC2E6;
-  background: linear-gradient(135deg, #2B6CB0, #4A7862);
+  border-color: #E2C47F;
+  background: linear-gradient(135deg, #4FA2CE, #254F78);
   color: #fff;
   transform: translateY(-3px);
 }
@@ -250,27 +251,27 @@ footer {
   left: 0;
   width: 28px;
   height: 2px;
-  background: linear-gradient(90deg, #3B82A6, #6B9080);
+  background: linear-gradient(90deg, #4FA2CE, #E2C47F);
   border-radius: 2px;
 }
 .footer-col a {
   display: block;
   font-size: 13.5px;
-  color: rgba(226, 236, 245, 0.66) !important;
+  color: rgba(226, 236, 245, 0.72) !important;
   margin-bottom: 11px;
   transition: all 0.22s ease;
   text-decoration: none;
 }
 .footer-col a:hover {
-  color: #84D2F6 !important;
+  color: #E2C47F !important;
   transform: translateX(4px);
 }
 .f-hours {
   margin-top: 12px;
   font-size: 12px;
-  color: #98D4B8;
-  background: rgba(74, 120, 98, 0.18);
-  border: 1px solid rgba(132, 169, 140, 0.25);
+  color: #B4DBF0;
+  background: rgba(79, 162, 206, 0.16);
+  border: 1px solid rgba(124, 194, 230, 0.28);
   padding: 8px 12px;
   border-radius: 8px;
   display: inline-block;
@@ -356,9 +357,9 @@ footer {
   right: 62px;
   top: 50%;
   transform: translateY(-50%) translateX(8px);
-  background: rgba(21, 18, 15, 0.92);
-  color: #F7F5F0;
-  border: 1px solid rgba(223, 199, 147, 0.38);
+  background: rgba(13, 27, 46, 0.94);
+  color: #FAF8F4;
+  border: 1px solid rgba(226, 196, 127, 0.4);
   padding: 6px 12px;
   border-radius: 999px;
   font-size: 11.5px;
@@ -367,7 +368,7 @@ footer {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.22s ease, transform 0.22s ease;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.32);
+  box-shadow: 0 8px 20px rgba(6, 14, 24, 0.36);
 }
 .wa-concierge-float:hover .fab-float-tooltip,
 .quote-concierge-float:hover .fab-float-tooltip {
@@ -378,7 +379,7 @@ footer {
   position: fixed;
   inset: 0;
   z-index: 100020;
-  background: rgba(12, 10, 8, 0.84);
+  background: rgba(8, 17, 30, 0.84);
   backdrop-filter: blur(10px);
   display: none;
   align-items: center;
@@ -391,12 +392,12 @@ footer {
   position: relative;
   width: 100%;
   max-width: 480px;
-  background: #1B1713;
-  color: #F7F5F0;
-  border: 1px solid rgba(223, 199, 147, 0.35);
+  background: #102136;
+  color: #FAF8F4;
+  border: 1px solid rgba(226, 196, 127, 0.35);
   border-radius: 22px;
   padding: 30px 26px 26px;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 30px 80px rgba(5, 11, 20, 0.72);
   font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif;
 }
 .gkm-gq-close {
@@ -416,21 +417,21 @@ footer {
   width: 100%;
   padding: 11px 14px;
   border-radius: 10px;
-  border: 1px solid rgba(255,255,255,0.16);
-  background: rgba(10, 8, 6, 0.72);
+  border: 1px solid rgba(124, 194, 230, 0.24);
+  background: rgba(9, 19, 33, 0.78);
   color: #fff;
   font-size: 13.5px;
   margin-bottom: 10px;
   font-family: inherit;
 }
-.gkm-gq-input:focus { outline: none; border-color: #DFC793; }
+.gkm-gq-input:focus { outline: none; border-color: #E2C47F; }
 .gkm-gq-submit {
   width: 100%;
   padding: 13px 18px;
   border: none;
   border-radius: 12px;
-  background: linear-gradient(135deg, #DFC793, #C5A059);
-  color: #16110D;
+  background: linear-gradient(135deg, #E2C47F, #C9A45C);
+  color: #0D1B2E;
   font-weight: 800;
   font-size: 14px;
   cursor: pointer;
@@ -443,15 +444,15 @@ footer {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(21, 18, 15, 0.86);
+  background: rgba(14, 29, 49, 0.88);
   backdrop-filter: blur(12px);
-  color: #DFC793;
-  border: 1px solid rgba(223, 199, 147, 0.35);
+  color: #E2C47F;
+  border: 1px solid rgba(226, 196, 127, 0.38);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 10px 26px rgba(6, 14, 24, 0.36);
   opacity: 0;
   visibility: hidden;
   transform: translateY(12px);
@@ -463,9 +464,9 @@ footer {
   transform: translateY(0);
 }
 .scroll-top-lux:hover {
-  background: #4A6450;
-  border-color: #DFC793;
-  color: #F7F5F0;
+  background: #254F78;
+  border-color: #E2C47F;
+  color: #FAF8F4;
   transform: translateY(-3px);
 }
 @media(max-width:1024px){
