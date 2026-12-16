@@ -18,10 +18,6 @@
 <meta property="og:url" content="https://globalkapakmobilya.com/blog.html">
 <meta property="og:image" content="https://globalkapakmobilya.com/resim/logo.png">
 <meta property="og:locale" content="tr_TR">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Blog &amp; Mimari Rehber — Global Mobilya">
-<meta name="twitter:description" content="Yaşam alanı mobilyaları, özel ölçü planlama ve bakım rehberleri.">
-<meta name="twitter:image" content="https://globalkapakmobilya.com/resim/logo.png">
 
 <!-- FAVICON & ICONS -->
 <link rel="icon" type="image/png" sizes="32x32" href="/resim/logo.png">
@@ -30,73 +26,241 @@
 <link rel="shortcut icon" href="/favicon.ico">
 <link rel="manifest" href="/site.webmanifest">
 
-<!-- BREADCRUMB SCHEMA -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Anasayfa",
-      "item": "https://globalkapakmobilya.com/"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Blog",
-      "item": "https://globalkapakmobilya.com/blog.html"
-    }
-  ]
-}
-</script>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/luxury-atelier.css">
 <link rel="stylesheet" href="css/showroom-motion.css">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;}
-:root{--navy:#2A2925;--navy2:#3F5443;--navy3:#5E7462;--gold:#C5A059;--white:#FFFFFF;--gray:#F7F5F0;--border:#E4DED3;--text:#2A2925;--muted:#656058;}
-body{font-family:'Manrope','Open Sans',sans-serif;background:#F7F5F0;color:var(--text);}
-a{text-decoration:none;color:inherit;}
-img{max-width:100%;height:auto;display:block;}
-
-.breadcrumb{background:var(--gray);padding:108px 40px 14px;font-size:12px;color:var(--muted);}
-.breadcrumb a{color:var(--navy);font-weight:600;}
-.breadcrumb span{margin:0 6px;color:var(--border);}
-
-.page-hero{background:linear-gradient(135deg,#0B1B2E,#163352,#1D3E42);padding:50px 40px;text-align:center;color:var(--white);}
-.page-hero h1{font-family:'Montserrat',sans-serif;font-size:34px;font-weight:800;margin-bottom:10px;}
-.page-hero p{color:rgba(255,255,255,.7);font-size:14px;}
-
-.blog-wrapper{max-width:1100px;margin:0 auto;padding:50px 40px;}
-.blog-list{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
-.blog-card{background:var(--white);border:1px solid var(--border);border-radius:6px;overflow:hidden;cursor:pointer;transition:all .2s;display:block;}
-.blog-card:hover{box-shadow:0 6px 24px rgba(11,31,75,.1);transform:translateY(-3px);}
-.blog-img{aspect-ratio:16/9;background:#f5f8fc;background-size:cover;background-position:center;border-bottom:1px solid var(--border);}
-.blog-body{padding:18px;}
-.blog-cat{font-size:10px;font-weight:700;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;font-family:'Montserrat',sans-serif;}
-.blog-body h3{font-family:'Montserrat',sans-serif;font-size:15px;font-weight:700;color:var(--navy);line-height:1.4;margin-bottom:8px;}
-.blog-body p{font-size:12px;color:var(--muted);line-height:1.7;}
-.blog-meta{display:flex;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:10.5px;color:var(--muted);font-weight:600;}
-
-.empty{text-align:center;padding:60px 40px;color:var(--muted);}
-.empty h3{color:var(--navy);font-size:20px;margin-bottom:10px;}
-.loading{text-align:center;padding:60px 40px;color:var(--muted);}
-
-footer{background:#060E22;padding:40px;color:rgba(255,255,255,.5);text-align:center;font-size:13px;}
-footer a{color:var(--gold);}
-
-@media(max-width:1024px){.blog-list{grid-template-columns:repeat(2,1fr);}}
-@media(max-width:600px){nav{padding:0 16px;}.nav-menu{display:none;position:absolute;top:65px;left:0;right:0;background:var(--white);flex-direction:column;padding:14px;}.nav-menu.open{display:flex;}.hamburger{display:block;}.nav-cta{display:none;}.blog-list{grid-template-columns:1fr;}.blog-wrapper{padding:30px 20px;}}
-
-/* NAVBAR AKTİF/HOVER KESİN DÜZELTMESİ */
-.nav-menu a:hover,
-.nav-menu a.active {
-  background: var(--navy) !important;
-  color: #ffffff !important;
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --blog-ivory: #F7F5F0;
+  --blog-linen: #EEEAE2;
+  --blog-ink: #2A2925;
+  --blog-muted: #656058;
+  --blog-sage: #4A6450;
+  --blog-gold: #C5A059;
+  --blog-border: #E2DBD0;
 }
-.nav-menu a {
-  transition: background .2s, color .2s;
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif;
+  background: var(--blog-ivory);
+  color: var(--blog-ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; height: auto; display: block; }
+
+.blog-page-header {
+  background:
+    radial-gradient(circle at 18% 22%, rgba(223, 199, 147, 0.14) 0%, transparent 48%),
+    radial-gradient(circle at 84% 76%, rgba(94, 116, 98, 0.24) 0%, transparent 50%),
+    linear-gradient(135deg, #1E1B18 0%, #2B2A24 55%, #233329 100%);
+  padding: 132px 36px 58px;
+  color: #F7F5F0;
+  text-align: center;
+  border-bottom: 1px solid rgba(223, 199, 147, 0.22);
+}
+.blog-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: rgba(247, 245, 240, 0.68);
+  margin-bottom: 18px;
+}
+.blog-breadcrumb a:hover { color: #DFC793; }
+.blog-hero-kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #DFC793;
+  margin-bottom: 12px;
+}
+.blog-page-header h1 {
+  font-family: 'Instrument Serif', 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(36px, 4.6vw, 56px);
+  font-weight: 400;
+  line-height: 1.06;
+  color: #FFFFFF;
+  margin-bottom: 12px;
+}
+.blog-page-header p {
+  max-width: 620px;
+  margin: 0 auto;
+  font-size: 15px;
+  line-height: 1.7;
+  color: rgba(247, 245, 240, 0.78);
+}
+
+.blog-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 56px 36px 84px;
+}
+.blog-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+}
+.blog-card {
+  background: #FFFFFF;
+  border: 1px solid var(--blog-border);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.35s var(--ease-hg), box-shadow 0.35s ease, border-color 0.25s ease;
+  box-shadow: 0 10px 30px -18px rgba(42, 41, 37, 0.22);
+}
+.blog-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 22px 46px -18px rgba(42, 41, 37, 0.32);
+  border-color: var(--blog-sage);
+}
+.blog-img {
+  aspect-ratio: 16 / 10;
+  background: var(--blog-linen);
+  overflow: hidden;
+  border-bottom: 1px solid var(--blog-border);
+}
+.blog-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--ease-hg);
+}
+.blog-card:hover .blog-img img {
+  transform: scale(1.05);
+}
+.blog-body {
+  padding: 22px 22px 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.blog-cat {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--blog-sage);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.blog-body h3 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--blog-ink);
+  line-height: 1.22;
+  margin-bottom: 10px;
+}
+.blog-body p {
+  font-size: 13.5px;
+  color: var(--blog-muted);
+  line-height: 1.65;
+  flex: 1;
+}
+.blog-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--blog-border);
+  font-size: 12px;
+  color: var(--blog-muted);
+  font-weight: 600;
+}
+.blog-meta em {
+  font-style: normal;
+  color: var(--blog-sage);
+  font-weight: 700;
+}
+
+.blog-empty-stage {
+  background: #FFFFFF;
+  border: 1px solid var(--blog-border);
+  border-radius: 24px;
+  padding: 52px 36px;
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto;
+  box-shadow: 0 18px 44px -22px rgba(42, 41, 37, 0.2);
+}
+.blog-empty-kicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--blog-sage);
+  background: rgba(74, 100, 80, 0.1);
+  border: 1px solid rgba(74, 100, 80, 0.22);
+  padding: 5px 14px;
+  border-radius: 999px;
+  margin-bottom: 16px;
+}
+.blog-empty-stage h2 {
+  font-family: 'Instrument Serif', 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(28px, 3.5vw, 40px);
+  font-weight: 400;
+  color: var(--blog-ink);
+  margin-bottom: 12px;
+}
+.blog-empty-stage p {
+  max-width: 540px;
+  margin: 0 auto 28px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--blog-muted);
+}
+.blog-empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.blog-alt-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid var(--blog-border);
+  background: var(--blog-ivory);
+  color: var(--blog-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+.blog-alt-btn:hover {
+  border-color: var(--blog-sage);
+  color: var(--blog-sage);
+}
+.blog-loading {
+  text-align: center;
+  padding: 64px 24px;
+  color: var(--blog-muted);
+  font-size: 15px;
+}
+
+@media (max-width: 1024px) {
+  .blog-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .blog-page-header { padding: 106px 20px 42px; }
+  .blog-main { padding: 36px 20px 64px; }
+  .blog-list { grid-template-columns: 1fr; }
+  .blog-empty-stage { padding: 36px 22px; }
 }
 </style>
 </head>
@@ -104,48 +268,49 @@ footer a{color:var(--gold);}
 
 <header id="hgSiteHeader" class="site-header"></header>
 
-<div class="breadcrumb">
-  <a href="index.html">Ana Sayfa</a><span>›</span>
-  <strong style="color:var(--navy);">Blog</strong>
-</div>
-
-<div class="page-hero">
-  <h1>Blog &amp; Mimari Rehber</h1>
-  <p>Kahve köşesi, dolap ve yaşam alanı mobilyaları hakkında bakım ve tasarım notları</p>
-</div>
-
-<div class="blog-wrapper">
-  <div id="blog-container">
-    <div class="loading">⏳ Yazılar yükleniyor...</div>
+<section class="blog-page-header">
+  <div class="blog-breadcrumb">
+    <a href="index.html">Ana Sayfa</a>
+    <span>›</span>
+    <strong style="color:#DFC793;">Blog &amp; Rehber</strong>
   </div>
-</div>
+  <div class="blog-hero-kicker">Atölye Notları &amp; Mekân Mimarisi</div>
+  <h1>Blog &amp; Mimari Rehber</h1>
+  <p>Kahve köşesi kurguları, modüler dolap sistemleri ve yaşam alanı mobilyaları üzerine tasarım rehberleri.</p>
+</section>
+
+<main class="blog-main">
+  <div id="blog-container">
+    <div class="blog-loading">✦ Mimari rehberler yükleniyor...</div>
+  </div>
+</main>
+
 <script src="js/supabase-config.js"></script>
 <script src="js/header.js"></script>
+<script src="js/genel.js"></script>
+<script src="js/footer.js"></script>
+<script src="js/showroom-motion.js"></script>
 <script>
+function escBlogHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 async function loadBlogs() {
   const container = document.getElementById('blog-container');
   const cacheBuster = '?t=' + Date.now();
-  
   try {
     let posts = [];
-
-    // 1. ÖNCE SUPABASE CLOUD DATABASE KONTROLÜ
-    if (window.GKM_SUPABASE) {
+    if (window.GKM_SUPABASE?.getBlogs) {
       const sbBlogs = await window.GKM_SUPABASE.getBlogs();
-      if (sbBlogs && sbBlogs.length > 0) {
-        posts = sbBlogs;
-      }
+      if (Array.isArray(sbBlogs) && sbBlogs.length > 0) posts = sbBlogs;
     }
-    
-    // 2. Fallback: Yerel blog dosyaları
     if (posts.length === 0) {
       let blogIds = [];
       try {
         const indexResponse = await fetch('_data/blog-index.json' + cacheBuster);
         if (indexResponse.ok) blogIds = await indexResponse.json();
-      } catch(e) {}
-      
-      const blogPromises = blogIds.map(async (id) => {
+      } catch (_) {}
+      const blogPromises = (Array.isArray(blogIds) ? blogIds : []).map(async (id) => {
         try {
           const r = await fetch(`_data/blog/${id}.json${cacheBuster}`);
           if (r.ok) {
@@ -153,51 +318,72 @@ async function loadBlogs() {
             data.id = id;
             return data;
           }
-        } catch(e) { return null; }
+        } catch (_) {}
+        return null;
       });
-      posts = (await Promise.all(blogPromises)).filter(p => p);
+      posts = (await Promise.all(blogPromises)).filter(Boolean);
     }
 
-    // Sadece mobilya içeriklerini listele (eski kapak/membran yazılarını hariç tut)
     posts = posts.filter(p => !/(membran|\bmdf\b|kapak\s*nedir|kapak\s*bakım)/i.test(`${p.title || ''} ${p.kategori || ''} ${p.ozet || ''}`));
-    
-    // Tarihe göre sırala
     posts.sort((a, b) => new Date(b.tarih || 0) - new Date(a.tarih || 0));
-    
+
     if (posts.length === 0) {
-      container.innerHTML = `<div class="empty"><h3>Henüz yazı yok</h3><p>Yakında yeni mobilya ve dekorasyon yazılarımız burada listelenecek.</p></div>`;
+      container.innerHTML = `
+        <div class="blog-empty-stage">
+          <span class="blog-empty-kicker">Editoryal Hazırlık</span>
+          <h2>Yeni Mimari Yazılarımız Hazırlanıyor</h2>
+          <p>Şu anda mobilya ve yaşam alanı rehberlerimiz yayına hazırlanıyor. Bu sırada kahve köşesi, dolap ve yatak odası koleksiyonlarımızı canlı showroom sayfalarından inceleyebilirsiniz.</p>
+          <div class="blog-empty-actions">
+            <a href="koleksiyon.html?kategori=Kahve%20K%C3%B6%C5%9Fesi%20Koleksiyonlar%C4%B1" class="btn-hg-wipe">
+              <span class="btn-hg-wipe-inner">
+                <span class="btn-hg-wipe-row main">Kahve Köşesi Serilerini Gez →</span>
+                <span class="btn-hg-wipe-row clone" aria-hidden="true">Kahve Köşesi Serilerini Gez →</span>
+              </span>
+            </a>
+            <a href="galeri.html#sectionBagimsiz" class="blog-alt-btn">Bağımsız Ürünler Merkezi</a>
+            <a href="iletisim.html" class="blog-alt-btn">Özel Ölçü Danış</a>
+          </div>
+        </div>
+      `;
       return;
     }
-    
-    const html = `<div class="blog-list">${posts.map(p => {
-      const tarih = p.tarih ? new Date(p.tarih).toLocaleDateString('tr-TR', {year:'numeric',month:'short',day:'numeric'}) : '';
+
+    container.innerHTML = `<div class="blog-list">${posts.map(p => {
+      const tarih = p.tarih ? new Date(p.tarih).toLocaleDateString('tr-TR', { year: 'numeric', month: 'short', day: 'numeric' }) : 'Güncel';
+      const cover = escBlogHtml(p.cover_image || p.kapak_resim || p.resim || 'resim/showroom/warm_atelier.jpg');
       return `
-        <a href="blog-yazi.html?id=${p.id}" class="blog-card hg-reveal">
-          <div class="blog-img" style="background-image:url('${p.cover_image || p.resim || 'resim/showroom/warm_atelier.jpg'}');"></div>
+        <a href="blog-yazi.html?id=${encodeURIComponent(p.id || p.slug)}" class="blog-card hg-reveal">
+          <div class="blog-img">
+            <img src="${cover}" alt="${escBlogHtml(p.title)}" loading="lazy" onerror="this.src='resim/showroom/warm_atelier.jpg'">
+          </div>
           <div class="blog-body">
-            <div class="blog-cat">${p.kategori || 'Mobilya Rehberi'}</div>
-            <h3>${p.title}</h3>
-            <p>${p.ozet || ''}</p>
-            <div class="blog-meta"><span>📅 ${tarih}</span></div>
+            <div class="blog-cat">${escBlogHtml(p.kategori || 'Mobilya Rehberi')}</div>
+            <h3>${escBlogHtml(p.title)}</h3>
+            <p>${escBlogHtml(p.ozet || '')}</p>
+            <div class="blog-meta">
+              <span>${escBlogHtml(tarih)}</span>
+              <em>Yazıyı Oku →</em>
+            </div>
           </div>
         </a>
       `;
     }).join('')}</div>`;
-    
-    container.innerHTML = html;
     window.GKM_MOTION?.refreshReveals();
   } catch (err) {
-    container.innerHTML = `<div class="empty"><h3>⚠️ Yükleme Hatası</h3></div>`;
+    container.innerHTML = `
+      <div class="blog-empty-stage">
+        <span class="blog-empty-kicker">Rehber</span>
+        <h2>Yazılar Yüklenemedi</h2>
+        <p>Bağlantı geçici olarak yanıt veremedi. Ana showroom sayfalarından koleksiyonlarımıza ulaşabilirsiniz.</p>
+        <div class="blog-empty-actions">
+          <a href="index.html" class="blog-alt-btn">Ana Sayfaya Dön →</a>
+        </div>
+      </div>
+    `;
   }
 }
 
 loadBlogs();
 </script>
-
-<script src="js/genel.js"></script>
-<script src="js/tema.js"></script>
-<script src="js/swipe.js"></script>
-<script src="js/footer.js"></script>
-<script src="js/showroom-motion.js"></script>
 </body>
 </html>

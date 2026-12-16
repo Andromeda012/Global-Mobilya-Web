@@ -52,7 +52,7 @@
     'https://erp.globalkapakmobilya.com/api/b2c-public?site=mobilya',
     'https://insta-deployment-rho.vercel.app/api/b2c-public?site=mobilya'
   ];
-  const B2C_CACHE_KEY = 'gkm_b2c_public_v1';
+  const B2C_CACHE_KEY = 'gkm_b2c_public_v2';
   const CMS_CACHE_KEY = 'gkm_cms_bundle_v1';
   const CACHE_SOFT_TTL_MS = 90 * 1000;
   const CACHE_HARD_TTL_MS = 20 * 60 * 1000;
@@ -207,10 +207,57 @@
   // Sahte örnek koleksiyonlar tamamen kaldırıldı — yalnızca Modül 7 / Supabase üzerindeki gerçek koleksiyonlar gösterilir.
   const FALLBACK_COLLECTIONS = [];
 
+  function stripHashtags(raw) {
+    return String(raw || '')
+      .replace(/(^|\s)#[\p{L}\p{N}_-]+/gu, ' ')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+
+  function parseFeaturesList(raw) {
+    let arr = [];
+    if (Array.isArray(raw)) {
+      arr = raw;
+    } else if (typeof raw === 'string') {
+      const t = raw.trim();
+      if (t.startsWith('[') && t.endsWith(']')) {
+        try {
+          const p = JSON.parse(t);
+          if (Array.isArray(p)) arr = p;
+        } catch (_) {
+          const inner = t.slice(1, -1).trim();
+          const m = Array.from(inner.matchAll(/'((?:\\'|[^'])*)'|"((?:\\"|[^"])*)"/g));
+          arr = m.length ? m.map(x => (x[1] ?? x[2] ?? '').replace(/\\(['"])/g, '$1')) : t.split(/\r?\n+/);
+        }
+      } else {
+        arr = t.split(/\r?\n+/);
+      }
+    }
+    return arr
+      .map(s => stripHashtags(String(s || '').replace(/^[\s•✦\-\*]+/, '')))
+      .filter(s => s && s.length > 2 && !/^#/.test(s) && !/\b(membran|\bmdf\b|vakum\s*pres)\b/i.test(s));
+  }
+
+  function pickRichDescription(candidates = [], titleHint = '') {
+    const tLow = String(titleHint || '').trim().toLowerCase();
+    const isShortTitleOnly = (val) => {
+      const s = stripHashtags(val);
+      if (!s) return true;
+      if (/\(\s*[\d\s/x×cm.-]+\s*\)$/i.test(s) && s.length < 75) return true;
+      if (tLow && s.toLowerCase().startsWith(tLow) && s.length <= tLow.length + 28) return true;
+      return s.length < 32 && !/[.!?…]/.test(s);
+    };
+    const cleaned = candidates.map(c => stripHashtags(c)).filter(Boolean);
+    return cleaned.find(c => !isShortTitleOnly(c) && !/\b(membran|\bmdf\b|vakum\s*pres)\b/i.test(c)) || cleaned[0] || '';
+  }
+
   window.GKM_SUPABASE = {
     normalizeMediaUrl,
     COLLECTION_CATEGORIES,
     normalizeCollectionCategory,
+    stripHashtags,
+    parseFeaturesList,
+    pickRichDescription,
 
     isConfigured() {
       const { url, key } = getCredentials();
@@ -229,7 +276,9 @@
           return {
             ...c,
             category: cat,
-            design_story: (c.design_story || '').replace(/\b(18mm\s*E1\s*masif\s*MDF|MDF|membran(?:\s+kapak)?)\b/gi, 'E1 Sertifikalı Ahşap'),
+            design_story: stripHashtags(c.design_story || '').replace(/\b(18mm\s*E1\s*masif\s*MDF|MDF|membran(?:\s+kapak)?)\b/gi, 'E1 Sertifikalı Ahşap'),
+            features: parseFeaturesList(c.features || c.ai_details || []),
+            ai_focal_plan: (c.ai_focal_plan && typeof c.ai_focal_plan === 'object') ? c.ai_focal_plan : null,
             hero_image_url: normalizeMediaUrl(c.hero_image_url, 'resim/showroom/luxury_showroom.jpg'),
             model_3d_url: c.model_3d_url ? normalizeMediaUrl(c.model_3d_url, '') : null,
             pieces: (c.pieces || []).map(pc => {
@@ -240,6 +289,8 @@
               const galleryUrls = [primaryUrl, ...rawGallery.map(g => normalizeMediaUrl(g, '')).filter(Boolean)];
               return {
                 ...pc,
+                description: pickRichDescription([pc.description, pc.kisa_aciklama, c.design_story], pc.name || pc.title),
+                features: parseFeaturesList(pc.features || pc.ozellikler || c.features || []),
                 material: (pc.material && !/membran|mdf|kapak/i.test(pc.material)) ? pc.material : '1. Sınıf E1 Ahşap Gövde & Mimari İşçilik',
                 image_url: primaryUrl,
                 gallery_images: [...new Set(galleryUrls)],
@@ -259,31 +310,47 @@
       const prodBySlug = new Map(allProds.map(p => [p.slug, p]));
       const extCols = Array.isArray(extData?.collections) ? extData.collections : [];
       const extLinks = Array.isArray(extData?.collection_products) ? extData.collection_products : [];
+      const pMetaMap = (extData?.product_meta && typeof extData.product_meta === 'object') ? extData.product_meta : {};
 
       if (extCols.length > 0) {
         return extCols.filter(c => c && c.slug && c.is_visible !== false).map(c => {
           const base = prodBySlug.get(c.slug) || {};
+          const title = c.title || c.name || base.title || c.slug;
+          const colStory = pickRichDescription([c.promo_quote, c.intro_story_text, c.design_story, c.description, base.kisa_aciklama, base.body], title);
+          const colFeatures = parseFeaturesList(
+            (Array.isArray(c.ai_details) && c.ai_details.length) ? c.ai_details : (c.features || c.ai_focal_plan?.details || base.ozellikler || [])
+          );
           const linked = extLinks
             .filter(cp => cp.collection_id === c.slug || cp.collection_id === c.id)
             .map(cp => {
               const pc = prodBySlug.get(cp.product_slug) || {};
+              const pcMeta = pMetaMap[cp.product_slug] || {};
+              const rawGal = Array.isArray(cp.gallery_images) && cp.gallery_images.length ? cp.gallery_images : (pcMeta.gallery_images || []);
+              const imgs = [pc.ana_resim, cp.image_url, ...rawGal, base.ana_resim].map(u => normalizeMediaUrl(u, '')).filter(Boolean);
+              const pcTitle = pc.title || cp.title || cp.product_slug;
               return {
                 slug: cp.product_slug,
-                name: pc.title || cp.title || cp.product_slug,
+                sku: pc.sku || cp.sku || '',
+                name: pcTitle,
+                role_in_collection: cp.role_in_collection || pcMeta.role_in_collection || '',
                 dimensions: cp.dimensions || pc.body || 'Özel Mimari Ölçü',
                 material: '1. Sınıf E1 Ahşap Gövde & Mimari İşçilik',
-                image_url: normalizeMediaUrl(pc.ana_resim || cp.image_url || base.ana_resim, 'resim/logo.png')
+                description: pickRichDescription([pcMeta.promo_quote, pcMeta.intro_story_text, pcMeta.description, pc.kisa_aciklama, colStory], pcTitle),
+                features: parseFeaturesList((Array.isArray(pcMeta.ai_details) && pcMeta.ai_details.length) ? pcMeta.ai_details : (pc.ozellikler || colFeatures)),
+                image_url: imgs[0] || 'resim/logo.png',
+                gallery_images: [...new Set(imgs)]
               };
             });
-          const title = c.title || c.name || base.title || c.slug;
           return {
             id: c.slug,
             slug: c.slug,
             name: title,
             category: normalizeCollectionCategory(c.category || base.kategori, title),
-            design_story: c.design_story || c.promo_quote || base.kisa_aciklama || base.body || 'Modern mimari anlayış ve el işçiliğiyle üretilen seçkin mobilya koleksiyonu.',
+            design_story: colStory || 'Modern mimari anlayış ve el işçiliğiyle üretilen seçkin mobilya koleksiyonu.',
             architecture_style: c.category || 'Modern Mimari Tasarım',
             color_palette: Array.isArray(c.color_palette) && c.color_palette.length ? c.color_palette : (base.renkler || []),
+            features: colFeatures,
+            ai_focal_plan: (c.ai_focal_plan && typeof c.ai_focal_plan === 'object') ? c.ai_focal_plan : null,
             hero_image_url: normalizeMediaUrl(c.hero_image || c.hero_image_url || base.ana_resim, 'resim/showroom/luxury_showroom.jpg'),
             pieces: linked
           };
@@ -506,6 +573,8 @@
             ...p,
             id: p.slug,
             title: p.title || p.baslik || p.slug,
+            kisa_aciklama: pickRichDescription([p.kisa_aciklama, p.description], p.title || p.baslik || p.slug),
+            ozellikler: parseFeaturesList(p.ozellikler || p.features || []),
             ana_resim: normalizeMediaUrl(p.ana_resim, 'resim/logo.png')
           }));
       }
@@ -620,19 +689,30 @@
         ...(Array.isArray(extraMeta?.gallery_images) ? extraMeta.gallery_images : [])
       ].map(g => normalizeMediaUrl(g, '')).filter(Boolean);
       const mergedGallery = [...new Set([mergedMainImg, ...rawGalleries].filter(Boolean))];
-      const mergedFeatures = (Array.isArray(item.ozellikler) && item.ozellikler.length)
-        ? item.ozellikler
-        : (Array.isArray(extraMeta?.ozellikler) ? extraMeta.ozellikler : []);
+      const resolvedTitle = item.title || item.baslik || extraMeta?.title || slug;
+      const itemFeats = parseFeaturesList(item.ozellikler || item.features);
+      const extraFeats = parseFeaturesList(extraMeta?.ozellikler || extraMeta?.features);
+      const parentFeats = parseFeaturesList(parentCol?.features || parentCol?.ai_details);
+      const mergedFeatures = itemFeats.length ? itemFeats : (extraFeats.length ? extraFeats : parentFeats);
+      const resolvedDesc = pickRichDescription([
+        extraMeta?.kisa_aciklama,
+        extraMeta?.description,
+        item.promo_quote,
+        item.intro_story_text,
+        item.kisa_aciklama,
+        item.description,
+        parentCol?.design_story
+      ], resolvedTitle);
 
       return {
         ...item,
         id: item.slug || slug,
-        title: item.title || item.baslik || extraMeta?.title || slug,
+        title: resolvedTitle,
         ana_resim: mergedMainImg,
         galeri: mergedGallery,
         gallery_images: mergedGallery,
         ozellikler: mergedFeatures,
-        kisa_aciklama: item.kisa_aciklama || extraMeta?.kisa_aciklama || '',
+        kisa_aciklama: resolvedDesc,
         dimensions: item.dimensions || item.olculer || extraMeta?.dimensions || '',
         model_3d_url: item.model_3d_url || extraMeta?.model_3d_url || null,
         model_usdz_url: item.model_usdz_url || extraMeta?.model_usdz_url || null,

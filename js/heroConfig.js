@@ -317,28 +317,153 @@ function enrichModulesFromPieces(modules, collection) {
 export function resolveCollectionSceneConfig(collection) {
   if (!collection) return null;
 
-  let base = null;
-  if (
-    collection.scene_config &&
-    typeof collection.scene_config === 'object' &&
-    Array.isArray(collection.scene_config.modules)
-  ) {
-    base = collection.scene_config;
+  const pieces = Array.isArray(collection.pieces) ? collection.pieces : [];
+  const colSlug = String(collection.slug || '').toLowerCase();
+  const colName = String(collection.name || collection.title || '').trim();
+  const heroSrc = normalizeSceneAsset(
+    collection.hero_image_url || collection.hero_image || pieces[0]?.image_url || '/resim/showroom/hero_bergamo.jpg'
+  );
+
+  // Önce Supabase ai_focal_plan.units (Gemini konum verisi); yoksa legacy scene_config hotspot kutuları
+  const rawFocalUnits = Array.isArray(collection.ai_focal_plan?.units) && collection.ai_focal_plan.units.length
+    ? collection.ai_focal_plan.units
+    : null;
+
+  const normalizePieceForMatch = (p) => String(`${p?.slug || ''} ${p?.name || p?.title || ''} ${p?.role_in_collection || ''}`).toLowerCase();
+
+  const pickPieceForUnit = (unit, idx, totalUnits, usedSlugs) => {
+    if (!pieces.length) return null;
+    const lbl = String(unit?.label || '').toLowerCase();
+
+    // 1. Özel bilinen çoklu kahve köşesi sırası (Bergamo)
+    if (colSlug.includes('bergamo') && totalUnits >= 3) {
+      const bergamoHints = ['orta-kahve-kosesi', 'kucuk-kahve-kosesi', 'buyuk-kahve-kosesi'];
+      const hint = bergamoHints[idx];
+      const byHint = hint && pieces.find(p => String(p.slug || '').toLowerCase().includes(hint));
+      if (byHint) return byHint;
+    }
+
+    // 2. Kapak adedi eşleşmesi (6 kapaklı / 5 kapaklı / 4 kapaklı / 3 kapaklı / üç kapaklı)
+    const doorDigitMap = [
+      { re: /(?:6|alt[ıi])\s*kap/i, key: '6-kapili' },
+      { re: /(?:5|be[şs])\s*kap/i, key: '5-kapili' },
+      { re: /(?:4|d[öo]rt)\s*kap/i, key: '4-kapili' },
+      { re: /(?:3|[üu][çc])\s*kap/i, key: '3-kapili' }
+    ];
+    for (const rule of doorDigitMap) {
+      if (rule.re.test(lbl)) {
+        const hit = pieces.find(p => normalizePieceForMatch(p).includes(rule.key) && !usedSlugs.has(p.slug))
+          || pieces.find(p => normalizePieceForMatch(p).includes(rule.key));
+        if (hit) return hit;
+      }
+    }
+
+    // 3. Yatak odası & kahve köşesi parça rolü eşleşmesi
+    const roleHints = [
+      { re: /komodin/i, keys: ['komodin'] },
+      { re: /[şs]ifonyer|makyaj/i, keys: ['sifonyer', 'makyaj'] },
+      { re: /karyola|yatak|ba[şs]l[ıi]k/i, keys: ['karyola', 'baslik', 'yatak', 'komodin', 'sifonyer'] },
+      { re: /gard[ıi]?rop|dolap/i, keys: ['6-kapili-dolap', '5-kapili-dolap', '4-kapili-dolap', '3-kapili-dolap', 'dolap'] },
+      { re: /k[üu][çc][üu]k|tek\s*vitrin|kompakt/i, keys: ['kucuk-kahve', 'orta-kahve'] },
+      { re: /orta|tezgah|yan\s*b[üu]fe|b[üu]fe/i, keys: ['orta-kahve', 'kucuk-kahve', 'buyuk-kahve'] },
+      { re: /b[üu]y[üu]k|[çc]ift\s*vitrin/i, keys: ['buyuk-kahve', 'orta-kahve'] }
+    ];
+    for (const rule of roleHints) {
+      if (rule.re.test(lbl)) {
+        for (const k of rule.keys) {
+          const hit = pieces.find(p => normalizePieceForMatch(p).includes(k) && !usedSlugs.has(p.slug))
+            || pieces.find(p => normalizePieceForMatch(p).includes(k));
+          if (hit) return hit;
+        }
+      }
+    }
+
+    // 4. Kullanılmamış ilk benzersiz role göre eşleştir, yoksa sıradaki parça
+    const unused = pieces.find(p => !usedSlugs.has(p.slug));
+    return unused || pieces[idx % pieces.length];
+  };
+
+  let hotspots = [];
+  if (rawFocalUnits) {
+    const sortedUnits = [...rawFocalUnits].sort((a, b) => Number(a.x1 || 0) - Number(b.x1 || 0));
+    const usedSlugs = new Set();
+    hotspots = sortedUnits.map((u, idx) => {
+      const matched = pickPieceForUnit(u, idx, sortedUnits.length, usedSlugs);
+      if (matched?.slug) usedSlugs.add(matched.slug);
+
+      const x1 = Math.max(0.01, Math.min(0.95, Number(u.x1 ?? 0.15)));
+      const x2 = Math.max(x1 + 0.05, Math.min(0.99, Number(u.x2 ?? 0.85)));
+      const y1 = Math.max(0.02, Math.min(0.90, Number(u.y1 ?? 0.16)));
+      const y2 = Math.max(y1 + 0.08, Math.min(0.98, Number(u.y2 ?? 0.90)));
+
+      const unitLabel = String(u.label || '').trim();
+      const matchedName = String(matched?.name || matched?.title || '').trim();
+      const displayLabel = unitLabel && !/^(sol|orta|sa[ğg])\s*[üu]nite$/i.test(unitLabel)
+        ? unitLabel
+        : (matchedName && !isLegacyKapak(matchedName) ? matchedName : `${colName} Modül ${idx + 1}`);
+      const dims = String(matched?.dimensions || matched?.olcu || '').trim();
+      const validDim = dims && dims !== '1' && !isLegacyKapak(dims) ? dims : '';
+
+      return {
+        id: `${colSlug}-unit-${idx}`,
+        leftPct: Number((x1 * 100).toFixed(2)),
+        topPct: Number((y1 * 100).toFixed(2)),
+        widthPct: Number(((x2 - x1) * 100).toFixed(2)),
+        heightPct: Number(((y2 - y1) * 100).toFixed(2)),
+        eyebrow: colName || collection.category || 'Koleksiyon Modülü',
+        label: displayLabel,
+        dimensions: validDim,
+        link: matched?.slug ? `/urun?id=${encodeURIComponent(matched.slug)}` : `#stage-${colSlug}`,
+        pieceSlug: matched?.slug || '',
+        pieceImageUrl: normalizeSceneAsset(matched?.image_url || heroSrc),
+      };
+    });
   } else {
-    const slug = String(collection.slug || '').toLowerCase();
-    const name = String(collection.name || '').toLowerCase();
-    const key = Object.keys(COLLECTION_SCENES).find((k) => slug.includes(k) || name.includes(k));
-    if (key) base = COLLECTION_SCENES[key];
+    const legacy = collection.scene_config && Array.isArray(collection.scene_config.modules)
+      ? collection.scene_config.modules
+      : (colSlug.includes('bergamo') ? BERGAMO_SCENE_CONFIG.modules : []);
+    if (legacy.length) {
+      hotspots = enrichModulesFromPieces(legacy, collection).map((m, idx) => ({
+        id: m.id || `${colSlug}-hot-${idx}`,
+        leftPct: Number(m.leftPct ?? 15),
+        topPct: Number((100 - Number(m.bottomPct ?? 13) - Number(m.heightPct ?? 68)).toFixed(2)),
+        widthPct: Number(m.widthPct ?? 22),
+        heightPct: Number(m.heightPct ?? 68),
+        eyebrow: m.eyebrow || 'Koleksiyon Modülü',
+        label: m.label || `${colName} Modül ${idx + 1}`,
+        dimensions: m.dimensions || '',
+        link: m.link || '#',
+        pieceImageUrl: m.pieceImageUrl || heroSrc,
+      }));
+    } else if (pieces.length) {
+      // Son emniyet: parça sayısı kadar eşit yatay etkileşim bölgesi oluştur
+      const count = Math.min(3, pieces.length);
+      const sliceW = 76 / count;
+      hotspots = pieces.slice(0, count).map((pc, idx) => {
+        const cleanName = String(pc.name || pc.title || `Modül ${idx + 1}`).trim();
+        const dims = String(pc.dimensions || '').trim();
+        return {
+          id: `${colSlug}-fb-${idx}`,
+          leftPct: Number((12 + idx * sliceW).toFixed(2)),
+          topPct: 18,
+          widthPct: Number((sliceW - 2).toFixed(2)),
+          heightPct: 68,
+          eyebrow: collection.category || 'Koleksiyon Modülü',
+          label: cleanName,
+          dimensions: dims && dims !== '1' ? dims : '',
+          link: pc.slug ? `/urun?id=${encodeURIComponent(pc.slug)}` : '#',
+          pieceSlug: pc.slug || '',
+          pieceImageUrl: normalizeSceneAsset(pc.image_url || heroSrc),
+        };
+      });
+    }
   }
 
-  if (!base) return null;
-
   return {
-    ...base,
-    background: base.background ? { ...base.background, src: normalizeSceneAsset(base.background.src) } : undefined,
-    finalMaster: base.finalMaster ? { ...base.finalMaster, src: normalizeSceneAsset(base.finalMaster.src) } : undefined,
-    modules: enrichModulesFromPieces(base.modules || [], collection),
-    decors: (base.decors || []).map((d) => ({ ...d, src: normalizeSceneAsset(d.src) })),
+    id: `${colSlug}-gemini-hotspots`,
+    heroSrc,
+    alt: colName,
+    hotspots,
   };
 }
 

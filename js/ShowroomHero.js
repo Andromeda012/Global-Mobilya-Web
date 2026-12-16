@@ -1,21 +1,14 @@
 /**
- * Global Mobilya — Kamera Hızına Senkronize Koleksiyon Sahnesi (Framer Motion + React 18)
- * -----------------------------------------------------------------------------------------
- * GİRİŞ ('entering'):
- *   1) Kamera aşağı inerken dolap modülleri aynı hızda yay fiziğiyle yukarıdan iner (~0.88s).
- *   2) Modüller yerleşir yerleşmez çok kısa farkla (0.80s) ön plan dekorları sağdan ve soldan gelir.
- *   3) En sonda (1.38s -> 1.94s) master stüdyo fotoğrafı sıçramasız oturur ve hotspotlar aktif olur.
- * ÇIKIŞ ('exiting'):
- *   Kamera yukarı bulutlara çıkarken dolaplar aşağı doğru ('125%'), dekorlar yanlara açılır.
+ * Global Mobilya — Ana Görsel Üzeri Etkileşimli Koleksiyon Sahnesi (Gemini Konum Verisi)
+ * -------------------------------------------------------------------------------------
+ * Tüm koleksiyonlarda (Kahve Köşesi, Dolap, Yatak Odası) düşen/ayrılan dekor katmanları
+ * yerine doğrudan ana stüdyo fotoğrafını eksiksiz oranıyla sunar; Gemini Vision tarafından
+ * belirlenen ünite koordinatlarını piksel-duyarlı tıklanabilir hotspot alanlarına dönüştürür.
  */
 
 import React, { useState } from 'https://esm.sh/react@18.3.1';
 import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client';
-import {
-  AnimatePresence,
-  MotionConfig,
-  motion,
-} from 'https://esm.sh/framer-motion@11.11.17?deps=react@18.3.1,react-dom@18.3.1';
+import { AnimatePresence, MotionConfig, motion } from 'https://esm.sh/framer-motion@11.11.17?deps=react@18.3.1,react-dom@18.3.1';
 import { resolveCollectionSceneConfig } from './heroConfig.js';
 
 const h = React.createElement;
@@ -24,10 +17,8 @@ const PRELOADED_URLS = new Set();
 let _urunPrefetched = false;
 let _collectionsList = [];
 let _activeSlug = '';
-let _exitingSlug = '';
-let _flightDelaySec = 0.06;
 
-function preloadDetailIntent(item, fallbackImg = '') {
+function preloadDetailIntent(imgUrl = '') {
   if (typeof document === 'undefined') return;
   if (!_urunPrefetched) {
     _urunPrefetched = true;
@@ -39,7 +30,6 @@ function preloadDetailIntent(item, fallbackImg = '') {
       document.head.appendChild(link);
     } catch (_) {}
   }
-  const imgUrl = item?.pieceImageUrl || fallbackImg || '';
   if (imgUrl && !PRELOADED_URLS.has(imgUrl) && typeof Image !== 'undefined') {
     PRELOADED_URLS.add(imgUrl);
     try {
@@ -48,83 +38,6 @@ function preloadDetailIntent(item, fallbackImg = '') {
       img.src = imgUrl;
     } catch (_) {}
   }
-}
-
-function preloadSceneAssets(scene) {
-  if (!scene || typeof Image === 'undefined') return;
-  const urls = [];
-  if (scene.background?.src) urls.push(scene.background.src);
-  if (scene.finalMaster?.src) urls.push(scene.finalMaster.src);
-  (scene.modules || []).forEach((m) => { if (m?.src) urls.push(m.src); });
-  (scene.decors || []).forEach((d) => { if (d?.src) urls.push(d.src); });
-  urls.forEach((src) => {
-    if (!src || PRELOADED_URLS.has(src)) return;
-    PRELOADED_URLS.add(src);
-    try {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = src;
-      if (typeof img.decode === 'function') {
-        img.decode().catch(() => {});
-      }
-    } catch (_) {}
-  });
-}
-
-function DroppingModuleVisual({ item, phase, flightDelaySec = 0 }) {
-  const isEntering = phase === 'entering';
-  const isExiting = phase === 'exiting';
-  const enterDelay = (item.entranceDelaySec ?? 0.04) + flightDelaySec;
-
-  const target = isExiting
-    ? { y: '125%', opacity: 0 }
-    : isEntering
-      ? { y: 0, opacity: 1 }
-      : { y: item.entranceY ?? -210, opacity: 0 };
-
-  const transition = isExiting
-    ? {
-        y: { duration: 0.68, ease: [0.45, 0, 0.85, 0.38] },
-        opacity: { duration: 0.48, delay: 0.14 },
-      }
-    : {
-        y: {
-          type: 'spring',
-          stiffness: 74,
-          damping: 16,
-          mass: 1.0,
-          delay: enterDelay,
-        },
-        opacity: {
-          duration: 0.32,
-          delay: enterDelay,
-          ease: [0.22, 1, 0.36, 1],
-        },
-      };
-
-  return h(
-    motion.div,
-    {
-      className: 'scase-module-slot',
-      style: {
-        left: `${item.leftPct}%`,
-        bottom: `${item.bottomPct}%`,
-        width: `${item.widthPct}%`,
-        height: `${item.heightPct}%`,
-        zIndex: item.zIndex,
-      },
-      initial: { y: item.entranceY ?? -210, opacity: 0 },
-      animate: target,
-      transition,
-    },
-    h('span', { className: 'scase-contact-shadow scase-contact-module', 'aria-hidden': 'true' }),
-    h('img', {
-      src: item.src,
-      alt: item.alt,
-      className: 'scase-module-img',
-      draggable: false,
-    })
-  );
 }
 
 function InteractiveHotspotZone({ item, isActive, isDimmed, onActivate, onDeactivate }) {
@@ -137,22 +50,26 @@ function InteractiveHotspotZone({ item, isActive, isDimmed, onActivate, onDeacti
       'aria-label': `${item.label} detaylarını incele`,
       style: {
         left: `${item.leftPct}%`,
-        bottom: `${item.bottomPct}%`,
+        top: `${item.topPct}%`,
         width: `${item.widthPct}%`,
         height: `${item.heightPct}%`,
         zIndex: isActive ? 48 : 42,
       },
       onMouseEnter: () => {
-        preloadDetailIntent(item);
+        preloadDetailIntent(item.pieceImageUrl);
         onActivate(item.id);
       },
-      onTouchStart: () => preloadDetailIntent(item),
-      onMouseLeave: () => onDeactivate(item.id),
-      onClick: (e) => {
-        e.stopPropagation();
+      onFocus: () => {
+        preloadDetailIntent(item.pieceImageUrl);
+        onActivate(item.id);
       },
+      onTouchStart: () => preloadDetailIntent(item.pieceImageUrl),
+      onMouseLeave: () => onDeactivate(item.id),
+      onBlur: () => onDeactivate(item.id),
+      onClick: (e) => e.stopPropagation(),
     },
     h('div', { className: 'scase-hotspot-halo', 'aria-hidden': 'true' }),
+    h('span', { className: 'scase-pin-beacon', 'aria-hidden': 'true' }),
     h(
       AnimatePresence,
       null,
@@ -171,85 +88,55 @@ function InteractiveHotspotZone({ item, isActive, isDimmed, onActivate, onDeacti
             },
             h('span', { className: 'scase-tooltip-eyebrow' }, item.eyebrow),
             h('strong', { className: 'scase-tooltip-title' }, item.label),
-            item.dimensions
-              ? h('span', { className: 'scase-tooltip-dim' }, item.dimensions)
-              : null,
-            h(
-              'span',
-              {
-                className: 'scase-tooltip-link',
-              },
-              'İncelemek için tıklayın →'
-            )
+            item.dimensions ? h('span', { className: 'scase-tooltip-dim' }, item.dimensions) : null,
+            h('span', { className: 'scase-tooltip-link' }, 'İncelemek için tıklayın →')
           )
         : null
     )
   );
 }
 
-function StaticAnchoredDecorLayer({ decor, phase, flightDelaySec = 0 }) {
-  const posStyle = {
-    bottom: `${decor.bottomPct}%`,
-    width: `${decor.widthPct}%`,
-    aspectRatio: decor.aspectRatio,
-    zIndex: decor.zIndex,
-  };
-  if (decor.side === 'left') posStyle.left = `${decor.leftPct ?? 0}%`;
-  else posStyle.right = `${decor.rightPct ?? 0}%`;
-
-  const initX = decor.entranceX ?? (decor.side === 'left' ? -115 : 115);
-  const isEntering = phase === 'entering';
-  const isExiting = phase === 'exiting';
-  const enterDelay = (decor.entranceDelaySec ?? 0.88) + flightDelaySec;
-
-  const target = isExiting
-    ? { x: initX * 1.1, y: 50, opacity: 0 }
-    : isEntering
-      ? { x: 0, y: 0, opacity: 1 }
-      : { x: initX, y: 0, opacity: 0 };
-
-  const transition = isExiting
-    ? { duration: 0.5, ease: [0.45, 0, 0.85, 0.38] }
-    : {
-        x: {
-          type: 'spring',
-          stiffness: 86,
-          damping: 17,
-          delay: enterDelay,
-        },
-        opacity: {
-          duration: 0.36,
-          delay: enterDelay,
-        },
-      };
-
-  return h(
-    motion.div,
-    {
-      className: `scase-decor-slot scase-decor-${decor.side}`,
-      style: posStyle,
-      initial: { x: initX, y: 0, opacity: 0 },
-      animate: target,
-      transition,
-    },
-    h('span', { className: 'scase-contact-shadow scase-contact-decor', 'aria-hidden': 'true' }),
-    h('img', {
-      src: decor.src,
-      alt: decor.alt,
-      className: 'scase-decor-img',
-      draggable: false,
-    })
-  );
+function formatDockPieceTitle(p, colName) {
+  const rawName = String(p?.name || p?.title || '').trim();
+  const cName = String(colName || '').trim();
+  const slug = String(p?.slug || '').toLowerCase();
+  if (rawName && rawName.toLowerCase() !== cName.toLowerCase()) return rawName;
+  if (slug.includes('kucuk-kahve-kosesi')) return 'Küçük Boy Modül';
+  if (slug.includes('orta-kahve-kosesi')) return 'Orta Boy Modül';
+  if (slug.includes('buyuk-kahve-kosesi')) return 'Büyük Boy Modül';
+  const doorMatch = slug.match(/(\d+)-kapili-dolap/);
+  if (doorMatch) return `${doorMatch[1]} Kapılı Dolap Modülü`;
+  return rawName || cName || 'Koleksiyon Parçası';
 }
 
-function CollectionShowcaseStage({ scene, phase, activationKey, flightDelaySec = 0 }) {
+function CollectionShowcaseStage({ scene, collection }) {
   const [hoveredId, setHoveredId] = useState(null);
-  const modules = scene.modules || [];
-  const decors = scene.decors || [];
-  const finalMaster = scene.finalMaster;
+  const hotspots = scene?.hotspots || [];
+  const pieces = Array.isArray(collection?.pieces) ? collection.pieces : [];
+  const colName = String(collection?.name || scene?.alt || '').trim();
 
-  const isEntering = phase === 'entering';
-  const isExiting = phase === 'exiting';
+  // Alt seçici barda görünen parçaları hotspot ile eşle
+  const dockEntries = pieces.length
+    ? pieces.map((pc, idx) => {
+        const matchedHotspot = hotspots.find(hp => hp.pieceSlug && hp.pieceSlug === pc.slug) || hotspots[idx % Math.max(1, hotspots.length)];
+        const dims = String(pc.dimensions || pc.olcu || '').trim();
+        return {
+          key: pc.slug || `pc-${idx}`,
+          hotspotId: matchedHotspot?.id || null,
+          label: formatDockPieceTitle(pc, colName),
+          dimensions: dims && dims !== '1' ? dims : '',
+          link: pc.slug ? `/urun?id=${encodeURIComponent(pc.slug)}` : '#',
+          imageUrl: pc.image_url || scene.heroSrc || '',
+        };
+      })
+    : hotspots.map((hp) => ({
+        key: hp.id,
+        hotspotId: hp.id,
+        label: hp.label,
+        dimensions: hp.dimensions,
+        link: hp.link,
+        imageUrl: hp.pieceImageUrl || scene.heroSrc || '',
+      }));
 
   return h(
     MotionConfig,
@@ -259,113 +146,68 @@ function CollectionShowcaseStage({ scene, phase, activationKey, flightDelaySec =
       { className: 'scase-stage-shell' },
       h(
         'div',
-        {
-          className: 'scase-stage',
-          style: { aspectRatio: scene.stageAspectRatio || '1024 / 571' },
-          onMouseLeave: () => setHoveredId(null),
-          onClick: () => setHoveredId(null),
-        },
-        // Katman 1 (z-10): Kalıcı Ön-Yüklü Mekân Duvarı (remount olmaz -> sıfır karanlık flaş)
+        { className: 'scase-stage-viewport' },
         h(
           'div',
-          { className: 'scase-layer-bg' },
-          h(motion.img, {
-            src: scene.background.src,
-            alt: scene.background.alt,
-            className: 'scase-bg-img',
-            initial: false,
-            animate: isEntering ? { scale: scene.background.targetScale ?? 1.0 } : { scale: 1.03 },
-            transition: {
-              duration: 0.9,
-              ease: [0.22, 1, 0.36, 1],
-            },
+          {
+            className: 'scase-stage scase-stage-exact',
+            onMouseLeave: () => setHoveredId(null),
+            onClick: () => setHoveredId(null),
+          },
+          h('img', {
+            src: scene.heroSrc,
+            alt: scene.alt || colName,
+            className: 'scase-master-photo',
             draggable: false,
-          })
-        ),
-
-        // Katman 2 (z-20): Dolaplar kamerayla aynı hızda yukarıdan iner; çıkışta aşağı iner
-        h(
-          'div',
-          { key: `modules-${activationKey}`, className: 'scase-layer-modules', 'aria-hidden': 'true' },
-          modules.map((mod, idx) =>
-            h(DroppingModuleVisual, { key: mod.id || idx, item: mod, phase, flightDelaySec })
-          )
-        ),
-
-        // Katman 3 (z-30): Ürünler yerleşince kısa farkla dekorlar sağdan/soldan gelir
-        h(
-          'div',
-          { key: `decors-${activationKey}`, className: 'scase-layer-decors', 'aria-hidden': 'true' },
-          decors.map((d) =>
-            h(StaticAnchoredDecorLayer, { key: d.id, decor: d, phase, flightDelaySec })
-          )
-        ),
-
-        // Katman 3.5 (z-34): Sıcak Ortam Işığı Ton Bütünleştirici
-        h('div', { className: 'scase-warm-blend', 'aria-hidden': 'true' }),
-
-        // Katman 4 (z-36): En sonda nihai stüdyo fotoğrafı oturur; çıkışta kesilmiş parçalara yer açar
-        finalMaster
-          ? h(motion.img, {
-              key: `master-${activationKey}`,
-              src: finalMaster.src,
-              alt: finalMaster.alt,
-              className: 'scase-master-overlay',
-              initial: { opacity: 0 },
-              animate: isExiting ? { opacity: 0 } : isEntering ? { opacity: 1 } : { opacity: 0 },
-              transition: isExiting
-                ? { duration: 0.14 }
-                : {
-                    duration: finalMaster.fadeDurationSec ?? 0.56,
-                    delay: (finalMaster.revealDelaySec ?? 1.48) + flightDelaySec,
-                    ease: [0.22, 1, 0.36, 1],
-                  },
-              draggable: false,
-            })
-          : null,
-
-        // Katman 5 (z-42): Görünmez Etkileşimli Modül Hotspot Katmanı
-        h(
-          'div',
-          { className: 'scase-layer-hotspots', 'aria-label': 'Koleksiyon Modülleri Etkileşim Katmanı' },
-          modules.map((mod) =>
-            h(InteractiveHotspotZone, {
-              key: `hot-${mod.id}`,
-              item: mod,
-              isActive: hoveredId === mod.id,
-              isDimmed: Boolean(hoveredId && hoveredId !== mod.id),
-              onActivate: (id) => setHoveredId(id),
-              onDeactivate: (id) => setHoveredId((prev) => (prev === id ? null : prev)),
-            })
-          )
+            onError: (e) => {
+              if (!e.currentTarget.dataset.fbApplied) {
+                e.currentTarget.dataset.fbApplied = '1';
+                e.currentTarget.src = '/resim/showroom/hero_bergamo.jpg';
+              }
+            },
+          }),
+          hotspots.length
+            ? h(
+                'div',
+                { className: 'scase-layer-hotspots', 'aria-label': 'Koleksiyon Ürünleri Etkileşimli Haritası' },
+                hotspots.map((hp) =>
+                  h(InteractiveHotspotZone, {
+                    key: `hot-${hp.id}`,
+                    item: hp,
+                    isActive: hoveredId === hp.id,
+                    isDimmed: Boolean(hoveredId && hoveredId !== hp.id),
+                    onActivate: (id) => setHoveredId(id),
+                    onDeactivate: (id) => setHoveredId((prev) => (prev === id ? null : prev)),
+                  })
+                )
+              )
+            : null
         )
       ),
-
-      // Sahne altı modül seçici barı
-      modules.length
+      dockEntries.length
         ? h(
             'div',
             { className: 'scase-dock-bar', 'aria-label': 'Seri Modülleri Hızlı İnceleme' },
-            h('span', { className: 'scase-dock-label' }, 'Modüller:'),
+            h('span', { className: 'scase-dock-label' }, `Modüller (${dockEntries.length} Parça):`),
             h(
               'div',
               { className: 'scase-dock-pills' },
-              modules.map((mod) =>
+              dockEntries.map((de) =>
                 h(
                   'a',
                   {
-                    key: `dock-${mod.id}`,
-                    href: mod.link,
-                    className: `scase-dock-pill${hoveredId === mod.id ? ' is-active' : ''}`,
+                    key: de.key,
+                    href: de.link,
+                    className: `scase-dock-pill${de.hotspotId && hoveredId === de.hotspotId ? ' is-active' : ''}`,
                     onMouseEnter: () => {
-                      preloadDetailIntent(mod, scene.finalMaster?.src || '');
-                      setHoveredId(mod.id);
+                      preloadDetailIntent(de.imageUrl);
+                      if (de.hotspotId) setHoveredId(de.hotspotId);
                     },
-                    onTouchStart: () => preloadDetailIntent(mod, scene.finalMaster?.src || ''),
+                    onTouchStart: () => preloadDetailIntent(de.imageUrl),
                     onMouseLeave: () => setHoveredId(null),
                   },
-                  h('strong', null, mod.label),
-                  mod.dimensions ? h('span', null, mod.dimensions) : null,
+                  h('strong', null, de.label),
+                  de.dimensions ? h('span', null, de.dimensions) : null,
                   h('em', null, 'Detaya Git →')
                 )
               )
@@ -377,18 +219,10 @@ function CollectionShowcaseStage({ scene, phase, activationKey, flightDelaySec =
 }
 
 function renderEntry(node, entry) {
-  const phase =
-    _exitingSlug === entry.slug
-      ? 'exiting'
-      : _activeSlug === entry.slug
-        ? 'entering'
-        : 'idle';
   entry.root.render(
     h(CollectionShowcaseStage, {
       scene: entry.scene,
-      phase,
-      activationKey: entry.playCount,
-      flightDelaySec: phase === 'entering' ? _flightDelaySec : 0,
+      collection: entry.collection,
     })
   );
 }
@@ -396,7 +230,6 @@ function renderEntry(node, entry) {
 export function mountAllCollectionScenes(collections = [], activeSlug = _activeSlug) {
   _collectionsList = Array.isArray(collections) ? collections : [];
   if (activeSlug !== undefined) _activeSlug = activeSlug;
-  _exitingSlug = '';
 
   for (const [el, entry] of STAGE_ENTRIES.entries()) {
     if (!document.body.contains(el)) {
@@ -411,44 +244,25 @@ export function mountAllCollectionScenes(collections = [], activeSlug = _activeS
     const matchedCol = _collectionsList.find((c) => String(c.slug || '') === slug) || { slug };
     const scene = resolveCollectionSceneConfig(matchedCol);
     if (!scene) return;
-    preloadSceneAssets(scene);
+    preloadDetailIntent(scene.heroSrc);
 
     let entry = STAGE_ENTRIES.get(node);
     if (!entry) {
-      entry = { root: createRoot(node), scene, slug, playCount: 0 };
+      entry = { root: createRoot(node), scene, collection: matchedCol, slug };
       STAGE_ENTRIES.set(node, entry);
     } else {
       entry.scene = scene;
-    }
-
-    if (_activeSlug === slug) {
-      entry.playCount += 1;
+      entry.collection = matchedCol;
     }
     renderEntry(node, entry);
   });
 }
 
-export function activateSceneSlide(slug = '', options = {}) {
-  _exitingSlug = '';
+export function activateSceneSlide(slug = '') {
   _activeSlug = slug;
-  _flightDelaySec = options?.fromFlight ? 0.72 : 0.06;
-  for (const [node, entry] of STAGE_ENTRIES.entries()) {
-    if (entry.slug === slug) {
-      entry.playCount += 1;
-    }
-    renderEntry(node, entry);
-  }
 }
 
-export function exitSceneSlide(slug = '') {
-  if (!slug) return;
-  _exitingSlug = slug;
-  for (const [node, entry] of STAGE_ENTRIES.entries()) {
-    if (entry.slug === slug) {
-      renderEntry(node, entry);
-    }
-  }
-}
+export function exitSceneSlide() {}
 
 if (typeof window !== 'undefined') {
   window.GKM_COLLECTION_STAGE = {

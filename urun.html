@@ -174,38 +174,8 @@ img { max-width: 100%; height: auto; display: block; }
   transition: opacity 0.25s ease;
 }
 
-/* Klasik Cursor Büyüteç Lens (Hover Magnifier) */
-.photo-magnifier-lens {
-  position: absolute;
-  z-index: 16;
-  width: 184px;
-  height: 184px;
-  border-radius: 50%;
-  border: 2px solid rgba(223, 199, 147, 0.92);
-  box-shadow:
-    0 20px 44px rgba(0, 0, 0, 0.72),
-    0 0 0 1px rgba(18, 14, 11, 0.85),
-    inset 0 0 22px rgba(0, 0, 0, 0.32);
-  background-color: #15100c;
-  background-repeat: no-repeat;
-  pointer-events: none;
-  display: none;
-  opacity: 0;
-  transition: opacity 0.14s ease;
-}
-.photo-magnifier-lens.is-active {
-  display: block;
-  opacity: 1;
-}
-.photo-magnifier-lens::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.16) 0%, transparent 55%);
-}
-.main-photo-card.is-magnifying {
-  cursor: none;
+.main-photo-card {
+  cursor: pointer;
 }
 
 .gallery-top-bar {
@@ -356,28 +326,41 @@ img { max-width: 100%; height: auto; display: block; }
   margin-bottom: 24px;
 }
 
+.prod-details-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(223, 199, 147, 0.20);
+  border-radius: 16px;
+  padding: 18px 22px;
+  margin-bottom: 24px;
+  display: none;
+}
 .prod-features-list {
   display: none;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 24px;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 .prod-feat-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 13px;
-  border-radius: 999px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(223, 199, 147, 0.24);
-  font-size: 12px;
-  font-weight: 500;
+  border: 1px solid rgba(223, 199, 147, 0.16);
+  font-size: 13.5px;
+  line-height: 1.6;
+  font-weight: 400;
   color: #F4ECE0;
 }
 .prod-feat-pill i {
   font-style: normal;
   color: var(--prod-accent);
-  font-size: 10px;
+  font-size: 11px;
+  margin-top: 3px;
+  flex-shrink: 0;
 }
 
 /* Teknik Mimari Özellikler Kartı */
@@ -656,17 +639,49 @@ img { max-width: 100%; height: auto; display: block; }
   background: rgba(8, 6, 5, 0.94);
   backdrop-filter: blur(12px);
   display: none;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 28px;
 }
 .prod-lightbox.open { display: flex; }
-.prod-lightbox img {
+.prod-lightbox-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   max-width: 92vw;
-  max-height: 86vh;
-  object-fit: contain;
+  max-height: 84vh;
+  overflow: hidden;
   border-radius: 14px;
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+}
+.prod-lightbox-stage img {
+  max-width: 92vw;
+  max-height: 84vh;
+  object-fit: contain;
+  display: block;
+  cursor: zoom-in;
+  transform: scale(1);
+  transform-origin: center center;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+.prod-lightbox-stage img.is-zoomed {
+  cursor: zoom-out;
+  transform: scale(2.35);
+}
+.prod-lightbox-hint {
+  margin-top: 14px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(223, 199, 147, 0.28);
+  color: rgba(247, 245, 240, 0.88);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  pointer-events: none;
 }
 
 /* ── RESPONSIVE ── */
@@ -705,7 +720,7 @@ img { max-width: 100%; height: auto; display: block; }
 <!-- PRODUCT CONTENT WRAPPER -->
 <main class="product-wrapper">
 
-  <!-- SOL SÜTUN: TAM BOY FOTOĞRAF GALERİSİ + BÜYÜTEÇ -->
+  <!-- SOL SÜTUN: TAM BOY FOTOĞRAF GALERİSİ -->
   <div class="gallery-sticky">
     <div class="main-photo-card" id="mainPhotoWrap" onclick="handleMainPhotoStageClick(event)">
       <img id="mainPhotoBlurBg" class="main-photo-blur-fill" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" aria-hidden="true">
@@ -717,7 +732,6 @@ img { max-width: 100%; height: auto; display: block; }
       </div>
       <button type="button" class="gallery-arrow-btn prev" id="galleryPrevBtn" onclick="event.stopPropagation(); stepGalleryPhoto(-1)" aria-label="Önceki Görsel">←</button>
       <img id="mainPhoto" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Ürün Fotoğrafı">
-      <div id="photoMagnifierLens" class="photo-magnifier-lens" aria-hidden="true"></div>
       <button type="button" class="gallery-arrow-btn next" id="galleryNextBtn" onclick="event.stopPropagation(); stepGalleryPhoto(1)" aria-label="Sonraki Görsel">→</button>
     </div>
     <div class="thumbs-row" id="thumbsRow"></div>
@@ -736,7 +750,10 @@ img { max-width: 100%; height: auto; display: block; }
     <div class="product-sku" id="prodSku"></div>
     <p class="product-desc" id="prodDesc"></p>
 
-    <div id="prodFeaturesList" class="prod-features-list"></div>
+    <div id="prodDetailsBox" class="prod-details-box">
+      <span class="specs-box-title">Mimari &amp; Tasarım Detayları</span>
+      <ul id="prodFeaturesList" class="prod-features-list"></ul>
+    </div>
 
     <!-- TEKNİK ÖZELLİKLER -->
     <div class="specs-box">
@@ -802,10 +819,13 @@ img { max-width: 100%; height: auto; display: block; }
 
 <!-- FULLSCREEN GÖRSEL İNCELEYİCİ -->
 <div class="prod-lightbox" id="prodLightbox" onclick="if(event.target===this) closeProdLightbox()">
-  <button type="button" class="modal-close" style="position:fixed;top:22px;right:26px;width:42px;height:42px;font-size:20px;" onclick="closeProdLightbox()" aria-label="Kapat">✕</button>
-  <button type="button" class="gallery-arrow-btn prev" id="lbPrevBtn" style="position:fixed;left:24px;display:none;" onclick="stepGalleryPhoto(-1); syncLightboxImg();" aria-label="Önceki">←</button>
-  <img id="prodLightboxImg" src="" alt="">
-  <button type="button" class="gallery-arrow-btn next" id="lbNextBtn" style="position:fixed;right:24px;display:none;" onclick="stepGalleryPhoto(1); syncLightboxImg();" aria-label="Sonraki">→</button>
+  <button type="button" class="modal-close" style="position:fixed;top:22px;right:26px;width:42px;height:42px;font-size:20px;z-index:2;" onclick="closeProdLightbox()" aria-label="Kapat">✕</button>
+  <button type="button" class="gallery-arrow-btn prev" id="lbPrevBtn" style="position:fixed;left:24px;display:none;z-index:2;" onclick="event.stopPropagation(); stepGalleryPhoto(-1); syncLightboxImg();" aria-label="Önceki">←</button>
+  <div class="prod-lightbox-stage" id="prodLightboxStage">
+    <img id="prodLightboxImg" src="" alt="" onclick="toggleLightboxZoom(event)">
+  </div>
+  <div class="prod-lightbox-hint" id="lbZoomHint">Yakınlaştırmak için görsele tıklayın</div>
+  <button type="button" class="gallery-arrow-btn next" id="lbNextBtn" style="position:fixed;right:24px;display:none;z-index:2;" onclick="event.stopPropagation(); stepGalleryPhoto(1); syncLightboxImg();" aria-label="Sonraki">→</button>
 </div>
 
 <!-- TEKLİF FORMU MODALI -->
@@ -952,24 +972,76 @@ function handleMainPhotoStageClick(ev) {
   openProdLightbox();
 }
 
+let _lbZoomActive = false;
+
+function resetLightboxZoom() {
+  _lbZoomActive = false;
+  const img = document.getElementById('prodLightboxImg');
+  const hint = document.getElementById('lbZoomHint');
+  if (img) {
+    img.classList.remove('is-zoomed');
+    img.style.transformOrigin = 'center center';
+  }
+  if (hint) hint.textContent = 'Yakınlaştırmak için görsele tıklayın';
+}
+
+function updateLightboxOriginFromEvent(ev) {
+  const img = document.getElementById('prodLightboxImg');
+  const stage = document.getElementById('prodLightboxStage');
+  if (!img || !stage || !ev) return;
+  const rect = stage.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const xPct = Math.max(0, Math.min(100, ((ev.clientX - rect.left) / rect.width) * 100));
+  const yPct = Math.max(0, Math.min(100, ((ev.clientY - rect.top) / rect.height) * 100));
+  img.style.transformOrigin = `${xPct.toFixed(1)}% ${yPct.toFixed(1)}%`;
+}
+
+function toggleLightboxZoom(ev) {
+  if (ev) ev.stopPropagation();
+  const img = document.getElementById('prodLightboxImg');
+  const hint = document.getElementById('lbZoomHint');
+  if (!img) return;
+  _lbZoomActive = !_lbZoomActive;
+  if (_lbZoomActive) {
+    if (ev) updateLightboxOriginFromEvent(ev);
+    img.classList.add('is-zoomed');
+    if (hint) hint.textContent = 'Yakınlaştırma aktif · Kapatmak için görsele tekrar tıklayın';
+  } else {
+    resetLightboxZoom();
+  }
+}
+
+document.addEventListener('mousemove', (ev) => {
+  if (!_lbZoomActive) return;
+  const lb = document.getElementById('prodLightbox');
+  if (!lb || !lb.classList.contains('open')) return;
+  updateLightboxOriginFromEvent(ev);
+});
+
 function openProdLightbox() {
   const src = currentPhotos[currentPhotoIdx] || document.getElementById('mainPhoto')?.src;
   if (!src) return;
+  resetLightboxZoom();
   document.getElementById('prodLightboxImg').src = src;
   document.getElementById('prodLightbox').classList.add('open');
 }
 
 function syncLightboxImg() {
   const src = currentPhotos[currentPhotoIdx] || document.getElementById('mainPhoto')?.src;
+  resetLightboxZoom();
   if (src) document.getElementById('prodLightboxImg').src = src;
 }
 
 function closeProdLightbox() {
+  resetLightboxZoom();
   document.getElementById('prodLightbox').classList.remove('open');
 }
 
 function renderProduct(p) {
   const escTxt = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const stripHash = s => window.GKM_SUPABASE?.stripHashtags
+    ? window.GKM_SUPABASE.stripHashtags(s)
+    : String(s || '').replace(/(^|\s)#[\p{L}\p{N}_-]+/gu, ' ').replace(/\s{2,}/g, ' ').trim();
   const rawTitle = p.title || p.baslik || 'Mobilya';
   const pieceRoleLabel = /kucuk-kahve/i.test(p.slug || '') ? 'Küçük Boy Modül'
     : /orta-kahve/i.test(p.slug || '') ? 'Orta Boy Modül'
@@ -984,23 +1056,30 @@ function renderProduct(p) {
   document.getElementById('prodTitle').textContent = title;
   document.getElementById('prodSku').textContent = p.sku ? `Model Kodu · ${p.sku}` : 'Mimari Atölye Serisi';
 
-  const descCandidate = p.kisa_aciklama || p.aciklama || p.description || '';
-  document.getElementById('prodDesc').textContent = !isLegacyKapak(descCandidate)
-    ? descCandidate
+  const descRaw = window.GKM_SUPABASE?.pickRichDescription
+    ? window.GKM_SUPABASE.pickRichDescription([p.promo_quote, p.intro_story_text, p.kisa_aciklama, p.aciklama, p.description, p.parent_collection?.design_story], rawTitle)
+    : stripHash(p.kisa_aciklama || p.aciklama || p.description || '');
+  const descClean = stripHash(descRaw);
+  document.getElementById('prodDesc').textContent = (descClean && !isLegacyKapak(descClean))
+    ? descClean
     : 'Atölyemizde 1. sınıf E1 ahşap gövde ve özel mimari işçilikle mekânınızın ölçülerine göre üretilir.';
 
-  const rawFeats = Array.isArray(p.ozellikler)
-    ? p.ozellikler
-    : (typeof p.ozellikler === 'string' ? p.ozellikler.split(/[\n,]/) : []);
-  const cleanFeats = rawFeats
-    .map(f => String(f || '').trim())
-    .filter(f => f && !isLegacyKapak(f));
+  const cleanFeats = window.GKM_SUPABASE?.parseFeaturesList
+    ? window.GKM_SUPABASE.parseFeaturesList(p.ozellikler || p.features || p.parent_collection?.features || [])
+    : (Array.isArray(p.ozellikler) ? p.ozellikler : String(p.ozellikler || '').split(/\r?\n+/))
+        .map(f => stripHash(String(f || '').replace(/^[\s•✦\-\*]+/, '')))
+        .filter(f => f && !/^#/.test(f) && !isLegacyKapak(f));
+
+  const detailsBox = document.getElementById('prodDetailsBox');
   const featBox = document.getElementById('prodFeaturesList');
   if (featBox && cleanFeats.length) {
+    if (detailsBox) detailsBox.style.display = 'block';
     featBox.style.display = 'flex';
     featBox.innerHTML = cleanFeats.slice(0, 8).map(f =>
-      `<span class="prod-feat-pill"><i>✦</i> ${escTxt(f)}</span>`
+      `<li class="prod-feat-pill"><i>✦</i><span>${escTxt(f)}</span></li>`
     ).join('');
+  } else if (detailsBox) {
+    detailsBox.style.display = 'none';
   }
 
   const bodyStr = String(p.body || '').trim();
@@ -1220,81 +1299,6 @@ function changePhoto(url, el, idx = null) {
   updateGalleryControls();
 }
 
-function initPhotoMagnifier() {
-  const wrap = document.getElementById('mainPhotoWrap');
-  const img = document.getElementById('mainPhoto');
-  const lens = document.getElementById('photoMagnifierLens');
-  if (!wrap || !img || !lens) return;
-  if (window.matchMedia && !window.matchMedia('(hover: hover)').matches) return;
-
-  const ZOOM = 2.4;
-  const LENS_SIZE = 184;
-
-  const hideLens = () => {
-    lens.classList.remove('is-active');
-    wrap.classList.remove('is-magnifying');
-  };
-
-  wrap.addEventListener('mousemove', (e) => {
-    if (document.getElementById('prodModelViewer3D') || img.style.display === 'none') {
-      hideLens();
-      return;
-    }
-    if (e.target && e.target.closest('button, a, .gallery-pill')) {
-      hideLens();
-      return;
-    }
-    const natW = img.naturalWidth || 0;
-    const natH = img.naturalHeight || 0;
-    if (!natW || !natH) {
-      hideLens();
-      return;
-    }
-
-    const imgRect = img.getBoundingClientRect();
-    const boxRatio = imgRect.width / Math.max(1, imgRect.height);
-    const natRatio = natW / natH;
-    let drawnW = imgRect.width;
-    let drawnH = imgRect.height;
-    let offsetX = 0;
-    let offsetY = 0;
-
-    if (natRatio > boxRatio) {
-      drawnH = imgRect.width / natRatio;
-      offsetY = (imgRect.height - drawnH) / 2;
-    } else {
-      drawnW = imgRect.height * natRatio;
-      offsetX = (imgRect.width - drawnW) / 2;
-    }
-
-    const px = e.clientX - (imgRect.left + offsetX);
-    const py = e.clientY - (imgRect.top + offsetY);
-    if (px < 0 || py < 0 || px > drawnW || py > drawnH) {
-      hideLens();
-      return;
-    }
-
-    const wrapRect = wrap.getBoundingClientRect();
-    const lensLeft = e.clientX - wrapRect.left - LENS_SIZE / 2;
-    const lensTop = e.clientY - wrapRect.top - LENS_SIZE / 2;
-    const srcUrl = img.currentSrc || img.src;
-    if (!srcUrl) {
-      hideLens();
-      return;
-    }
-
-    lens.style.left = `${lensLeft}px`;
-    lens.style.top = `${lensTop}px`;
-    lens.style.backgroundImage = `url("${srcUrl}")`;
-    lens.style.backgroundSize = `${(drawnW * ZOOM).toFixed(1)}px ${(drawnH * ZOOM).toFixed(1)}px`;
-    lens.style.backgroundPosition = `${(-(px * ZOOM - LENS_SIZE / 2)).toFixed(1)}px ${(-(py * ZOOM - LENS_SIZE / 2)).toFixed(1)}px`;
-    lens.classList.add('is-active');
-    wrap.classList.add('is-magnifying');
-  });
-
-  wrap.addEventListener('mouseleave', hideLens);
-}
-
 let _qmSizeChoice = 'Standart Katalog Ölçüsü';
 let _qmFinishChoice = 'Görseldeki Orijinal Ton';
 
@@ -1416,7 +1420,6 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-initPhotoMagnifier();
 loadProductDetail();
 </script>
 

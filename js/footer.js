@@ -49,6 +49,7 @@
       <a href="/koleksiyon.html">Koleksiyonlar (Showroom)</a>
       <a href="/galeri.html">Galeri &amp; Bağımsız Ürünler</a>
       <a href="/hakkimizda.html">Hakkımızda</a>
+      <a href="/blog.html">Blog &amp; Mimari Rehber</a>
       <a href="/iletisim.html">İletişim</a>
     </div>
     <div class="footer-col">
@@ -289,7 +290,7 @@ footer {
   font-size: 12.5px;
   color: rgba(226, 236, 245, 0.45);
 }
-/* Sabit WhatsApp & Yukarı Çık Butonları */
+/* Sabit Teklif, WhatsApp & Yukarı Çık Butonları */
 .wa-concierge-float {
   position: fixed;
   bottom: 26px;
@@ -302,16 +303,16 @@ footer {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #256847 0%, #3A8D63 100%);
+  background: linear-gradient(135deg, #25D366 0%, #16A34A 100%);
   color: #fff !important;
-  box-shadow: 0 12px 30px rgba(37, 104, 71, 0.42);
+  box-shadow: 0 12px 30px rgba(37, 211, 102, 0.38);
   text-decoration: none;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.34);
 }
 .wa-concierge-float:hover {
   transform: translateY(-4px) scale(1.06);
-  box-shadow: 0 18px 38px rgba(58, 141, 99, 0.56);
+  box-shadow: 0 18px 38px rgba(37, 211, 102, 0.52);
 }
 .wa-concierge-float svg {
   width: 24px;
@@ -319,9 +320,124 @@ footer {
   fill: currentColor;
   flex-shrink: 0;
 }
+.quote-concierge-float {
+  position: fixed;
+  bottom: 88px;
+  right: 26px;
+  z-index: 9991;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #D9B775 0%, #B78A3E 100%);
+  color: #1A1612 !important;
+  box-shadow: 0 12px 30px rgba(183, 138, 62, 0.42);
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+}
+.quote-concierge-float:hover {
+  transform: translateY(-4px) scale(1.06);
+  box-shadow: 0 18px 38px rgba(217, 183, 117, 0.56);
+}
+.quote-concierge-float svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  flex-shrink: 0;
+}
+.fab-float-tooltip {
+  position: absolute;
+  right: 62px;
+  top: 50%;
+  transform: translateY(-50%) translateX(8px);
+  background: rgba(21, 18, 15, 0.92);
+  color: #F7F5F0;
+  border: 1px solid rgba(223, 199, 147, 0.38);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.32);
+}
+.wa-concierge-float:hover .fab-float-tooltip,
+.quote-concierge-float:hover .fab-float-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+.gkm-global-quote-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100020;
+  background: rgba(12, 10, 8, 0.84);
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+}
+.gkm-global-quote-backdrop.open { display: flex; }
+.gkm-global-quote-card {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  background: #1B1713;
+  color: #F7F5F0;
+  border: 1px solid rgba(223, 199, 147, 0.35);
+  border-radius: 22px;
+  padding: 30px 26px 26px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+  font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif;
+}
+.gkm-gq-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.18);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+.gkm-gq-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(10, 8, 6, 0.72);
+  color: #fff;
+  font-size: 13.5px;
+  margin-bottom: 10px;
+  font-family: inherit;
+}
+.gkm-gq-input:focus { outline: none; border-color: #DFC793; }
+.gkm-gq-submit {
+  width: 100%;
+  padding: 13px 18px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #DFC793, #C5A059);
+  color: #16110D;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+}
 .scroll-top-lux {
   position: fixed;
-  bottom: 90px;
+  bottom: 150px;
   right: 30px;
   z-index: 9989;
   width: 44px;
@@ -380,18 +496,96 @@ footer {
 
   if (!document.querySelector('.wa-concierge-float') && !document.querySelector('.whatsapp-float')) {
     const floatHTML = `
+      <button type="button" class="quote-concierge-float" id="gkmQuoteFabBtn" aria-label="Hızlı Teklif Al" title="Özel Ölçü Teklifi Al">
+        <span class="fab-float-tooltip">Özel Ölçü Teklifi Al</span>
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </button>
       <a href="https://wa.me/905050151035" class="wa-concierge-float" target="_blank" rel="noopener" title="WhatsApp ile Hızlı Teklif" aria-label="WhatsApp ile Hızlı Teklif">
+        <span class="fab-float-tooltip">WhatsApp Hattı</span>
         <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
       </a>
       <button class="scroll-top-lux" id="scrollTopLux" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Yukarı çık">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 15l-6-6-6 6"/></svg>
       </button>
+      <div class="gkm-global-quote-backdrop" id="gkmGlobalQuoteModal">
+        <div class="gkm-global-quote-card" role="dialog" aria-modal="true" aria-label="Özel Ölçü Teklif Formu">
+          <button type="button" class="gkm-gq-close" id="gkmGqClose" aria-label="Kapat">✕</button>
+          <div style="font-size:10.5px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#DFC793;margin-bottom:4px;">Mimari Atölye Konsiyerj</div>
+          <h3 style="font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:600;color:#fff;margin-bottom:6px;">Özel Ölçü &amp; Teklif Talebi</h3>
+          <p style="font-size:13px;color:rgba(247,245,240,0.72);margin-bottom:16px;line-height:1.55;">İstediğiniz koleksiyon veya ölçüyü yazın; aynı gün net üretici teklifini iletelim.</p>
+          <div id="gkmGqSuccess" style="display:none;padding:18px;border-radius:14px;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.45);text-align:center;">
+            <div style="font-size:24px;color:#DFC793;margin-bottom:4px;">✦</div>
+            <strong style="color:#6ee7b7;display:block;margin-bottom:6px;">Teklif Talebiniz Alındı</strong>
+            <div id="gkmGqRef" style="font-size:15px;font-weight:800;color:#fff;margin-bottom:10px;"></div>
+            <a id="gkmGqTrackLink" href="/hesabim/tekliflerim" style="display:inline-block;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#DFC793,#C5A059);color:#16110D;font-size:12.5px;font-weight:700;text-decoration:none;">Hesabımda Takip Et →</a>
+          </div>
+          <form id="gkmGqForm">
+            <input type="text" id="gkmGqName" class="gkm-gq-input" required placeholder="Adınız Soyadınız *">
+            <input type="tel" id="gkmGqPhone" class="gkm-gq-input" required placeholder="Telefon / WhatsApp (05XX...) *">
+            <input type="text" id="gkmGqModel" class="gkm-gq-input" placeholder="İlgilendiğiniz Koleksiyon / Ürün (Örn. Bergamo Kahve Köşesi)">
+            <textarea id="gkmGqNotes" rows="3" class="gkm-gq-input" style="resize:vertical;" placeholder="Ölçü, renk veya talebinize dair notunuz..."></textarea>
+            <button type="submit" id="gkmGqSubmit" class="gkm-gq-submit">✦ Teklif Talebini İlet →</button>
+          </form>
+        </div>
+      </div>
     `;
     document.body.insertAdjacentHTML('beforeend', floatHTML);
     window.addEventListener('scroll', function() {
       const btn = document.getElementById('scrollTopLux');
       if (btn) btn.classList.toggle('visible', window.scrollY > 360);
     }, { passive: true });
+
+    const gqModal = document.getElementById('gkmGlobalQuoteModal');
+    const gqForm = document.getElementById('gkmGqForm');
+    const gqSuccess = document.getElementById('gkmGqSuccess');
+    const openGlobalQuote = () => {
+      if (typeof window.openQuoteModal === 'function' && document.getElementById('prodQuoteModal')) {
+        window.openQuoteModal();
+        return;
+      }
+      if (!gqModal) return;
+      const pre = window.GKM_SUPABASE?.getCustomerPrefill?.() || {};
+      const nEl = document.getElementById('gkmGqName');
+      const pEl = document.getElementById('gkmGqPhone');
+      const mEl = document.getElementById('gkmGqModel');
+      if (nEl && !nEl.value && pre.name) nEl.value = pre.name;
+      if (pEl && !pEl.value && pre.phone) pEl.value = pre.phone;
+      if (mEl && !mEl.value) {
+        const hTitle = document.getElementById('prodTitle')?.textContent || document.querySelector('.cam-col-slide.is-current .stage-title')?.textContent || '';
+        if (hTitle && !hTitle.includes('Yükleniyor')) mEl.value = hTitle.trim();
+      }
+      if (gqForm) gqForm.style.display = 'block';
+      if (gqSuccess) gqSuccess.style.display = 'none';
+      gqModal.classList.add('open');
+    };
+    window.GKM_OPEN_GLOBAL_QUOTE = openGlobalQuote;
+    document.getElementById('gkmQuoteFabBtn')?.addEventListener('click', openGlobalQuote);
+    document.getElementById('gkmGqClose')?.addEventListener('click', () => gqModal?.classList.remove('open'));
+    gqModal?.addEventListener('click', (e) => { if (e.target === gqModal) gqModal.classList.remove('open'); });
+    gqForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const subBtn = document.getElementById('gkmGqSubmit');
+      if (subBtn) { subBtn.disabled = true; subBtn.textContent = 'Gönderiliyor...'; }
+      try {
+        const name = document.getElementById('gkmGqName').value.trim();
+        const phone = document.getElementById('gkmGqPhone').value.trim();
+        const model = document.getElementById('gkmGqModel').value.trim() || 'Genel Mobilya Teklifi';
+        const notes = document.getElementById('gkmGqNotes').value.trim();
+        let ref = '';
+        if (window.GKM_SUPABASE?.createQuoteRequest) {
+          const res = await window.GKM_SUPABASE.createQuoteRequest({ name, phone, collection_id: model, notes });
+          ref = res?.reference_code || '';
+        }
+        document.getElementById('gkmGqRef').textContent = ref ? `Referans: ${ref}` : 'Talebiniz İletildi';
+        document.getElementById('gkmGqTrackLink').href = `/hesabim/tekliflerim?phone=${encodeURIComponent(phone)}&ref=${encodeURIComponent(ref)}`;
+        if (gqForm) gqForm.style.display = 'none';
+        if (gqSuccess) gqSuccess.style.display = 'block';
+      } catch (err) {
+        alert(err?.message || 'Lütfen Ad Soyad ve geçerli bir telefon numarası girin.');
+      } finally {
+        if (subBtn) { subBtn.disabled = false; subBtn.textContent = '✦ Teklif Talebini İlet →'; }
+      }
+    });
   }
 
   const currentPage = window.location.pathname.split('/').pop() || 'index.html';

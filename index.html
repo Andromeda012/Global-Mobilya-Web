@@ -1150,13 +1150,12 @@
       Kahve köşesi koleksiyonlarından modüler dolap sistemlerine, portmanto ve şifonyerlere kadar her parçayı mekânınızın oranlarına göre üretiyoruz.
     </p>
     <div class="hg-hero-cta-row hg-reveal" data-delay="320">
-      <a href="koleksiyon.html?kategori=Kahve%20K%C3%B6%C5%9Fesi%20Koleksiyonlar%C4%B1" class="btn-hg-wipe">
+      <a href="#homeCollectionBands" class="btn-hg-wipe" id="heroStartExploreBtn">
         <span class="btn-hg-wipe-inner">
-          <span class="btn-hg-wipe-row main">Koleksiyonları Keşfet →</span>
-          <span class="btn-hg-wipe-row clone" aria-hidden="true">Koleksiyonları Keşfet →</span>
+          <span class="btn-hg-wipe-row main">Gezmeye Başla →</span>
+          <span class="btn-hg-wipe-row clone" aria-hidden="true">Gezmeye Başla →</span>
         </span>
       </a>
-      <a href="galeri.html#sectionBagimsiz" class="btn-hg-ghost">Bağımsız Ürünler Merkezi</a>
     </div>
   </div>
 
@@ -1177,58 +1176,79 @@
   </div>
 </div>
 
-<!-- ── 3. H&G EXPAND-ON-HOVER 3 COLLECTION SUBCATEGORIES ── -->
-<section class="band-ivory band-light">
-  <div class="hg-wrap">
-    <div class="section-head-split hg-reveal">
-      <div>
-        <div class="section-kicker">Koleksiyon Mimarisi</div>
-        <h2 class="section-heading">Üç Ana <em>Koleksiyon</em> Dünyası</h2>
+<!-- ── 3. FULL-BLEED ALTERNATING 3 COLLECTION SHOWCASE BANDS ── -->
+<section class="hg-col-showcase-stack" id="homeCollectionBands" aria-label="Üç Ana Koleksiyon Dünyası">
+  <!-- Band 1: Sağdan sola kararan (Karanlık taraf sol · Görsel sağda aydınlık) -->
+  <article class="hg-col-showcase-band fade-left" id="catPanelKahve">
+    <img src="resim/showroom/hero_bergamo.jpg" alt="Kahve Köşesi Koleksiyonları" id="catImgKahve" class="hg-col-band-bg" loading="lazy">
+    <div class="hg-col-band-scrim" aria-hidden="true"></div>
+    <div class="hg-col-band-inner">
+      <div class="hg-col-band-copy hg-reveal" data-delay="60">
+        <div class="hg-col-band-meta">
+          <span class="hg-col-band-eyebrow">01 · Mimari Koleksiyon</span>
+          <span class="hg-col-band-count" id="catCountKahve">Yükleniyor...</span>
+        </div>
+        <h2 class="hg-col-band-title hg-cat-name">Kahve Köşesi Koleksiyonları</h2>
+        <p class="hg-col-band-desc hg-cat-desc">
+          Salon, mutfak nişleri ve yemek alanlarına sıcak bir keyif ritüeli kazandıran aydınlatmalı vitrinler, geniş barista tezgâhları ve gizli depolamalı kahve köşesi serileri.
+        </p>
+        <a href="koleksiyon.html?kategori=Kahve+K%C3%B6%C5%9Fesi+Koleksiyonlar%C4%B1" class="btn-hg-wipe">
+          <span class="btn-hg-wipe-inner">
+            <span class="btn-hg-wipe-row main">Koleksiyonları Gez →</span>
+            <span class="btn-hg-wipe-row clone" aria-hidden="true">Koleksiyonları Gez →</span>
+          </span>
+        </a>
       </div>
-      <p class="section-lead">Tüm tasarımlarımızı kullanım ritmine göre üç alt kategoriye ayırdık. Panellerin üzerine gelerek her dünyanın canlı seri sayısını ve atmosferini inceleyebilirsiniz.</p>
     </div>
+  </article>
 
-    <div class="hg-category-deck hg-reveal" data-delay="120" id="homeCategoryDeck">
-      <a href="koleksiyon.html?kategori=Kahve+K%C3%B6%C5%9Fesi+Koleksiyonlar%C4%B1" class="hg-cat-panel is-active" id="catPanelKahve">
-        <img src="resim/showroom/hero_marsilya.jpg" alt="Kahve Köşesi Koleksiyonları" id="catImgKahve">
-        <div class="hg-cat-scrim"></div>
-        <span class="hg-cat-arrow">→</span>
-        <div class="hg-cat-content">
-          <span class="hg-cat-count" id="catCountKahve">Yükleniyor...</span>
-          <h3 class="hg-cat-name">Kahve Köşesi Koleksiyonları</h3>
-          <div class="hg-cat-desc-wrap">
-            <p class="hg-cat-desc">Salon, yemek alanı ve nişler için tasarlanan zarif bar tezgâhları, açık raf kurguları ve gizli depolamalı kahve köşeleri.</p>
-          </div>
+  <!-- Band 2: Soldan sağa kararan (Görsel solda aydınlık · Karanlık taraf sağ) -->
+  <article class="hg-col-showcase-band fade-right" id="catPanelDolap">
+    <img src="resim/showroom/hero_dolap.jpg" alt="Dolap Koleksiyonları" id="catImgDolap" class="hg-col-band-bg" loading="lazy">
+    <div class="hg-col-band-scrim" aria-hidden="true"></div>
+    <div class="hg-col-band-inner">
+      <div class="hg-col-band-copy hg-reveal" data-delay="80">
+        <div class="hg-col-band-meta">
+          <span class="hg-col-band-eyebrow">02 · Mimari Koleksiyon</span>
+          <span class="hg-col-band-count" id="catCountDolap">Yükleniyor...</span>
         </div>
-      </a>
-
-      <a href="koleksiyon.html?kategori=Dolap+Koleksiyonlar%C4%B1" class="hg-cat-panel" id="catPanelDolap">
-        <img src="resim/showroom/hero_dolap.jpg" alt="Dolap Koleksiyonları" id="catImgDolap">
-        <div class="hg-cat-scrim"></div>
-        <span class="hg-cat-arrow">→</span>
-        <div class="hg-cat-content">
-          <span class="hg-cat-count" id="catCountDolap">Yükleniyor...</span>
-          <h3 class="hg-cat-name">Dolap Koleksiyonları</h3>
-          <div class="hg-cat-desc-wrap">
-            <p class="hg-cat-desc">Giyinme odası ve antre düzenini mimari cepheye dönüştüren çoklu gardırop ve şifonyer kombinasyonları.</p>
-          </div>
-        </div>
-      </a>
-
-      <a href="koleksiyon.html?kategori=Yatak+Odas%C4%B1+Koleksiyonlar%C4%B1" class="hg-cat-panel" id="catPanelYatak">
-        <img src="resim/showroom/hero_portmanto.jpg" alt="Yatak Odası Koleksiyonları" id="catImgYatak">
-        <div class="hg-cat-scrim"></div>
-        <span class="hg-cat-arrow">→</span>
-        <div class="hg-cat-content">
-          <span class="hg-cat-count" id="catCountYatak">Özel Seri</span>
-          <h3 class="hg-cat-name">Yatak Odası Koleksiyonları</h3>
-          <div class="hg-cat-desc-wrap">
-            <p class="hg-cat-desc">Başlık, komodin ve tam boy dolaplarla bütüncül dinginlik kuran uyku ve dinlenme mekânları.</p>
-          </div>
-        </div>
-      </a>
+        <h2 class="hg-col-band-title hg-cat-name">Dolap Koleksiyonları</h2>
+        <p class="hg-col-band-desc hg-cat-desc">
+          Giyinme odası ve yaşam alanı düzenini mimari cepheye dönüştüren çok kapaklı modüler gardırop, yüksek gövde ve özel iç donanım kombinasyonları.
+        </p>
+        <a href="koleksiyon.html?kategori=Dolap+Koleksiyonlar%C4%B1" class="btn-hg-wipe">
+          <span class="btn-hg-wipe-inner">
+            <span class="btn-hg-wipe-row main">Koleksiyonları Gez →</span>
+            <span class="btn-hg-wipe-row clone" aria-hidden="true">Koleksiyonları Gez →</span>
+          </span>
+        </a>
+      </div>
     </div>
-  </div>
+  </article>
+
+  <!-- Band 3: İlk halindeki gibi sağdan sola kararan (Karanlık taraf sol · Görsel sağda aydınlık) -->
+  <article class="hg-col-showcase-band fade-left" id="catPanelYatak">
+    <img src="resim/showroom/hero_portmanto.jpg" alt="Yatak Odası Koleksiyonları" id="catImgYatak" class="hg-col-band-bg" loading="lazy">
+    <div class="hg-col-band-scrim" aria-hidden="true"></div>
+    <div class="hg-col-band-inner">
+      <div class="hg-col-band-copy hg-reveal" data-delay="100">
+        <div class="hg-col-band-meta">
+          <span class="hg-col-band-eyebrow">03 · Mimari Koleksiyon</span>
+          <span class="hg-col-band-count" id="catCountYatak">Özel Seri</span>
+        </div>
+        <h2 class="hg-col-band-title hg-cat-name">Yatak Odası Koleksiyonları</h2>
+        <p class="hg-col-band-desc hg-cat-desc">
+          Estetik karyola başlıkları, fonksiyonel komodinler, şifonyerler ve tam boy gardıroplarla dingin uyku atmosferi kuran bütünsel yatak odası kurguları.
+        </p>
+        <a href="koleksiyon.html?kategori=Yatak+Odas%C4%B1+Koleksiyonlar%C4%B1" class="btn-hg-wipe">
+          <span class="btn-hg-wipe-inner">
+            <span class="btn-hg-wipe-row main">Koleksiyonları Gez →</span>
+            <span class="btn-hg-wipe-row clone" aria-hidden="true">Koleksiyonları Gez →</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </article>
 </section>
 
 <!-- ── 5. ATELIER CRAFT & HAKKIMIZDA (MILES WAVE REVEAL + STORY) ── -->
@@ -2091,18 +2111,16 @@ async function syncHomeWithDatabaseSafe() {
       }
       const pDesc = document.getElementById('domHeroAciklama');
       if (pDesc && a.hero.alt_yazi) pDesc.textContent = a.hero.alt_yazi;
-      const cta1Main = document.querySelector('#heroStage .btn-hg-wipe .btn-hg-wipe-row.main');
-      const cta1Clone = document.querySelector('#heroStage .btn-hg-wipe .btn-hg-wipe-row.clone');
-      const cta1A = document.querySelector('#heroStage .btn-hg-wipe');
-      const cta2A = document.querySelector('#heroStage .btn-hg-ghost');
-      if (a.hero.cta1_text) {
-        if (cta1Main) cta1Main.textContent = a.hero.cta1_text;
-        if (cta1Clone) cta1Clone.textContent = a.hero.cta1_text;
-      }
-      if (cta1A && a.hero.cta1_link) cta1A.href = a.hero.cta1_link;
-      if (cta2A) {
-        if (a.hero.cta2_text) cta2A.textContent = a.hero.cta2_text;
-        if (a.hero.cta2_link) cta2A.href = a.hero.cta2_link;
+      const cta1Main = document.querySelector('#heroStage #heroStartExploreBtn .btn-hg-wipe-row.main');
+      const cta1Clone = document.querySelector('#heroStage #heroStartExploreBtn .btn-hg-wipe-row.clone');
+      const cta1A = document.querySelector('#heroStage #heroStartExploreBtn');
+      const customCta1 = String(a.hero.cta1_text || '').trim();
+      if (customCta1 && !/koleksiyonlar.*ke[sş]fet/i.test(customCta1)) {
+        if (cta1Main) cta1Main.textContent = customCta1;
+        if (cta1Clone) cta1Clone.textContent = customCta1;
+        if (cta1A && a.hero.cta1_link && !/koleksiyon\.html/i.test(a.hero.cta1_link)) {
+          cta1A.href = a.hero.cta1_link;
+        }
       }
     }
 

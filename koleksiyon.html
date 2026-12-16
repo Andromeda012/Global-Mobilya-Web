@@ -735,14 +735,22 @@
     padding-top: 2px;
   }
 
-  /* Etkileşimli Çok Katmanlı Showroom Çerçevesi */
+  /* Etkileşimli Ana Görsel Üzeri Showroom Çerçevesi (Gemini Hotspot Haritası) */
   .scase-stage-shell {
     width: 100%;
     border-radius: 18px;
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.2);
     box-shadow: 0 30px 76px -18px rgba(0, 0, 0, 0.8);
-    background: rgba(16, 13, 10, 0.92);
+    background: rgba(16, 13, 10, 0.94);
+  }
+  .scase-stage-viewport {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #120F0C;
+    overflow: hidden;
   }
   .scase-stage {
     position: relative;
@@ -751,60 +759,48 @@
     background: #1A1511;
     isolation: isolate;
   }
-  .scase-layer-bg {
-    position: absolute;
-    inset: 0;
-    z-index: 10;
-    pointer-events: none;
+  .scase-stage.scase-stage-exact {
+    display: inline-block;
+    width: auto;
+    max-width: 100%;
+    line-height: 0;
   }
-  .scase-bg-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
+  .scase-master-photo {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: min(60vh, 540px);
     display: block;
+    object-fit: contain;
     user-select: none;
   }
-  .scase-layer-modules {
+  .scase-pin-beacon {
     position: absolute;
-    inset: 0;
-    z-index: 20;
+    left: 50%;
+    top: 52%;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    background: rgba(223, 199, 147, 0.92);
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 0 6px rgba(223, 199, 147, 0.28), 0 4px 12px rgba(0, 0, 0, 0.55);
     pointer-events: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
   }
-  .scase-module-slot {
-    position: absolute;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    pointer-events: none;
-    transform-origin: center bottom;
+  .scase-hotspot-zone.is-hovered .scase-pin-beacon {
+    transform: scale(1.28);
+    box-shadow: 0 0 0 10px rgba(223, 199, 147, 0.42), 0 6px 16px rgba(0, 0, 0, 0.72);
   }
-  .scase-module-img {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    height: 100%;
-    object-fit: fill;
-    display: block;
-    user-select: none;
-    filter: drop-shadow(0 8px 16px rgba(12, 8, 4, 0.44));
-  }
-  .scase-master-overlay {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    z-index: 36;
-    pointer-events: none;
-    user-select: none;
+  .scase-hotspot-zone.is-dimmed .scase-pin-beacon {
+    opacity: 0.42;
   }
   .scase-layer-hotspots {
     position: absolute;
     inset: 0;
     z-index: 42;
     pointer-events: none;
+    line-height: normal;
   }
   .scase-hotspot-zone {
     position: absolute;
@@ -1770,27 +1766,13 @@ function renderCategoryDeck(category, initialSlideIdx = 0) {
     const pieces = Array.isArray(c.pieces) ? c.pieces : [];
     const heroUrl = c.hero_image_url || 'resim/showroom/hero_bergamo.jpg';
 
-    const hasInteractiveScene = Boolean(
-      window.GKM_COLLECTION_STAGE?.resolveScene?.(c) ||
-      window.GKM_HERO_CONFIG?.resolveCollectionSceneConfig?.(c) ||
-      c.scene_config ||
-      /bergamo/i.test(String(c.slug || c.name || ''))
-    );
-
-    const visualBlockHtml = hasInteractiveScene
-      ? `
-        <div data-collection-scene="${escHtml(c.slug)}">
-          <div class="scase-stage-shell">
-            <div class="scase-stage" style="aspect-ratio:1024/571;">
-              <img src="${escHtml(heroUrl)}" alt="${escHtml(c.name)}" style="width:100%;height:100%;object-fit:cover;display:block;">
-            </div>
-          </div>
-        </div>
-      `
-      : `
+    const visualBlockHtml = `
+      <div data-collection-scene="${escHtml(c.slug)}">
         <div class="scase-stage-shell">
-          <div class="cam-static-img-wrap" onclick="openColLightbox('${escHtml(heroUrl)}', '${escHtml(c.name)}')">
-            <img src="${escHtml(heroUrl)}" alt="${escHtml(c.name)}" loading="lazy" onerror="this.src='resim/showroom/warm_atelier.jpg'">
+          <div class="scase-stage-viewport">
+            <div class="scase-stage scase-stage-exact">
+              <img src="${escHtml(heroUrl)}" alt="${escHtml(c.name)}" class="scase-master-photo">
+            </div>
           </div>
           ${pieces.length ? `
             <div class="scase-dock-bar">
@@ -1799,10 +1781,11 @@ function renderCategoryDeck(category, initialSlideIdx = 0) {
                 ${pieces.map(p => {
                   const pTitle = formatPieceTitle(p, c.name);
                   const pDim = p.dimensions || p.olcu || '';
+                  const validDim = pDim && pDim !== '1' ? pDim : '';
                   return `
                     <a href="/urun?id=${encodeURIComponent(p.slug)}" class="scase-dock-pill">
                       <strong>${escHtml(pTitle)}</strong>
-                      ${pDim ? `<span>${escHtml(pDim)}</span>` : ''}
+                      ${validDim ? `<span>${escHtml(validDim)}</span>` : ''}
                       <em>Detaya Git →</em>
                     </a>
                   `;
@@ -1811,7 +1794,8 @@ function renderCategoryDeck(category, initialSlideIdx = 0) {
             </div>
           ` : ''}
         </div>
-      `;
+      </div>
+    `;
 
     return `
       <section class="cam-slide cam-col-slide" id="stage-${escHtml(c.slug)}" data-slug="${escHtml(c.slug)}">

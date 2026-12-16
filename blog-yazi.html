@@ -8,60 +8,137 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/resim/logo.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/resim/logo.png">
 <link rel="shortcut icon" href="/favicon.ico">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/luxury-atelier.css">
 <link rel="stylesheet" href="css/showroom-motion.css">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;}
-:root{--navy:#2A2925;--navy2:#3F5443;--navy3:#5E7462;--gold:#C5A059;--white:#FFFFFF;--gray:#F7F5F0;--border:#E4DED3;--text:#2A2925;--muted:#656058;}
-body{font-family:'Manrope','Open Sans',sans-serif;background:#F7F5F0;color:var(--text);line-height:1.7;}
-a{text-decoration:none;color:inherit;}
-img{max-width:100%;height:auto;display:block;}
-
-.breadcrumb{background:var(--gray);padding:108px 40px 14px;font-size:12px;color:var(--muted);}
-.breadcrumb a{color:var(--navy);font-weight:600;}
-.breadcrumb span{margin:0 6px;color:var(--border);}
-
-.loading{text-align:center;padding:80px 40px;}
-
-.article{max-width:800px;margin:40px auto;padding:0 40px;}
-.art-cat{display:inline-block;background:var(--gold);color:var(--navy);font-size:10px;font-weight:700;padding:5px 12px;border-radius:3px;letter-spacing:1.5px;text-transform:uppercase;font-family:'Montserrat',sans-serif;margin-bottom:14px;}
-.article h1{font-family:'Montserrat',sans-serif;font-size:36px;font-weight:800;color:var(--navy);margin-bottom:16px;line-height:1.3;}
-.art-meta{display:flex;gap:20px;font-size:13px;color:var(--muted);margin-bottom:30px;font-weight:500;}
-.art-cover{width:100%;aspect-ratio:16/9;background:#f5f8fc;background-size:cover;background-position:center;border-radius:8px;margin-bottom:30px;}
-
-.art-body{font-size:16px;line-height:1.9;color:var(--text);}
-.art-body p{margin-bottom:18px;}
-.art-body h2{font-family:'Montserrat',sans-serif;font-size:24px;color:var(--navy);margin:30px 0 14px;}
-.art-body h3{font-family:'Montserrat',sans-serif;font-size:18px;color:var(--navy);margin:24px 0 10px;}
-.art-body ul,.art-body ol{padding-left:24px;margin-bottom:18px;}
-.art-body li{margin-bottom:8px;}
-.art-body strong{color:var(--navy);}
-.art-body blockquote{border-left:4px solid var(--gold);padding:14px 24px;background:var(--gray);margin:24px 0;font-style:italic;color:var(--muted);border-radius:0 6px 6px 0;}
-
-.art-tags{margin-top:40px;padding-top:30px;border-top:1px solid var(--border);}
-.art-tags strong{font-family:'Montserrat',sans-serif;font-size:13px;color:var(--navy);margin-right:10px;}
-.tag{display:inline-block;background:var(--gray);color:var(--navy);padding:5px 12px;border-radius:3px;font-size:12px;font-weight:600;margin:0 6px 6px 0;}
-
-.share-box{background:var(--gray);padding:24px;border-radius:8px;margin-top:30px;text-align:center;}
-.share-box h4{font-family:'Montserrat',sans-serif;font-size:14px;color:var(--navy);margin-bottom:14px;}
-.share-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
-.share-btns a{padding:8px 18px;background:var(--white);border-radius:4px;font-size:12px;font-weight:600;border:1px solid var(--border);}
-
-.error{text-align:center;padding:80px 40px;}
-
-footer{background:#060E22;padding:40px;color:rgba(255,255,255,.5);text-align:center;font-size:13px;margin-top:60px;}
-footer a{color:var(--gold);}
-
-@media(max-width:768px){nav{padding:0 16px;}.nav-menu{display:none;position:absolute;top:65px;left:0;right:0;background:var(--white);flex-direction:column;padding:14px;}.nav-menu.open{display:flex;}.hamburger{display:block;}.nav-cta{display:none;}.article{padding:0 20px;}.article h1{font-size:24px;}.breadcrumb{padding:12px 20px;}}
-
-/* NAVBAR AKTİF/HOVER KESİN DÜZELTMESİ */
-.nav-menu a:hover,
-.nav-menu a.active {
-  background: var(--navy) !important;
-  color: #ffffff !important;
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --by-ivory: #F7F5F0;
+  --by-linen: #EEEAE2;
+  --by-ink: #2A2925;
+  --by-muted: #656058;
+  --by-sage: #4A6450;
+  --by-border: #E2DBD0;
 }
-.nav-menu a {
-  transition: background .2s, color .2s;
+body {
+  font-family: 'Manrope', 'Plus Jakarta Sans', sans-serif;
+  background: var(--by-ivory);
+  color: var(--by-ink);
+  line-height: 1.72;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; height: auto; display: block; }
+
+.by-shell {
+  flex: 1;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 120px 28px 80px;
+}
+.by-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--by-muted);
+  margin-bottom: 28px;
+}
+.by-breadcrumb a { font-weight: 600; color: var(--by-sage); }
+.article {
+  background: #FFFFFF;
+  border: 1px solid var(--by-border);
+  border-radius: 22px;
+  padding: 40px 44px;
+  box-shadow: 0 18px 46px -22px rgba(42, 41, 37, 0.22);
+}
+.art-cat {
+  display: inline-block;
+  background: rgba(74, 100, 80, 0.12);
+  color: var(--by-sage);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 999px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.article h1 {
+  font-family: 'Instrument Serif', 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 400;
+  color: var(--by-ink);
+  margin-bottom: 14px;
+  line-height: 1.15;
+}
+.art-meta {
+  display: flex;
+  gap: 18px;
+  font-size: 13px;
+  color: var(--by-muted);
+  margin-bottom: 26px;
+  font-weight: 600;
+}
+.art-cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--by-linen);
+  background-size: cover;
+  background-position: center;
+  border-radius: 14px;
+  margin-bottom: 28px;
+}
+.art-body { font-size: 15.5px; line-height: 1.85; color: var(--by-ink); }
+.art-body p { margin-bottom: 16px; }
+.art-body h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; color: var(--by-ink); margin: 28px 0 12px; }
+.art-body h3 { font-size: 18px; font-weight: 700; color: var(--by-ink); margin: 22px 0 10px; }
+.art-body ul, .art-body ol { padding-left: 22px; margin-bottom: 16px; }
+.art-body li { margin-bottom: 6px; }
+.art-body blockquote {
+  border-left: 3px solid var(--by-sage);
+  padding: 14px 20px;
+  background: var(--by-ivory);
+  margin: 22px 0;
+  font-style: italic;
+  color: var(--by-muted);
+  border-radius: 0 10px 10px 0;
+}
+.by-state-box {
+  background: #FFFFFF;
+  border: 1px solid var(--by-border);
+  border-radius: 22px;
+  padding: 54px 32px;
+  text-align: center;
+}
+.by-state-box h2 {
+  font-family: 'Instrument Serif', 'Cormorant Garamond', Georgia, serif;
+  font-size: 32px;
+  font-weight: 400;
+  margin-bottom: 10px;
+}
+.by-state-box a {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--by-sage);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 16px;
+}
+@media (max-width: 720px) {
+  .by-shell { padding: 102px 18px 60px; }
+  .article { padding: 26px 20px; }
 }
 </style>
 </head>
@@ -69,118 +146,83 @@ footer a{color:var(--gold);}
 
 <header id="hgSiteHeader" class="site-header"></header>
 
-<div class="breadcrumb">
-  <a href="index.html">Ana Sayfa</a><span>›</span>
-  <a href="blog.html">Blog</a><span>›</span>
-  <strong style="color:var(--navy);" id="bc-blog">Yükleniyor...</strong>
-</div>
+<main class="by-shell">
+  <div class="by-breadcrumb">
+    <a href="index.html">Ana Sayfa</a><span>›</span>
+    <a href="blog.html">Blog &amp; Rehber</a><span>›</span>
+    <strong id="bc-blog">Yazı</strong>
+  </div>
 
-<div id="article-container">
-  <div class="loading">⏳ Yazı yükleniyor...</div>
-</div>
+  <div id="article-container">
+    <div class="by-state-box">✦ Yazı yükleniyor...</div>
+  </div>
+</main>
+
 <script src="js/supabase-config.js"></script>
 <script src="js/header.js"></script>
+<script src="js/genel.js"></script>
+<script src="js/footer.js"></script>
+<script src="js/showroom-motion.js"></script>
 <script>
 const params = new URLSearchParams(window.location.search);
 const blogId = params.get('id');
 
+function simpleMarkdown(md) {
+  if (!md) return '';
+  let html = String(md)
+    .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+    .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/^>\s+(.+)$/gim, '<blockquote>$1</blockquote>')
+    .replace(/^\s*-\s+(.+)$/gim, '<li>$1</li>');
+  html = html.replace(/(<li>[\s\S]*?<\/li>)/g, m => `<ul>${m}</ul>`);
+  return html.split(/\n\n+/).map(b => {
+    const t = b.trim();
+    if (!t) return '';
+    if (/^<(h|ul|ol|bl)/.test(t)) return t;
+    return `<p>${t.replace(/\n/g, '<br>')}</p>`;
+  }).join('\n');
+}
+
 async function loadBlog() {
   const container = document.getElementById('article-container');
   const bcBlog = document.getElementById('bc-blog');
-  
   if (!blogId) {
-    container.innerHTML = `<div class="error"><h2>⚠️ Yazı Bulunamadı</h2><p><a href="blog.html">← Tüm Yazılar</a></p></div>`;
+    bcBlog.textContent = 'Yazı Bulunamadı';
+    container.innerHTML = `<div class="by-state-box"><h2>Yazı Bulunamadı</h2><p>İstenen rehber yazısı kaldırılmış veya henüz yayınlanmamış olabilir.</p><a href="blog.html">← Blog Sayfasına Dön</a></div>`;
     return;
   }
-
   try {
-    const cacheBuster = '?t=' + Date.now();
     let post = null;
-
-    // 1. ÖNCE SUPABASE CLOUD DATABASE KONTROLÜ
-    if (window.GKM_SUPABASE) {
-      try {
-        post = await window.GKM_SUPABASE.getBlogBySlug(blogId);
-      } catch(e) {}
+    if (window.GKM_SUPABASE?.getBlogBySlug) {
+      post = await window.GKM_SUPABASE.getBlogBySlug(blogId).catch(() => null);
     }
-
-    // 2. Fallback: Yerel dosya
     if (!post) {
-      const response = await fetch(`_data/blog/${blogId}.json${cacheBuster}`);
+      const response = await fetch(`_data/blog/${encodeURIComponent(blogId)}.json?t=${Date.now()}`);
       if (response.ok) post = await response.json();
     }
-
-    if (!post) throw new Error('Yazı bulunamadı');
-    
+    if (!post) throw new Error('not found');
     document.title = `${post.title} | Global Mobilya`;
     bcBlog.textContent = post.title;
-    
-    const tarih = post.tarih ? new Date(post.tarih).toLocaleDateString('tr-TR', {year:'numeric',month:'long',day:'numeric'}) : '';
-    const tagsHtml = (post.etiketler || []).map(t => `<span class="tag">${t}</span>`).join('');
-    const bodyHtml = simpleMarkdown(post.body || '');
-    
-    const url = encodeURIComponent(window.location.href);
-    const title = encodeURIComponent(post.title);
-    const coverImg = post.cover_image || post['kapak_' + 'resim'] || '';
-    
+    const tarih = post.tarih ? new Date(post.tarih).toLocaleDateString('tr-TR', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+    const coverImg = post.cover_image || post.kapak_resim || '';
     container.innerHTML = `
       <article class="article">
-        <span class="art-cat">${post.kategori || 'Blog'}</span>
+        <span class="art-cat">${post.kategori || 'Mobilya Rehberi'}</span>
         <h1>${post.title}</h1>
-        <div class="art-meta">
-          <span>📅 ${tarih}</span>
-          <span>👤 Global Mobilya</span>
-        </div>
+        <div class="art-meta"><span>${tarih}</span><span>Global Mobilya</span></div>
         ${coverImg ? `<div class="art-cover" style="background-image:url('${coverImg}');"></div>` : ''}
-        <p style="font-size:18px;color:var(--muted);font-style:italic;margin-bottom:30px;">${post.ozet || ''}</p>
-        <div class="art-body">${bodyHtml}</div>
-        ${tagsHtml ? `<div class="art-tags"><strong>Etiketler:</strong> ${tagsHtml}</div>` : ''}
-        <div class="share-box">
-          <h4>📤 Bu Yazıyı Paylaş</h4>
-          <div class="share-btns">
-            <a href="https://www.facebook.com/sharer/sharer.php?u=${url}" target="_blank">Facebook</a>
-            <a href="https://twitter.com/intent/tweet?url=${url}&text=${title}" target="_blank">Twitter</a>
-            <a href="https://wa.me/?text=${title} ${url}" target="_blank">WhatsApp</a>
-            <a href="https://www.linkedin.com/sharing/share-offsite/?url=${url}" target="_blank">LinkedIn</a>
-          </div>
-        </div>
+        ${post.ozet ? `<p style="font-size:17px;color:var(--by-muted);font-style:italic;margin-bottom:24px;">${post.ozet}</p>` : ''}
+        <div class="art-body">${simpleMarkdown(post.body || '')}</div>
       </article>
     `;
-  } catch (err) {
-    container.innerHTML = `<div class="error"><h2>⚠️ Yazı Bulunamadı</h2><p><a href="blog.html">← Tüm Yazılar</a></p></div>`;
+  } catch (_) {
+    bcBlog.textContent = 'Yazı Bulunamadı';
+    container.innerHTML = `<div class="by-state-box"><h2>Yazı Bulunamadı</h2><p>İstenen rehber yazısı kaldırılmış veya henüz yayınlanmamış olabilir.</p><a href="blog.html">← Tüm Yazılara Dön</a></div>`;
   }
 }
-
-function simpleMarkdown(md) {
-  if (!md) return '';
-  let html = md;
-  html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
-  html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
-  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
-  html = html.replace(/^>\s+(.+)$/gim, '<blockquote>$1</blockquote>');
-  html = html.replace(/^\s*-\s+(.+)$/gim, '<li>$1</li>');
-  html = html.replace(/(<li>[\s\S]*?<\/li>)/g, m => `<ul>${m}</ul>`);
-  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
-  
-  const blocks = html.split(/\n\n+/);
-  html = blocks.map(b => {
-    b = b.trim();
-    if (!b) return '';
-    if (b.startsWith('<h') || b.startsWith('<ul') || b.startsWith('<ol') || b.startsWith('<bl')) return b;
-    return `<p>${b.replace(/\n/g, '<br>')}</p>`;
-  }).join('\n');
-  
-  return html;
-}
-
 loadBlog();
 </script>
-
-<script src="js/genel.js"></script>
-<script src="js/tema.js"></script>
-<script src="js/swipe.js"></script>
-<script src="js/footer.js"></script>
-<script src="js/showroom-motion.js"></script>
 </body>
 </html>
