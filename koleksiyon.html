@@ -166,6 +166,16 @@
       radial-gradient(ellipse at 50% 48%, rgba(8, 6, 10, 0.14) 0%, rgba(8, 6, 10, 0.52) 100%),
       linear-gradient(180deg, rgba(8, 6, 10, 0.28) 0%, transparent 25%, transparent 75%, rgba(8, 6, 10, 0.36) 100%);
   }
+  .ps4-flow-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    opacity: 0.86;
+  }
 
   /* ── FOTOGERÇEKÇİ DİKEY GÖKYÜZÜ & BULUT ASANSÖRÜ (ROTASYONSUZ DİKEY EKSEN) ── */
   .sky-elev-curtain {
@@ -1285,6 +1295,7 @@
   <div class="chroma-orb chroma-orb-2"></div>
   <div class="chroma-orb chroma-orb-3"></div>
   <div class="chroma-orb chroma-orb-4"></div>
+  <canvas id="ps4FlowCanvas" class="ps4-flow-canvas" aria-hidden="true"></canvas>
   <div class="chroma-vignette"></div>
 </div>
 
@@ -1539,6 +1550,7 @@ function applyAuroraPalette(theme) {
   rootStyle.setProperty('--orb-c3', theme.c3);
   rootStyle.setProperty('--orb-c4', theme.c4);
   rootStyle.setProperty('--stage-accent', theme.accent);
+  window._gkmPs4Flow?.refreshTargetPalette?.();
 }
 
 function applySlideAurora(slideIdx) {
@@ -2147,8 +2159,13 @@ function initDeckScrollNavigation() {
 document.addEventListener('DOMContentLoaded', () => {
   initDeckScrollNavigation();
   initCollectionsPage();
+  const fc = document.getElementById('ps4FlowCanvas');
+  if (fc && window.GKM_PS4_FLOW?.mount) {
+    window._gkmPs4Flow = window.GKM_PS4_FLOW.mount(fc);
+  }
 });
 </script>
+<script src="js/ps4FlowCanvas.js"></script>
 <script type="module" src="js/SkyElevatorTransition.js"></script>
 <script type="module" src="js/ShowroomHero.js"></script>
 </body>

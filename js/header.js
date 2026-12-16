@@ -5,7 +5,7 @@
  */
 (function () {
   const PAGE = document.documentElement.dataset.page || '';
-  const DARK_SURFACE_PAGES = new Set(['home', 'koleksiyon', 'galeri', 'urun', 'hakkimizda', 'iletisim', 'kvkk-ve-gizlilik', 'tekliflerim', 'blog']);
+  const DARK_SURFACE_PAGES = new Set(['home', 'koleksiyon', 'showroom-turu', 'galeri', 'urun', 'hakkimizda', 'iletisim', 'kvkk-ve-gizlilik', 'tekliflerim', 'blog']);
   const isDarkSurface = DARK_SURFACE_PAGES.has(PAGE);
 
   function ensureHeaderCssLoaded() {
@@ -103,12 +103,6 @@
             </button>
             <a href="https://wa.me/905050151035?text=Merhaba%20Global%20Mobilya%2C%20mobilya%20koleksiyonlar%C4%B1%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener" class="hg-icon-circle hg-wa-green" aria-label="WhatsApp Mimari Danışma" title="WhatsApp Hattı">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-            </a>
-            <a href="/koleksiyon.html?kategori=Kahve%20K%C3%B6%C5%9Fesi%20Koleksiyonlar%C4%B1" class="btn-hg-wipe">
-              <span class="btn-hg-wipe-inner">
-                <span class="btn-hg-wipe-row main">✦ Koleksiyonlar <span>→</span></span>
-                <span class="btn-hg-wipe-row clone" aria-hidden="true">✦ Koleksiyonlar <span>→</span></span>
-              </span>
             </a>
           </div>
         </div>
@@ -278,6 +272,7 @@
       .trim();
 
     const SITE_ROUTES = [
+      { type: 'Sanal Tur', title: 'Sanal Mağaza Gezisi — Showroom Turu', img: '/resim/showroom/hero_marsilya.jpg', href: '/showroom-turu.html', keys: 'sanal tur gezi showroom magaza dolas gezme basla mimari kat plani' },
       { type: 'Kategori', title: 'Kahve Köşesi Koleksiyonları', img: '/resim/showroom/hero_marsilya.jpg', href: '/koleksiyon.html?kategori=Kahve+K%C3%B6%C5%9Fesi+Koleksiyonlar%C4%B1', keys: 'kahve kosesi espresso barista vitrin bufe bar kose cafe' },
       { type: 'Kategori', title: 'Dolap Koleksiyonları', img: '/resim/showroom/hero_dolap.jpg', href: '/koleksiyon.html?kategori=Dolap+Koleksiyonlar%C4%B1', keys: 'dolap gardirop kapakli giyinme elbise dolabi moduler' },
       { type: 'Kategori', title: 'Yatak Odası Koleksiyonları', img: '/resim/showroom/hero_portmanto.jpg', href: '/koleksiyon.html?kategori=Yatak+Odas%C4%B1+Koleksiyonlar%C4%B1', keys: 'yatak odasi karyola baslik komodin sifonyer takim uyku' },
@@ -289,14 +284,15 @@
     ];
 
     const INTENT_SYNONYMS = [
-      { test: /(kahve|barista|espresso|kupa|vitrin|bufe)/, boost: ['Kahve Köşesi', 'Vitrin'], route: SITE_ROUTES[0] },
-      { test: /(dolap|gardirop|giyinme|kapili|kapakli|elbise|vestiyer)/, boost: ['Dolap', 'Gardırop', 'Kapılı'], route: SITE_ROUTES[1] },
-      { test: /(yatak|karyola|komodin|sifonyer|uyku|baslik)/, boost: ['Yatak Odası', 'Komodin', 'Şifonyer'], route: SITE_ROUTES[2] },
-      { test: /(portmanto|antre|giris|dresuar|sehpa|konsol|tekil|bagimsiz|galeri)/, boost: ['Portmanto', 'Şifonyer', 'Galeri'], route: SITE_ROUTES[3] },
-      { test: /(fiyat|teklif|ucret|olcu|ozel|maliyet|taksit)/, boost: ['Teklif', 'Ölçü'], route: SITE_ROUTES[4] },
-      { test: /(takip|siparis|hesap|giris|durum|kargo)/, boost: ['Sipariş', 'Tekliflerim'], route: SITE_ROUTES[5] },
-      { test: /(adres|nerede|konum|iletisim|telefon|fabrika|bagcilar|istanbul)/, boost: ['İletişim', 'Showroom'], route: SITE_ROUTES[6] },
-      { test: /(blog|yazi|bakim|rehber|temizlik)/, boost: ['Blog', 'Rehber'], route: SITE_ROUTES[7] }
+      { test: /(tur|gezi|showroom|magaza|dolas|gezmeye)/, boost: ['Sanal', 'Showroom'], route: SITE_ROUTES[0] },
+      { test: /(kahve|barista|espresso|kupa|vitrin|bufe)/, boost: ['Kahve Köşesi', 'Vitrin'], route: SITE_ROUTES[1] },
+      { test: /(dolap|gardirop|giyinme|kapili|kapakli|elbise|vestiyer)/, boost: ['Dolap', 'Gardırop', 'Kapılı'], route: SITE_ROUTES[2] },
+      { test: /(yatak|karyola|komodin|sifonyer|uyku|baslik)/, boost: ['Yatak Odası', 'Komodin', 'Şifonyer'], route: SITE_ROUTES[3] },
+      { test: /(portmanto|antre|giris|dresuar|sehpa|konsol|tekil|bagimsiz|galeri)/, boost: ['Portmanto', 'Şifonyer', 'Galeri'], route: SITE_ROUTES[4] },
+      { test: /(fiyat|teklif|ucret|olcu|ozel|maliyet|taksit)/, boost: ['Teklif', 'Ölçü'], route: SITE_ROUTES[5] },
+      { test: /(takip|siparis|hesap|giris|durum|kargo)/, boost: ['Sipariş', 'Tekliflerim'], route: SITE_ROUTES[6] },
+      { test: /(adres|nerede|konum|iletisim|telefon|fabrika|bagcilar|istanbul)/, boost: ['İletişim', 'Showroom'], route: SITE_ROUTES[7] },
+      { test: /(blog|yazi|bakim|rehber|temizlik)/, boost: ['Blog', 'Rehber'], route: SITE_ROUTES[8] }
     ];
 
     let cachedItems = null;

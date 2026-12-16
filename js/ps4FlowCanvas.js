@@ -1,0 +1,197 @@
+/**
+ * Global Mobilya — Subtle PS4 "Flow" Inspirational Silk Wave Background Engine
+ * Renders translucent multi-harmonic drifting ribbons synchronized dynamically
+ * with active CSS color variables (--orb-c1, --orb-c2, --stage-accent) without
+ * altering underlying blurred photography or aurora palette hues.
+ */
+(function () {
+  function parseColor(str, fb) {
+    const s = String(str || '').trim();
+    if (/^#[0-9a-f]{6}$/i.test(s)) {
+      return [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+    }
+    if (/^#[0-9a-f]{3}$/i.test(s)) {
+      return [
+        parseInt(s[1] + s[1], 16),
+        parseInt(s[2] + s[2], 16),
+        parseInt(s[3] + s[3], 16),
+      ];
+    }
+    const m = s.match(/rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
+    if (m) return [+m[1], +m[2], +m[3]];
+    return fb;
+  }
+
+  function lerpRgb(cur, target, t) {
+    return [
+      cur[0] + (target[0] - cur[0]) * t,
+      cur[1] + (target[1] - cur[1]) * t,
+      cur[2] + (target[2] - cur[2]) * t,
+    ];
+  }
+
+  function mount(canvas, opts = {}) {
+    if (!canvas || canvas.dataset.ps4FlowBound === '1') return null;
+    canvas.dataset.ps4FlowBound = '1';
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return null;
+
+    let w = 1;
+    let h = 1;
+    let dpr = 1;
+    let rafId = 0;
+    let startTs = performance.now();
+    let ptrX = 0;
+    let ptrY = 0;
+    let targetPtrX = 0;
+    let targetPtrY = 0;
+
+    let c1 = [79, 162, 206];
+    let c2 = [226, 196, 127];
+    let c3 = [124, 194, 230];
+    let targetC1 = [...c1];
+    let targetC2 = [...c2];
+    let targetC3 = [...c3];
+    let lastPalettePoll = 0;
+
+    const ribbons = [
+      { yPct: 0.44, ampA: 0.068, ampB: 0.032, fA: 1.35, fB: 2.45, spd: 0.24, ph: 0.4,  fillA: 0.11, strokeA: 0.30, width: 1.25 },
+      { yPct: 0.54, ampA: 0.075, ampB: 0.038, fA: 1.05, fB: 2.15, spd: -0.19, ph: 2.1, fillA: 0.10, strokeA: 0.26, width: 1.15 },
+      { yPct: 0.63, ampA: 0.060, ampB: 0.028, fA: 1.60, fB: 2.95, spd: 0.16, ph: 4.0,  fillA: 0.09, strokeA: 0.24, width: 1.05 },
+      { yPct: 0.72, ampA: 0.052, ampB: 0.026, fA: 1.18, fB: 2.65, spd: -0.14, ph: 5.3, fillA: 0.08, strokeA: 0.20, width: 0.95 },
+    ];
+
+    function refreshTargetPalette() {
+      if (typeof opts.getPalette === 'function') {
+        const p = opts.getPalette();
+        if (p) {
+          targetC1 = parseColor(p.c1, targetC1);
+          targetC2 = parseColor(p.c2, targetC2);
+          targetC3 = parseColor(p.accent || p.c3, targetC3);
+          return;
+        }
+      }
+      const st = getComputedStyle(document.documentElement);
+      targetC1 = parseColor(st.getPropertyValue('--orb-c1'), [79, 162, 206]);
+      targetC2 = parseColor(st.getPropertyValue('--orb-c2'), [226, 196, 127]);
+      targetC3 = parseColor(st.getPropertyValue('--stage-accent') || st.getPropertyValue('--orb-c3'), [124, 194, 230]);
+    }
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      w = Math.max(320, Math.floor(rect.width || window.innerWidth));
+      h = Math.max(240, Math.floor(rect.height || window.innerHeight));
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function onMove(e) {
+      const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+      const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      targetPtrX = nx;
+      targetPtrY = ny;
+    }
+
+    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('pointermove', onMove, { passive: true });
+    resize();
+    refreshTargetPalette();
+
+    function drawFrame(now) {
+      rafId = requestAnimationFrame(drawFrame);
+      if (document.hidden) return;
+
+      if (now - lastPalettePoll > 420) {
+        refreshTargetPalette();
+        lastPalettePoll = now;
+      }
+
+      c1 = lerpRgb(c1, targetC1, 0.035);
+      c2 = lerpRgb(c2, targetC2, 0.035);
+      c3 = lerpRgb(c3, targetC3, 0.035);
+      ptrX += (targetPtrX - ptrX) * 0.04;
+      ptrY += (targetPtrY - ptrY) * 0.04;
+
+      const t = (now - startTs) * 0.001;
+      ctx.clearRect(0, 0, w, h);
+
+      const segs = Math.max(18, Math.min(34, Math.ceil(w / 52)));
+      const dx = w / segs;
+
+      ribbons.forEach((rb, idx) => {
+        const rgb = idx % 3 === 0 ? c1 : idx % 3 === 1 ? c2 : c3;
+        const r = Math.round(rgb[0]);
+        const g = Math.round(rgb[1]);
+        const b = Math.round(rgb[2]);
+        const driftPhase = t * rb.spd + rb.ph + ptrX * (idx + 1) * 0.07;
+        const baseY = h * rb.yPct + ptrY * (idx + 1) * 7;
+
+        const pts = [];
+        for (let i = 0; i <= segs; i++) {
+          const x = i * dx;
+          const nx = x / w;
+          const y =
+            baseY +
+            Math.sin(nx * Math.PI * rb.fA + driftPhase) * (h * rb.ampA) +
+            Math.cos(nx * Math.PI * rb.fB - driftPhase * 0.72 + idx) * (h * rb.ampB);
+          pts.push([x, y]);
+        }
+
+        // Translucent silk curtain below wave crest
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const cx = (pts[i][0] + pts[i + 1][0]) * 0.5;
+          const cy = (pts[i][1] + pts[i + 1][1]) * 0.5;
+          ctx.quadraticCurveTo(pts[i][0], pts[i][1], cx, cy);
+        }
+        ctx.lineTo(w, pts[pts.length - 1][1]);
+        ctx.lineTo(w, h + 10);
+        ctx.lineTo(0, h + 10);
+        ctx.closePath();
+
+        const fillGrad = ctx.createLinearGradient(0, baseY - h * 0.14, 0, Math.min(h, baseY + h * 0.34));
+        fillGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${rb.fillA})`);
+        fillGrad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(rb.fillA * 0.36).toFixed(4)})`);
+        fillGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+        ctx.fillStyle = fillGrad;
+        ctx.fill();
+
+        // Delicate glowing ribbon crest
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const cx = (pts[i][0] + pts[i + 1][0]) * 0.5;
+          const cy = (pts[i][1] + pts[i + 1][1]) * 0.5;
+          ctx.quadraticCurveTo(pts[i][0], pts[i][1], cx, cy);
+        }
+        ctx.lineTo(w, pts[pts.length - 1][1]);
+
+        const strokeGrad = ctx.createLinearGradient(0, 0, w, 0);
+        strokeGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0)`);
+        strokeGrad.addColorStop(0.28, `rgba(255, 250, 240, ${(rb.strokeA * 0.85).toFixed(3)})`);
+        strokeGrad.addColorStop(0.52, `rgba(${r}, ${g}, ${b}, ${rb.strokeA})`);
+        strokeGrad.addColorStop(0.76, `rgba(255, 250, 240, ${(rb.strokeA * 0.72).toFixed(3)})`);
+        strokeGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+        ctx.strokeStyle = strokeGrad;
+        ctx.lineWidth = rb.width;
+        ctx.stroke();
+      });
+    }
+
+    rafId = requestAnimationFrame(drawFrame);
+
+    return {
+      refreshTargetPalette,
+      destroy() {
+        cancelAnimationFrame(rafId);
+        window.removeEventListener('resize', resize);
+        window.removeEventListener('pointermove', onMove);
+      },
+    };
+  }
+
+  window.GKM_PS4_FLOW = { mount };
+})();

@@ -1012,7 +1012,7 @@
       Kahve köşesi koleksiyonlarından modüler dolap sistemlerine, portmanto ve şifonyerlere kadar her parçayı mekânınızın oranlarına göre üretiyoruz.
     </p>
     <div class="hg-hero-cta-row hg-reveal" data-delay="320">
-      <a href="#homeCollectionBands" class="btn-hg-wipe" id="heroStartExploreBtn">
+      <a href="showroom-turu.html" class="btn-hg-wipe" id="heroStartExploreBtn">
         <span class="btn-hg-wipe-inner">
           <span class="btn-hg-wipe-row main">Gezmeye Başla →</span>
           <span class="btn-hg-wipe-row clone" aria-hidden="true">Gezmeye Başla →</span>
@@ -1780,10 +1780,8 @@ async function syncHomeWithDatabaseSafe() {
       if (customCta1 && !/koleksiyonlar.*ke[sş]fet/i.test(customCta1)) {
         if (cta1Main) cta1Main.textContent = customCta1;
         if (cta1Clone) cta1Clone.textContent = customCta1;
-        if (cta1A && a.hero.cta1_link && !/koleksiyon\.html/i.test(a.hero.cta1_link)) {
-          cta1A.href = a.hero.cta1_link;
-        }
       }
+      if (cta1A) cta1A.href = 'showroom-turu.html';
     }
 
     // 2. Kayan Şerit (Marquee)
