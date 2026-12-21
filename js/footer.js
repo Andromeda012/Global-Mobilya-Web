@@ -546,8 +546,8 @@ footer {
     }
 
     const floatHTML = `
-      <button type="button" class="exhibit-concierge-float" id="gkmTourFabBtn" aria-label="Sergiyi Gez — Küratörlü Showroom Turu" title="Sergiyi Gez">
-        <span class="fab-float-tooltip">Sergiyi Gez · Küratörlü Tur</span>
+      <button type="button" class="exhibit-concierge-float" id="gkmTourFabBtn" aria-label="Sergiyi Gez" title="Sergiyi Gez">
+        <span class="fab-float-tooltip">Sergi</span>
         <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 21h10M12 18v3"/><path d="M7 13l3-3 3 3 4-4"/></svg>
       </button>
       <button type="button" class="quote-concierge-float" id="gkmQuoteFabBtn" aria-label="Hızlı Teklif Al" title="Özel Ölçü Teklifi Al">

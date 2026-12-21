@@ -1,89 +1,81 @@
 /**
- * Global Mobilya — Küratörlü Showroom Turu Engine
- * Pure-code full-screen museum tour driven dynamically by `/data/tour-stops.json` + live `GKM_SUPABASE` data.
- * Auto-start NEVER happens on load; triggered explicitly via Hero CTA or Floating Pill.
+ * Global Mobilya — Tam Ekran Sergi Modu (View-Master Akışı)
+ * - Opening screen darkens 1-2s smoothly before revealing Slide 01
+ * - Sequential live flow: ALL Koleksiyonlar first, then ALL Özel Ürünler
+ * - Slow staggered word-by-word intro text animation + Ken Burns + 380ms Dip-to-Dark transitions
+ * - Max 5s per stop with progress bar; Detayı Gör jumps straight to Collection / Product detail page
  */
 (function () {
   if (window.GKM_CURATED_TOUR) return;
 
-  const FALLBACK_CONFIG = {
+  const DEFAULT_CONFIG = {
     tourMeta: {
-      title: 'Global Mobilya · Küratörlü Showroom Sergisi',
-      autoPlayMs: 6500
+      title: 'Global Mobilya · Sergi',
+      autoPlayMs: 5000,
+      openingBlackoutMs: 1350,
+      dipDurationMs: 380
     },
-    tourStops: [
+    categoryThemes: {
+      collection: {
+        kahve: { bg: '#16110D', glow: '#EA580C', glowSecondary: '#F59E0B', accent: '#E2B761' },
+        dolap: { bg: '#0A1924', glow: '#0EA5E9', glowSecondary: '#10B981', accent: '#7DD3FC' },
+        yatak: { bg: '#1A1120', glow: '#A855F7', glowSecondary: '#EC4899', accent: '#F0ABFC' },
+        default: { bg: '#16110D', glow: '#F59E0B', glowSecondary: '#0EA5E9', accent: '#E2B761' }
+      },
+      product: {
+        kahve: { bg: '#19100B', glow: '#EA580C', glowSecondary: '#F59E0B', accent: '#F6C86E' },
+        dolap: { bg: '#0A1924', glow: '#38BDF8', glowSecondary: '#34D399', accent: '#93D2F2' },
+        portmanto: { bg: '#0E1320', glow: '#6366F1', glowSecondary: '#06B6D4', accent: '#A5F3FC' },
+        sifonyer: { bg: '#131B17', glow: '#4A7862', glowSecondary: '#D6B46E', accent: '#E8D5B5' },
+        default: { bg: '#0E1320', glow: '#4FA2CE', glowSecondary: '#C9A45C', accent: '#E2C47F' }
+      }
+    },
+    fallbackStops: [
       {
-        id: 'atmosfer',
-        stepLabel: '01 Atmosfer',
-        eyebrow: '01 · Kürasyonlu Atmosfer',
-        defaultTitle: 'Mekânla Bütünleşen Çizgiler',
-        defaultSentence: 'Sıcak iç aydınlatma ve dengeli ahşap oranlarıyla evinizin odak noktasına dinginlik katar.',
-        sourceType: 'collection_primary',
-        ctaLabel: 'Detayı Gör',
-        ctaType: 'drawer',
-        fallbackImage: '/resim/showroom/hero_marsilya.jpg',
-        palette: { bg: '#16110D', glow: '#EA580C', glowSecondary: '#F59E0B', accent: '#E2B761' }
+        kind: 'collection',
+        slug: 'marsilya-kahve-kosesi',
+        eyebrow: 'Koleksiyon · Kahve Köşesi',
+        title: 'Marsilya Kahve Köşesi',
+        sentence: 'Kemerli nişleri ve sıcak iç aydınlatmasıyla yaşam alanlarınıza davetkâr bir kahve ritüeli kazandırır.',
+        image: '/resim/showroom/hero_marsilya.jpg',
+        palette: { bg: '#16110D', glow: '#EA580C', glowSecondary: '#F59E0B', accent: '#E2B761' },
+        detailHref: '/koleksiyon.html'
       },
       {
-        id: 'koleksiyonlar',
-        stepLabel: '02 Koleksiyonlar',
-        eyebrow: '02 · Mimari Koleksiyonlar',
-        defaultTitle: 'Seri Bütünlüğü & Modülerlik',
-        defaultSentence: 'Tavan boy modüler dolaplardan kahve köşelerine kadar tüm parçalar tek bir tasarım dilinde buluşur.',
-        sourceType: 'collection_secondary',
-        ctaLabel: 'Detayı Gör',
-        ctaType: 'drawer',
-        fallbackImage: '/resim/showroom/hero_dolap.jpg',
-        palette: { bg: '#0A1924', glow: '#0EA5E9', glowSecondary: '#10B981', accent: '#7DD3FC' }
+        kind: 'collection',
+        slug: 'milano-dolap-serisi',
+        eyebrow: 'Koleksiyon · Dolap',
+        title: 'Milano Dolap Serisi',
+        sentence: 'Tavandan zemine kesintisiz yivli ahşap cepheler ve bronz cam detaylarıyla mekâna bütünsel mimari sunar.',
+        image: '/resim/showroom/hero_dolap.jpg',
+        palette: { bg: '#0A1924', glow: '#0EA5E9', glowSecondary: '#10B981', accent: '#7DD3FC' },
+        detailHref: '/koleksiyon.html'
       },
       {
-        id: 'ozel-secki',
-        stepLabel: '03 Özel Seçki',
-        eyebrow: '03 · Özel Seçki Parçaları',
-        defaultTitle: 'Bağımsız Tasarım Odağı',
-        defaultSentence: 'Portmanto, şifonyer ve bağımsız ikram istasyonları tekil kullanımlarda da mimari denge sunar.',
-        sourceType: 'product_featured',
-        ctaLabel: 'Detayı Gör',
-        ctaType: 'drawer',
-        fallbackImage: '/resim/showroom/hero_portmanto_entry.jpg',
-        palette: { bg: '#0E1320', glow: '#6366F1', glowSecondary: '#06B6D4', accent: '#A5F3FC' }
-      },
-      {
-        id: 'doku-detay',
-        stepLabel: '04 Doku & Detay',
-        eyebrow: '04 · Yüzey & Yakın Çekim',
-        defaultTitle: 'Mat Cila ve Fluted İşçilik',
-        defaultSentence: 'Mevcut yakın çekimlerde görülen dikey yivli yüzeyler ve zarif kulplar ışığı yumuşakça kırar.',
-        sourceType: 'product_closeup',
-        ctaLabel: 'Detayı Gör',
-        ctaType: 'drawer',
-        fallbackImage: '/resim/showroom/hero_sifonyer.jpg',
-        palette: { bg: '#131B17', glow: '#4A7862', glowSecondary: '#D6B46E', accent: '#E8D5B5' }
-      },
-      {
-        id: 'teklif',
-        stepLabel: '05 Teklif',
-        eyebrow: '05 · Özel Ölçü & Üretim',
-        defaultTitle: 'Ölçünüze Özel Üretelim',
-        defaultSentence: 'Beğendiğiniz duraktaki tasarım dili evinizin ölçülerine ve doku tercihlerinize uyarlanır.',
-        sourceType: 'workshop_finale',
-        ctaLabel: 'Teklif İste',
-        ctaType: 'quote',
-        fallbackImage: '/resim/showroom/hero_atolye.jpg',
-        palette: { bg: '#0D1B2E', glow: '#254F78', glowSecondary: '#C9A45C', accent: '#E2C47F' }
+        kind: 'product',
+        slug: 'portmanto-seckisi',
+        eyebrow: 'Özel Ürün · Portmanto',
+        title: 'Modern Antre Portmantosu',
+        sentence: 'Entegre oturma bankı, boy aynası ve gizli ayakkabılığı tek çizgide buluşturan bağımsız giriş tasarımı.',
+        image: '/resim/showroom/hero_portmanto_entry.jpg',
+        palette: { bg: '#0E1320', glow: '#6366F1', glowSecondary: '#06B6D4', accent: '#A5F3FC' },
+        detailHref: '/galeri.html?kategori=Portmantolar'
       }
     ]
   };
 
   let _hydratedStops = null;
-  let _autoPlayMs = 6500;
+  let _autoPlayMs = 5000;
+  let _openingBlackoutMs = 1350;
+  let _dipDurationMs = 380;
   let _isOpen = false;
   let _currentIdx = 0;
   let _isAutoPlaying = false;
-  let _pausedForDrawer = false;
+  let _isDipping = false;
   let _autoTimer = 0;
+  let _dipTimer = 0;
+  let _openTimer = 0;
   let _wheelLockUntil = 0;
-  let _drawerOpen = false;
   let _observer = null;
   let _scrollYBeforeOpen = 0;
   const _preloadedUrls = new Set();
@@ -102,220 +94,139 @@
     return clean || fallback;
   }
 
-  function shortSentence(rawText, fallback) {
-    const clean = String(rawText || '').replace(/\s+/g, ' ').trim();
-    if (!clean) return fallback;
-    const m = clean.match(/^(.+?[.!?])(?:\s|$)/);
-    if (m && m[1].length >= 24 && m[1].length <= 165) return m[1];
-    return clean.length > 155 ? clean.slice(0, 152).replace(/\s+\S*$/, '') + '...' : clean;
+  function cleanIntroStory(rawText, fallback) {
+    const cleaned = String(rawText || '')
+      .replace(/#[a-zA-Z0-9_ğüşöçıİĞÜŞÖÇ]+/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!cleaned) return fallback;
+    if (cleaned.length <= 240) return cleaned;
+    return cleaned.slice(0, 236).replace(/\s+\S*$/, '') + '...';
   }
 
-  function collectCompatibleCols(allCols, preferredCategory, excludeSlug) {
-    const matching = allCols.filter(c => c && c.slug !== excludeSlug && (!preferredCategory || c.category === preferredCategory));
-    const pool = matching.length ? matching : allCols.filter(c => c && c.slug !== excludeSlug);
-    return pool.slice(0, 4).map(c => ({
-      name: c.name,
-      href: `/koleksiyon.html?id=${encodeURIComponent(c.slug)}`
-    }));
+  function shortenTabLabel(idx, title) {
+    const num = String(idx + 1).padStart(2, '0');
+    const firstWords = String(title || 'Sergi').replace(/koleksiyon(u|ları)?/ig, '').trim().split(/\s+/).slice(0, 2).join(' ');
+    const compact = firstWords.length > 14 ? firstWords.slice(0, 13) + '…' : firstWords;
+    return `${num} ${compact || 'Durak'}`;
   }
 
-  function deriveSkuCode(obj, fallbackCode) {
-    const raw = String(obj?.sku || obj?.model_kodu || '').trim();
-    if (raw) return raw;
-    const slug = String(obj?.slug || '').trim();
-    if (slug) return slug.replace(/-/g, ' ').toUpperCase();
-    return fallbackCode;
+  function resolveCollectionPalette(category, themes) {
+    const t = themes?.collection || DEFAULT_CONFIG.categoryThemes.collection;
+    const cat = String(category || '').toLowerCase();
+    if (cat.includes('dolap')) return t.dolap;
+    if (cat.includes('yatak')) return t.yatak;
+    if (cat.includes('kahve')) return t.kahve;
+    return t.default;
   }
 
-  async function fetchTourStopsTemplate() {
+  function resolveProductPalette(category, themes) {
+    const t = themes?.product || DEFAULT_CONFIG.categoryThemes.product;
+    const cat = String(category || '').toLowerCase();
+    if (cat.includes('kahve')) return t.kahve;
+    if (cat.includes('dolap') || cat.includes('gard')) return t.dolap;
+    if (cat.includes('portmanto')) return t.portmanto;
+    if (cat.includes('şifonyer') || cat.includes('sifonyer')) return t.sifonyer;
+    return t.default;
+  }
+
+  async function fetchTourConfig() {
     try {
       const res = await fetch('/data/tour-stops.json', { cache: 'no-cache' });
       if (res.ok) {
         const json = await res.json();
-        if (json && Array.isArray(json.tourStops) && json.tourStops.length) {
-          return json;
-        }
+        if (json && typeof json === 'object') return json;
       }
     } catch (_) {}
-    return FALLBACK_CONFIG;
+    return DEFAULT_CONFIG;
   }
 
   async function buildDynamicTourStops() {
-    const cfg = await fetchTourStopsTemplate();
-    _autoPlayMs = Number(cfg?.tourMeta?.autoPlayMs) || 6500;
-    const defs = Array.isArray(cfg?.tourStops) ? cfg.tourStops : FALLBACK_CONFIG.tourStops;
+    const cfg = await fetchTourConfig();
+    _autoPlayMs = Math.min(5000, Number(cfg?.tourMeta?.autoPlayMs) || 5000);
+    _openingBlackoutMs = Math.max(900, Math.min(2000, Number(cfg?.tourMeta?.openingBlackoutMs) || 1350));
+    _dipDurationMs = Math.max(280, Math.min(440, Number(cfg?.tourMeta?.dipDurationMs) || 380));
+    const themes = cfg?.categoryThemes || DEFAULT_CONFIG.categoryThemes;
 
     let collections = [];
     let products = [];
-    let cms = null;
-
     try {
-      const [cRes, pRes, cmsRes] = await Promise.all([
+      const [cRes, pRes] = await Promise.all([
         window.GKM_SUPABASE?.getCollections ? window.GKM_SUPABASE.getCollections().catch(() => []) : [],
-        window.GKM_SUPABASE?.getProducts ? window.GKM_SUPABASE.getProducts().catch(() => []) : [],
-        window.GKM_SUPABASE?.getCmsBundle ? window.GKM_SUPABASE.getCmsBundle().catch(() => null) : null
+        window.GKM_SUPABASE?.getProducts ? window.GKM_SUPABASE.getProducts().catch(() => []) : []
       ]);
-      collections = Array.isArray(cRes) ? cRes : [];
-      products = Array.isArray(pRes) ? pRes : [];
-      cms = cmsRes;
+      collections = Array.isArray(cRes) ? cRes.filter(c => c && c.yayinda !== false) : [];
+      products = Array.isArray(pRes) ? pRes.filter(p => p && p.yayinda !== false && p.web_gorunur !== false) : [];
     } catch (_) {}
 
-    const usedPrimaryImgs = new Set();
-    const pickUniqueImg = (candidates, fb) => {
-      for (const raw of candidates) {
-        const u = normUrl(raw, '');
-        if (u && !usedPrimaryImgs.has(u)) {
-          usedPrimaryImgs.add(u);
-          return u;
-        }
-      }
-      const fallbackResolved = normUrl(fb, '/resim/showroom/hero_marsilya.jpg');
-      usedPrimaryImgs.add(fallbackResolved);
-      return fallbackResolved;
-    };
+    const stops = [];
 
-    const dolapCol = collections.find(c => /dolap/i.test(String(c.category || c.name))) || collections[1] || collections[0] || null;
-    const kahveCol = collections.find(c => /kahve/i.test(String(c.category || c.name))) || collections[0] || null;
-    const firstProd = products[0] || collections.find(c => /yatak|dolap/i.test(String(c.category))) || null;
-
-    // Collect only existing extra/closeup angles from DB products & collection pieces (no invented interiors)
-    const closeupPool = [];
-    products.forEach(p => {
-      const extras = [
-        ...(Array.isArray(p.galeri) ? p.galeri : []),
-        ...(Array.isArray(p.gallery_images) ? p.gallery_images : [])
-      ].filter(Boolean);
-      extras.forEach((imgUrl, idx) => {
-        closeupPool.push({
-          url: normUrl(imgUrl, ''),
-          label: `${p.title || 'Ürün'} · Açı ${idx + 2}`,
-          parent: p,
-          type: 'product'
-        });
-      });
-    });
-    collections.forEach(c => {
-      (Array.isArray(c.pieces) ? c.pieces : []).forEach(pc => {
-        const pUrls = [pc.image_url, ...(Array.isArray(pc.gallery_images) ? pc.gallery_images : [])].filter(Boolean);
-        pUrls.forEach((u, i) => {
-          closeupPool.push({
-            url: normUrl(u, ''),
-            label: `${pc.name || c.name} · ${i === 0 ? 'Modül Görünümü' : 'Yakın Açı ' + i}`,
-            parent: c,
-            piece: pc,
-            type: 'collection'
-          });
-        });
+    // 1) Sırayla Tüm Koleksiyonlar (Ana Tanıtım Yazısı + Koleksiyon Ana Tanıtım Ekranına Yönlendirme)
+    collections.forEach((c) => {
+      const catLabel = String(c.category || 'Koleksiyon').replace(/Koleksiyonlar[ıi]/i, 'Koleksiyonu');
+      stops.push({
+        id: `col-${c.slug}`,
+        kind: 'collection',
+        slug: c.slug,
+        eyebrow: `${catLabel}`,
+        title: c.name || 'Koleksiyon',
+        sentence: cleanIntroStory(c.design_story, 'Zamansız mimari oranlar ve ince işçilikle yaşam alanınıza özel tasarlanan seri.'),
+        image: normUrl(c.hero_image_url, '/resim/showroom/hero_marsilya.jpg'),
+        palette: resolveCollectionPalette(c.category, themes),
+        detailHref: `/koleksiyon.html?id=${encodeURIComponent(c.slug)}`,
+        stepLabel: shortenTabLabel(stops.length, c.name)
       });
     });
 
-    const stops = defs.map((def, idx) => {
-      const stop = {
-        id: def.id,
-        stepLabel: def.stepLabel,
-        eyebrow: def.eyebrow,
-        title: def.defaultTitle,
-        sentence: def.defaultSentence,
-        ctaLabel: def.ctaLabel || 'Detayı Gör',
-        ctaType: def.ctaType || 'drawer',
-        palette: def.palette || FALLBACK_CONFIG.tourStops[idx]?.palette,
-        image: normUrl(def.fallbackImage, '/resim/showroom/hero_marsilya.jpg'),
-        modelCode: 'GK-SERİ-' + String(idx + 1).padStart(2, '0'),
-        drawerDesc: def.defaultSentence,
-        angles: [],
-        compatibleCollections: [],
-        detailHref: '/koleksiyon.html'
-      };
-
-      if (def.sourceType === 'collection_primary' && kahveCol) {
-        stop.title = kahveCol.name || stop.title;
-        stop.sentence = shortSentence(kahveCol.design_story, stop.sentence);
-        stop.drawerDesc = kahveCol.design_story || stop.sentence;
-        stop.modelCode = deriveSkuCode(kahveCol, 'GK-KAHVE');
-        stop.detailHref = `/koleksiyon.html?id=${encodeURIComponent(kahveCol.slug)}`;
-        const pieceImgs = (kahveCol.pieces || []).flatMap(pc => [
-          { url: normUrl(pc.image_url, ''), caption: pc.name || 'Modül Görünümü' },
-          ...(pc.gallery_images || []).map((g, gi) => ({ url: normUrl(g, ''), caption: `${pc.name || 'Detay'} · Açı ${gi + 1}` }))
-        ]);
-        stop.image = pickUniqueImg([kahveCol.hero_image_url, ...pieceImgs.map(x => x.url)], def.fallbackImage);
-        stop.angles = dedupeAngles([{ url: stop.image, caption: `${stop.title} · Ana Görünüm` }, ...pieceImgs]);
-        stop.compatibleCollections = collectCompatibleCols(collections, kahveCol.category, kahveCol.slug);
-      } else if (def.sourceType === 'collection_secondary' && dolapCol) {
-        stop.title = dolapCol.name || stop.title;
-        stop.sentence = shortSentence(dolapCol.design_story, stop.sentence);
-        stop.drawerDesc = dolapCol.design_story || stop.sentence;
-        stop.modelCode = deriveSkuCode(dolapCol, 'GK-DOLAP');
-        stop.detailHref = `/koleksiyon.html?id=${encodeURIComponent(dolapCol.slug)}`;
-        const pieceImgs = (dolapCol.pieces || []).flatMap(pc => [
-          { url: normUrl(pc.image_url, ''), caption: pc.name || 'Dolap Modülü' },
-          ...(pc.gallery_images || []).map((g, gi) => ({ url: normUrl(g, ''), caption: `${pc.name || 'Detay'} · Açı ${gi + 1}` }))
-        ]);
-        stop.image = pickUniqueImg([dolapCol.hero_image_url, ...pieceImgs.map(x => x.url)], def.fallbackImage);
-        stop.angles = dedupeAngles([{ url: stop.image, caption: `${stop.title} · Genel Görünüm` }, ...pieceImgs]);
-        stop.compatibleCollections = collectCompatibleCols(collections, dolapCol.category, dolapCol.slug);
-      } else if (def.sourceType === 'product_featured' && firstProd) {
-        const isProd = Boolean(firstProd.ana_resim || firstProd.title);
-        stop.title = (isProd ? firstProd.title : firstProd.name) || stop.title;
-        stop.sentence = shortSentence(firstProd.kisa_aciklama || firstProd.design_story, stop.sentence);
-        stop.drawerDesc = firstProd.kisa_aciklama || firstProd.design_story || stop.sentence;
-        stop.modelCode = deriveSkuCode(firstProd, 'GK-SEÇKİ');
-        stop.detailHref = isProd ? `/urun?id=${encodeURIComponent(firstProd.slug)}` : `/koleksiyon.html?id=${encodeURIComponent(firstProd.slug)}`;
-        const extras = [
-          ...(Array.isArray(firstProd.galeri) ? firstProd.galeri : []),
-          ...(Array.isArray(firstProd.gallery_images) ? firstProd.gallery_images : [])
-        ].map((g, gi) => ({ url: normUrl(g, ''), caption: `${stop.title} · Açı ${gi + 2}` }));
-        stop.image = pickUniqueImg([firstProd.ana_resim || firstProd.hero_image_url, ...extras.map(x => x.url)], def.fallbackImage);
-        stop.angles = dedupeAngles([{ url: stop.image, caption: `${stop.title} · Ön Görünüm` }, ...extras]);
-        stop.compatibleCollections = collectCompatibleCols(collections, firstProd.kategori || firstProd.category, firstProd.slug);
-      } else if (def.sourceType === 'product_closeup') {
-        const picked = closeupPool.find(item => item.url && !usedPrimaryImgs.has(item.url)) || closeupPool[0];
-        if (picked) {
-          usedPrimaryImgs.add(picked.url);
-          stop.image = picked.url;
-          const refObj = picked.piece || picked.parent || {};
-          stop.title = refObj.title || refObj.name || stop.title;
-          stop.sentence = shortSentence(refObj.description || refObj.kisa_aciklama || refObj.malzeme, stop.sentence);
-          stop.drawerDesc = refObj.description || refObj.kisa_aciklama || stop.sentence;
-          stop.modelCode = deriveSkuCode(refObj, 'GK-DOKU');
-          const sibExtras = [
-            ...(Array.isArray(refObj.galeri) ? refObj.galeri : []),
-            ...(Array.isArray(refObj.gallery_images) ? refObj.gallery_images : [])
-          ].map((u, gi) => ({ url: normUrl(u, ''), caption: `${stop.title} · Yakın Çekim ${gi + 1}` }));
-          stop.angles = dedupeAngles([{ url: stop.image, caption: picked.label }, ...sibExtras]);
-          stop.compatibleCollections = collectCompatibleCols(collections, picked.parent?.category, picked.parent?.slug);
-        }
-      } else if (def.sourceType === 'workshop_finale') {
-        const atelierSlide = cms?.anasayfa_v2?.hero?.slides?.find(s => /atolye/i.test(String(s.image_url || s.caption)));
-        stop.image = pickUniqueImg([atelierSlide?.image_url, collections[collections.length - 1]?.hero_image_url], def.fallbackImage);
-        stop.angles = [{ url: stop.image, caption: 'Global Mobilya · İstanbul Atölyesi' }];
-        stop.compatibleCollections = collectCompatibleCols(collections, null, null);
-      }
-
-      if (!stop.angles.length) {
-        stop.angles = [{ url: stop.image, caption: `${stop.title} · Vitrin Açısı` }];
-      }
-      if (!stop.compatibleCollections.length) {
-        stop.compatibleCollections = collectCompatibleCols(collections, null, null);
-      }
-      return stop;
+    // 2) Ardından Tüm Özel Ürünler (Ana Tanıtım Yazısı + Ürün Detay Sayfasına Doğrudan Yönlendirme)
+    products.forEach((p) => {
+      const catLabel = String(p.kategori || 'Özel Ürün').trim();
+      stops.push({
+        id: `prod-${p.slug}`,
+        kind: 'product',
+        slug: p.slug,
+        eyebrow: `Özel Ürün · ${catLabel}`,
+        title: p.title || p.baslik || 'Özel Tasarım',
+        sentence: cleanIntroStory(p.kisa_aciklama || p.aciklama || p.description, 'Mekânınızın karakterine uyum sağlayan bağımsız özel ölçü tasarım parçası.'),
+        image: normUrl(p.ana_resim || p.image_url, '/resim/showroom/hero_portmanto_entry.jpg'),
+        palette: resolveProductPalette(p.kategori, themes),
+        detailHref: `/urun.html?id=${encodeURIComponent(p.slug)}`,
+        stepLabel: shortenTabLabel(stops.length, p.title || p.baslik)
+      });
     });
+
+    if (!stops.length) {
+      const fb = Array.isArray(cfg?.fallbackStops) && cfg.fallbackStops.length
+        ? cfg.fallbackStops
+        : DEFAULT_CONFIG.fallbackStops;
+      return fb.map((item, idx) => ({
+        ...item,
+        image: normUrl(item.image, '/resim/showroom/hero_marsilya.jpg'),
+        stepLabel: shortenTabLabel(idx, item.title)
+      }));
+    }
 
     return stops;
   }
 
-  function dedupeAngles(list) {
-    const out = [];
-    const seen = new Set();
-    list.forEach(item => {
-      if (item && item.url && !seen.has(item.url)) {
-        seen.add(item.url);
-        out.push(item);
-      }
-    });
-    return out.slice(0, 6);
+  function renderAnimatedWords(text, baseDelaySec, stepDelaySec, maxIndex = 24) {
+    const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+    return words.map((word, wi) => {
+      const capped = Math.min(wi, maxIndex);
+      const delay = (baseDelaySec + capped * stepDelaySec).toFixed(3);
+      return `<span class="gkm-tour-word" style="--w-delay:${delay}s;">${esc(word)}</span>`;
+    }).join(' ');
   }
 
   function ensureDomRendered() {
+    if (!document.getElementById('gkmTourOpeningVeil')) {
+      const veil = document.createElement('div');
+      veil.id = 'gkmTourOpeningVeil';
+      veil.className = 'gkm-tour-opening-veil';
+      veil.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(veil);
+    }
+
     if (document.getElementById('gkmCuratedTourOverlay')) return;
 
     const overlay = document.createElement('div');
@@ -323,22 +234,23 @@
     overlay.className = 'gkm-tour-overlay';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-label', 'Küratörlü Showroom Sergi Modu');
+    overlay.setAttribute('aria-label', 'Sergi Modu');
     overlay.innerHTML = `
       <div class="gkm-tour-ambient" aria-hidden="true"></div>
+      <div class="gkm-tour-dip-curtain" id="gkmTourDipCurtain" aria-hidden="true"></div>
 
       <div class="gkm-tour-hud-top">
         <div class="gkm-tour-hud-brand">
           <span class="gkm-tour-brand-pill">
             <span class="gkm-tour-brand-dot" aria-hidden="true"></span>
-            <span>Küratörlü Sergi</span>
+            <span id="gkmTourBrandLabel">Sergi</span>
           </span>
-          <span class="gkm-tour-counter" id="gkmTourCounter">01 / 05</span>
+          <span class="gkm-tour-counter" id="gkmTourCounter">01 / 01</span>
         </div>
 
         <div class="gkm-tour-hud-actions">
-          <button type="button" class="gkm-tour-hud-btn" id="gkmTourPlayBtn" aria-pressed="false" title="Otomatik Sergi Akışı">
-            ▶ Oynat
+          <button type="button" class="gkm-tour-hud-btn" id="gkmTourPlayBtn" aria-pressed="true" title="Sergi Akışı">
+            ⏸ Duraklat
           </button>
           <button type="button" class="gkm-tour-hud-btn gkm-tour-close-btn" id="gkmTourCloseBtn">
             Turu Kapat <span class="gkm-tour-esc-hint">(ESC)</span> ✕
@@ -346,8 +258,8 @@
         </div>
       </div>
 
-      <button type="button" class="gkm-tour-side-btn prev" id="gkmTourPrevBtn" aria-label="Önceki Durak">←</button>
-      <button type="button" class="gkm-tour-side-btn next" id="gkmTourNextBtn" aria-label="Sonraki Durak">→</button>
+      <button type="button" class="gkm-tour-side-btn prev" id="gkmTourPrevBtn" aria-label="Önceki">←</button>
+      <button type="button" class="gkm-tour-side-btn next" id="gkmTourNextBtn" aria-label="Sonraki">→</button>
 
       <div class="gkm-tour-viewport" id="gkmTourViewport">
         <div class="gkm-tour-track" id="gkmTourTrack"></div>
@@ -356,41 +268,6 @@
       <nav class="gkm-tour-hud-bottom" aria-label="Sergi Durakları">
         <div class="gkm-tour-stops-rail" id="gkmTourStopsRail"></div>
       </nav>
-
-      <div class="gkm-tour-drawer-backdrop" id="gkmTourDrawerBackdrop">
-        <aside class="gkm-tour-drawer" id="gkmTourDrawer" aria-label="Hızlı Ürün İnceleme">
-          <div class="gkm-tour-drawer-head">
-            <div>
-              <span class="gkm-tour-drawer-sku" id="gkmTourDrawerSku">MODEL</span>
-              <h3 class="gkm-tour-drawer-title" id="gkmTourDrawerTitle"></h3>
-            </div>
-            <button type="button" class="gkm-tour-drawer-close" id="gkmTourDrawerCloseBtn" aria-label="İncelemeyi Kapat">✕</button>
-          </div>
-
-          <div class="gkm-tour-drawer-stage">
-            <img id="gkmTourDrawerImg" src="" alt="">
-            <span class="gkm-tour-drawer-stage-cap" id="gkmTourDrawerCap"></span>
-          </div>
-
-          <div class="gkm-tour-drawer-thumbs" id="gkmTourDrawerThumbs"></div>
-
-          <p class="gkm-tour-drawer-desc" id="gkmTourDrawerDesc"></p>
-
-          <div id="gkmTourCompatWrap">
-            <span class="gkm-tour-drawer-label">Uyumlu Koleksiyonlar</span>
-            <div class="gkm-tour-compat-list" id="gkmTourCompatList"></div>
-          </div>
-
-          <div class="gkm-tour-drawer-actions">
-            <button type="button" class="gkm-tour-btn-quote" id="gkmTourDrawerQuoteBtn">
-              ✦ Ölçü &amp; Teklif İste →
-            </button>
-            <a id="gkmTourDrawerWaBtn" href="https://wa.me/905050151035" target="_blank" rel="noopener" class="gkm-tour-btn-wa">
-              WhatsApp
-            </a>
-          </div>
-        </aside>
-      </div>
     `;
     document.body.appendChild(overlay);
     bindOverlayEvents(overlay);
@@ -402,7 +279,7 @@
     if (!track || !rail || !_hydratedStops) return;
 
     track.innerHTML = _hydratedStops.map((stop, idx) => `
-      <section class="gkm-tour-slide ${idx === _currentIdx ? 'is-active' : ''}" data-stop-idx="${idx}" aria-label="${esc(stop.stepLabel)}">
+      <section class="gkm-tour-slide" data-stop-idx="${idx}" aria-label="${esc(stop.title)}">
         <div class="gkm-tour-media-wrap">
           <img class="gkm-tour-media-img" src="${esc(stop.image)}" alt="${esc(stop.title)}">
           <div class="gkm-tour-media-scrim" aria-hidden="true"></div>
@@ -410,11 +287,11 @@
         <div class="gkm-tour-slide-inner">
           <div class="gkm-tour-copy">
             <span class="gkm-tour-kicker">${esc(stop.eyebrow)}</span>
-            <h2 class="gkm-tour-title">${esc(stop.title)}</h2>
-            <p class="gkm-tour-sentence">${esc(stop.sentence)}</p>
+            <h2 class="gkm-tour-title">${renderAnimatedWords(stop.title, 0.28, 0.11, 8)}</h2>
+            <p class="gkm-tour-sentence">${renderAnimatedWords(stop.sentence, 0.62, 0.055, 24)}</p>
             <div class="gkm-tour-cta-wrap">
-              <button type="button" class="gkm-tour-action-btn" data-stop-action="${idx}">
-                ${esc(stop.ctaLabel)} →
+              <button type="button" class="gkm-tour-action-btn" data-stop-detail="${idx}">
+                Detayı Gör →
               </button>
             </div>
           </div>
@@ -434,16 +311,12 @@
 
   function preloadNextStops(idx) {
     if (!_hydratedStops) return;
-    [idx + 1, idx + 2].forEach(targetIdx => {
+    [idx, idx + 1, idx + 2].forEach(targetIdx => {
       const st = _hydratedStops[targetIdx];
-      if (!st) return;
-      [st.image, st.angles?.[0]?.url, st.angles?.[1]?.url].forEach(u => {
-        if (u && !_preloadedUrls.has(u)) {
-          _preloadedUrls.add(u);
-          const img = new Image();
-          img.src = u;
-        }
-      });
+      if (!st?.image || _preloadedUrls.has(st.image)) return;
+      _preloadedUrls.add(st.image);
+      const img = new Image();
+      img.src = st.image;
     });
   }
 
@@ -461,7 +334,7 @@
     document.querySelectorAll('#gkmTourStopsRail .gkm-tour-stop-progress').forEach((bar, i) => {
       bar.classList.remove('is-running');
       bar.style.animationDuration = '';
-      if (i === idx && _isAutoPlaying && !_drawerOpen) {
+      if (i === idx && _isAutoPlaying) {
         void bar.offsetWidth;
         bar.style.animationDuration = `${_autoPlayMs}ms`;
         bar.classList.add('is-running');
@@ -482,13 +355,13 @@
       playBtn.setAttribute('aria-pressed', String(_isAutoPlaying));
       playBtn.textContent = _isAutoPlaying ? '⏸ Duraklat' : '▶ Oynat';
     }
-    if (overlay) overlay.classList.toggle('is-paused', !_isAutoPlaying || _drawerOpen);
+    if (overlay) overlay.classList.toggle('is-paused', !_isAutoPlaying);
     restartProgressBar(_currentIdx);
   }
 
   function scheduleAutoAdvance() {
     if (_autoTimer) clearTimeout(_autoTimer);
-    if (!_isOpen || !_isAutoPlaying || _drawerOpen || !_hydratedStops) return;
+    if (!_isOpen || !_isAutoPlaying || !_hydratedStops || _hydratedStops.length < 2) return;
     _autoTimer = setTimeout(() => {
       const nextIdx = (_currentIdx + 1) % _hydratedStops.length;
       goToStop(nextIdx, { fromAuto: true });
@@ -499,12 +372,11 @@
   function toggleAutoPlay(forceState) {
     const next = typeof forceState === 'boolean' ? forceState : !_isAutoPlaying;
     _isAutoPlaying = next;
-    _pausedForDrawer = false;
     stopAutoPlay(false);
     if (_isAutoPlaying) scheduleAutoAdvance();
   }
 
-  function syncActiveUi(idx, { scrollMobile = true } = {}) {
+  function commitSlideVisuals(idx, { scrollMobile = true, instant = false } = {}) {
     if (!_hydratedStops) return;
     _currentIdx = Math.max(0, Math.min(_hydratedStops.length - 1, idx));
     applyStopTheme(_currentIdx);
@@ -518,17 +390,29 @@
     const track = document.getElementById('gkmTourTrack');
     const isMobile = window.matchMedia('(max-width: 900px)').matches;
     if (track && !isMobile) {
+      if (instant) track.style.transition = 'none';
       track.style.transform = `translate3d(-${_currentIdx * 100}%, 0, 0)`;
+      if (instant) {
+        void track.offsetWidth;
+        track.style.transition = '';
+      }
     } else if (scrollMobile && isMobile) {
       const slideEl = document.querySelector(`#gkmTourTrack .gkm-tour-slide[data-stop-idx="${_currentIdx}"]`);
-      if (slideEl) slideEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (slideEl) slideEl.scrollIntoView({ behavior: instant ? 'instant' : 'smooth', block: 'start' });
     }
 
-    document.querySelectorAll('#gkmTourTrack .gkm-tour-slide').forEach((s, i) => s.classList.toggle('is-active', i === _currentIdx));
+    document.querySelectorAll('#gkmTourTrack .gkm-tour-slide').forEach((s, i) => {
+      s.classList.remove('is-active');
+      if (i === _currentIdx) {
+        void s.offsetWidth;
+        s.classList.add('is-active');
+      }
+    });
+
     document.querySelectorAll('#gkmTourStopsRail .gkm-tour-stop-tab').forEach((t, i) => {
       const act = i === _currentIdx;
       t.classList.toggle('is-active', act);
-      if (act && isMobile && typeof t.scrollIntoView === 'function') {
+      if (act && typeof t.scrollIntoView === 'function') {
         try { t.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (_) {}
       }
     });
@@ -541,99 +425,47 @@
 
   function goToStop(idx, opts = {}) {
     if (!_hydratedStops) return;
+    const bounded = Math.max(0, Math.min(_hydratedStops.length - 1, idx));
     if (!opts.fromAuto && _isAutoPlaying) {
-      // Kullanıcı etkileşime geçince otomatik akış duraklar
       stopAutoPlay(true);
     }
-    syncActiveUi(idx, opts);
-    if (opts.fromAuto && _isAutoPlaying) {
-      scheduleAutoAdvance();
-    } else {
-      restartProgressBar(_currentIdx);
+
+    const dipCurtain = document.getElementById('gkmTourDipCurtain');
+    const halfDip = Math.round(_dipDurationMs * 0.48);
+
+    if (opts.skipDip || !dipCurtain || bounded === _currentIdx) {
+      commitSlideVisuals(bounded, { scrollMobile: opts.scrollMobile !== false, instant: true });
+      if (opts.fromAuto && _isAutoPlaying) scheduleAutoAdvance();
+      else restartProgressBar(_currentIdx);
+      return;
     }
+
+    if (_dipTimer) clearTimeout(_dipTimer);
+    _isDipping = true;
+    dipCurtain.classList.add('is-dipping');
+
+    _dipTimer = setTimeout(() => {
+      commitSlideVisuals(bounded, { scrollMobile: opts.scrollMobile !== false, instant: true });
+      requestAnimationFrame(() => {
+        dipCurtain.classList.remove('is-dipping');
+        setTimeout(() => {
+          _isDipping = false;
+        }, Math.round(_dipDurationMs * 0.52));
+      });
+      if (opts.fromAuto && _isAutoPlaying) scheduleAutoAdvance();
+      else restartProgressBar(_currentIdx);
+    }, halfDip);
   }
 
-  function openQuickViewDrawer(stopIdx) {
+  function navigateToStopTarget(stopIdx) {
     const stop = _hydratedStops?.[stopIdx];
     if (!stop) return;
-    _pausedForDrawer = _isAutoPlaying;
-    stopAutoPlay(false);
-    _drawerOpen = true;
-    const overlay = document.getElementById('gkmCuratedTourOverlay');
-    if (overlay) overlay.classList.add('is-paused');
-
-    document.getElementById('gkmTourDrawerSku').textContent = stop.modelCode || 'ÖZEL MODEL';
-    document.getElementById('gkmTourDrawerTitle').textContent = stop.title;
-    document.getElementById('gkmTourDrawerDesc').textContent = stop.drawerDesc || stop.sentence;
-
-    const angles = stop.angles && stop.angles.length ? stop.angles : [{ url: stop.image, caption: stop.title }];
-    const stageImg = document.getElementById('gkmTourDrawerImg');
-    const stageCap = document.getElementById('gkmTourDrawerCap');
-    const setDrawerAngle = (idx) => {
-      const a = angles[idx] || angles[0];
-      stageImg.style.opacity = '0.25';
-      setTimeout(() => {
-        stageImg.src = a.url;
-        stageImg.alt = a.caption || stop.title;
-        stageCap.textContent = a.caption || stop.title;
-        stageImg.style.opacity = '1';
-      }, 110);
-      document.querySelectorAll('#gkmTourDrawerThumbs .gkm-tour-drawer-thumb').forEach((t, ti) => t.classList.toggle('is-active', ti === idx));
-    };
-    stageImg.src = angles[0].url;
-    stageCap.textContent = angles[0].caption || stop.title;
-
-    const thumbsWrap = document.getElementById('gkmTourDrawerThumbs');
-    thumbsWrap.style.display = angles.length > 1 ? 'flex' : 'none';
-    thumbsWrap.innerHTML = angles.map((a, ai) => `
-      <button type="button" class="gkm-tour-drawer-thumb ${ai === 0 ? 'is-active' : ''}" data-drawer-angle="${ai}" aria-label="${esc(a.caption)}">
-        <img src="${esc(a.url)}" alt="">
-      </button>
-    `).join('');
-    thumbsWrap.onclick = (ev) => {
-      const btn = ev.target.closest('[data-drawer-angle]');
-      if (btn) setDrawerAngle(Number(btn.dataset.drawerAngle) || 0);
-    };
-
-    const compatWrap = document.getElementById('gkmTourCompatWrap');
-    const compatList = document.getElementById('gkmTourCompatList');
-    if (stop.compatibleCollections?.length) {
-      compatWrap.style.display = 'block';
-      compatList.innerHTML = stop.compatibleCollections.map(col => `
-        <a href="${esc(col.href)}" class="gkm-tour-compat-tag">${esc(col.name)} →</a>
-      `).join('');
-    } else {
-      compatWrap.style.display = 'none';
-      compatList.innerHTML = '';
-    }
-
-    const qLabel = `${stop.title}${stop.modelCode ? ` (${stop.modelCode})` : ''}`;
-    document.getElementById('gkmTourDrawerQuoteBtn').onclick = () => triggerQuoteFromTour(qLabel);
-    document.getElementById('gkmTourDrawerWaBtn').href = `https://wa.me/905050151035?text=${encodeURIComponent(`Merhaba Global Mobilya, küratörlü sergide gördüğüm "${qLabel}" tasarımı için özel ölçü ve fiyat bilgisi almak istiyorum.`)}`;
-
-    document.getElementById('gkmTourDrawerBackdrop')?.classList.add('is-open');
-  }
-
-  function closeQuickViewDrawer() {
-    if (!_drawerOpen) return;
-    _drawerOpen = false;
-    document.getElementById('gkmTourDrawerBackdrop')?.classList.remove('is-open');
-    const overlay = document.getElementById('gkmCuratedTourOverlay');
-    if (overlay) overlay.classList.toggle('is-paused', !_pausedForDrawer);
-    if (_pausedForDrawer) {
-      _pausedForDrawer = false;
-      _isAutoPlaying = true;
-      stopAutoPlay(false);
-      scheduleAutoAdvance();
-    }
-  }
-
-  function triggerQuoteFromTour(modelTitle) {
-    if (typeof window.GKM_OPEN_GLOBAL_QUOTE === 'function') {
-      window.GKM_OPEN_GLOBAL_QUOTE(modelTitle || '');
-    } else {
-      window.location.href = '/iletisim.html#iletisimForm';
-    }
+    stopAutoPlay(true);
+    const veil = document.getElementById('gkmTourOpeningVeil');
+    if (veil) veil.classList.add('is-active');
+    setTimeout(() => {
+      window.location.href = stop.detailHref || (stop.kind === 'product' ? '/galeri.html' : '/koleksiyon.html');
+    }, 280);
   }
 
   function setupMobileSnapObserver() {
@@ -645,13 +477,13 @@
     const viewport = document.getElementById('gkmTourViewport');
     if (!viewport || !('IntersectionObserver' in window)) return;
     _observer = new IntersectionObserver((entries) => {
-      if (!_isOpen) return;
+      if (!_isOpen || _isDipping) return;
       entries.forEach(entry => {
         if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
           const idx = Number(entry.target.dataset.stopIdx);
           if (!Number.isNaN(idx) && idx !== _currentIdx) {
             if (_isAutoPlaying) stopAutoPlay(true);
-            syncActiveUi(idx, { scrollMobile: false });
+            commitSlideVisuals(idx, { scrollMobile: false });
           }
         }
       });
@@ -672,44 +504,29 @@
     });
 
     overlay.querySelector('#gkmTourTrack').addEventListener('click', (e) => {
-      const act = e.target.closest('[data-stop-action]');
-      if (!act) return;
-      const idx = Number(act.dataset.stopAction);
-      const stop = _hydratedStops?.[idx];
-      if (!stop) return;
-      if (stop.ctaType === 'quote') {
-        if (_isAutoPlaying) stopAutoPlay(true);
-        triggerQuoteFromTour(stop.title);
-      } else {
-        openQuickViewDrawer(idx);
-      }
+      const btn = e.target.closest('[data-stop-detail]');
+      if (btn) navigateToStopTarget(Number(btn.dataset.stopDetail));
     });
 
-    overlay.querySelector('#gkmTourDrawerCloseBtn').addEventListener('click', closeQuickViewDrawer);
-    overlay.querySelector('#gkmTourDrawerBackdrop').addEventListener('click', (e) => {
-      if (e.target.id === 'gkmTourDrawerBackdrop') closeQuickViewDrawer();
-    });
-
-    // Subtle layered typography parallax on desktop hover
+    // Subtle layered typography parallax on desktop mouse move
     overlay.addEventListener('mousemove', (e) => {
-      if (!_isOpen || _drawerOpen || window.matchMedia('(max-width: 900px)').matches) return;
-      const nx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 24;
-      const ny = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 16;
+      if (!_isOpen || window.matchMedia('(max-width: 900px)').matches) return;
+      const nx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 20;
+      const ny = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 14;
       overlay.style.setProperty('--px', `${(-nx).toFixed(1)}px`);
       overlay.style.setProperty('--py', `${(-ny).toFixed(1)}px`);
     }, { passive: true });
 
-    // Desktop mouse wheel slide stepping
+    // Desktop mouse wheel View-Master slide stepping
     overlay.addEventListener('wheel', (e) => {
-      if (!_isOpen) return;
-      if (_drawerOpen || document.getElementById('gkmGlobalQuoteModal')?.classList.contains('open')) return;
+      if (!_isOpen || _isDipping) return;
       if (window.matchMedia('(max-width: 900px)').matches) return;
       e.preventDefault();
       const now = Date.now();
       if (now < _wheelLockUntil) return;
       const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
       if (Math.abs(delta) < 16) return;
-      _wheelLockUntil = now + 680;
+      _wheelLockUntil = now + 760;
       if (delta > 0 && _currentIdx < (_hydratedStops?.length || 1) - 1) goToStop(_currentIdx + 1);
       else if (delta < 0 && _currentIdx > 0) goToStop(_currentIdx - 1);
     }, { passive: false });
@@ -717,18 +534,11 @@
 
   function handleTourKeydown(e) {
     if (!_isOpen) return;
-    const quoteModal = document.getElementById('gkmGlobalQuoteModal');
-    if (quoteModal && quoteModal.classList.contains('open')) {
-      if (e.key === 'Escape') quoteModal.classList.remove('open');
-      return;
-    }
     if (e.key === 'Escape') {
       e.preventDefault();
-      if (_drawerOpen) closeQuickViewDrawer();
-      else closeTour();
+      closeTour();
       return;
     }
-    if (_drawerOpen) return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       e.preventDefault();
       if (_currentIdx < (_hydratedStops?.length || 1) - 1) goToStop(_currentIdx + 1);
@@ -740,36 +550,55 @@
 
   async function openTour(startIdx = 0) {
     ensureDomRendered();
+    if (_openTimer) clearTimeout(_openTimer);
+    if (_dipTimer) clearTimeout(_dipTimer);
+    _isOpen = true;
     _scrollYBeforeOpen = window.scrollY || window.pageYOffset || 0;
     document.documentElement.classList.add('gkm-tour-open');
 
+    // Step 1: Darken screen cleanly for ~1-1.5s theater entrance
+    const veil = document.getElementById('gkmTourOpeningVeil');
+    if (veil) veil.classList.add('is-active');
+
+    const startTime = Date.now();
     if (!_hydratedStops) {
       _hydratedStops = await buildDynamicTourStops();
     }
+
     _currentIdx = Math.max(0, Math.min(_hydratedStops.length - 1, Number(startIdx) || 0));
-    _isAutoPlaying = false;
-    _pausedForDrawer = false;
-    _drawerOpen = false;
-    document.getElementById('gkmTourDrawerBackdrop')?.classList.remove('is-open');
-
     renderStopsHtml();
-    syncActiveUi(_currentIdx, { scrollMobile: true });
-    stopAutoPlay(true);
+    preloadNextStops(_currentIdx);
+    applyStopTheme(_currentIdx);
 
-    const overlay = document.getElementById('gkmCuratedTourOverlay');
-    if (overlay) {
-      requestAnimationFrame(() => overlay.classList.add('is-open'));
-    }
+    const elapsed = Date.now() - startTime;
+    const remainingDarkWait = Math.max(300, _openingBlackoutMs - elapsed);
+
+    _openTimer = setTimeout(() => {
+      if (!_isOpen) return;
+      const overlay = document.getElementById('gkmCuratedTourOverlay');
+      if (overlay) overlay.classList.add('is-open');
+
+      requestAnimationFrame(() => {
+        commitSlideVisuals(_currentIdx, { scrollMobile: true, instant: true });
+        _isAutoPlaying = true;
+        stopAutoPlay(false);
+        scheduleAutoAdvance();
+
+        if (veil) veil.classList.remove('is-active');
+      });
+    }, remainingDarkWait);
+
     window.addEventListener('keydown', handleTourKeydown, true);
   }
 
   function closeTour() {
-    _drawerOpen = false;
-    _pausedForDrawer = false;
+    if (_openTimer) clearTimeout(_openTimer);
+    if (_dipTimer) clearTimeout(_dipTimer);
+    _isDipping = false;
     stopAutoPlay(true);
-    document.getElementById('gkmTourDrawerBackdrop')?.classList.remove('is-open');
-    const overlay = document.getElementById('gkmCuratedTourOverlay');
-    if (overlay) overlay.classList.remove('is-open');
+    document.getElementById('gkmTourOpeningVeil')?.classList.remove('is-active');
+    document.getElementById('gkmTourDipCurtain')?.classList.remove('is-dipping');
+    document.getElementById('gkmCuratedTourOverlay')?.classList.remove('is-open');
     document.documentElement.classList.remove('gkm-tour-open');
     window.removeEventListener('keydown', handleTourKeydown, true);
     if (_observer) {
@@ -782,27 +611,20 @@
     }
   }
 
-  // Track _isOpen cleanly inside openTour
-  const origOpenTour = openTour;
-  async function wrappedOpenTour(startIdx = 0) {
-    _isOpen = true;
-    return origOpenTour(startIdx);
-  }
-
-  // Pre-warm JSON template silently without opening tour UI
+  // Background pre-warm without opening overlay
   document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
       if (!_hydratedStops) {
         buildDynamicTourStops().then(s => { if (!_hydratedStops) _hydratedStops = s; }).catch(() => {});
       }
-    }, 1200);
+    }, 1000);
   });
 
   window.GKM_CURATED_TOUR = {
-    open: wrappedOpenTour,
+    open: openTour,
     close: closeTour,
     goToStop,
     toggleAutoPlay,
-    getStops: () => _hydratedStops || FALLBACK_CONFIG.tourStops
+    getStops: () => _hydratedStops || DEFAULT_CONFIG.fallbackStops
   };
 })();

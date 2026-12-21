@@ -1,94 +1,56 @@
 {
   "tourMeta": {
-    "title": "Global Mobilya · Küratörlü Showroom Sergisi",
-    "autoPlayMs": 6500,
-    "heroCuriosityLine": "Kahve köşesinden giyinme mimarisine; 5 küratörlü durakta dokuları ve atmosferleri deneyimleyin."
+    "title": "Global Mobilya · Sergi",
+    "autoPlayMs": 5000,
+    "openingBlackoutMs": 1350,
+    "dipDurationMs": 380,
+    "heroCuriosityLine": "Önce ana koleksiyon serileri, ardından seçkin özel ürünler sahne sahne vitrinde."
   },
-  "tourStops": [
+  "categoryThemes": {
+    "collection": {
+      "kahve": { "bg": "#16110D", "glow": "#EA580C", "glowSecondary": "#F59E0B", "accent": "#E2B761" },
+      "dolap": { "bg": "#0A1924", "glow": "#0EA5E9", "glowSecondary": "#10B981", "accent": "#7DD3FC" },
+      "yatak": { "bg": "#1A1120", "glow": "#A855F7", "glowSecondary": "#EC4899", "accent": "#F0ABFC" },
+      "default": { "bg": "#16110D", "glow": "#F59E0B", "glowSecondary": "#0EA5E9", "accent": "#E2B761" }
+    },
+    "product": {
+      "kahve": { "bg": "#19100B", "glow": "#EA580C", "glowSecondary": "#F59E0B", "accent": "#F6C86E" },
+      "dolap": { "bg": "#0A1924", "glow": "#38BDF8", "glowSecondary": "#34D399", "accent": "#93D2F2" },
+      "portmanto": { "bg": "#0E1320", "glow": "#6366F1", "glowSecondary": "#06B6D4", "accent": "#A5F3FC" },
+      "sifonyer": { "bg": "#131B17", "glow": "#4A7862", "glowSecondary": "#D6B46E", "accent": "#E8D5B5" },
+      "default": { "bg": "#0E1320", "glow": "#4FA2CE", "glowSecondary": "#C9A45C", "accent": "#E2C47F" }
+    }
+  },
+  "fallbackStops": [
     {
-      "id": "atmosfer",
-      "stepLabel": "01 Atmosfer",
-      "eyebrow": "01 · Kürasyonlu Atmosfer",
-      "defaultTitle": "Mekânla Bütünleşen Çizgiler",
-      "defaultSentence": "Sıcak iç aydınlatma ve dengeli ahşap oranlarıyla evinizin odak noktasına dinginlik katar.",
-      "sourceType": "collection_primary",
-      "ctaLabel": "Detayı Gör",
-      "ctaType": "drawer",
-      "fallbackImage": "resim/showroom/hero_marsilya.jpg",
-      "palette": {
-        "bg": "#16110D",
-        "glow": "#EA580C",
-        "glowSecondary": "#F59E0B",
-        "accent": "#E2B761"
-      }
+      "kind": "collection",
+      "slug": "marsilya-kahve-kosesi",
+      "eyebrow": "Koleksiyon · Kahve Köşesi",
+      "title": "Marsilya Kahve Köşesi",
+      "sentence": "Kemerli nişleri ve sıcak iç aydınlatmasıyla yaşam alanlarınıza davetkâr bir kahve ritüeli kazandırır.",
+      "image": "resim/showroom/hero_marsilya.jpg",
+      "palette": { "bg": "#16110D", "glow": "#EA580C", "glowSecondary": "#F59E0B", "accent": "#E2B761" },
+      "detailHref": "/koleksiyon.html"
     },
     {
-      "id": "koleksiyonlar",
-      "stepLabel": "02 Koleksiyonlar",
-      "eyebrow": "02 · Mimari Koleksiyonlar",
-      "defaultTitle": "Seri Bütünlüğü & Modülerlik",
-      "defaultSentence": "Tavan boy modüler dolaplardan kahve köşelerine kadar tüm parçalar tek bir tasarım dilinde buluşur.",
-      "sourceType": "collection_secondary",
-      "ctaLabel": "Detayı Gör",
-      "ctaType": "drawer",
-      "fallbackImage": "resim/showroom/hero_dolap.jpg",
-      "palette": {
-        "bg": "#0A1924",
-        "glow": "#0EA5E9",
-        "glowSecondary": "#10B981",
-        "accent": "#7DD3FC"
-      }
+      "kind": "collection",
+      "slug": "milano-dolap-serisi",
+      "eyebrow": "Koleksiyon · Dolap",
+      "title": "Milano Dolap Serisi",
+      "sentence": "Tavandan zemine kesintisiz yivli ahşap cepheler ve bronz cam detaylarıyla mekâna bütünsel mimari sunar.",
+      "image": "resim/showroom/hero_dolap.jpg",
+      "palette": { "bg": "#0A1924", "glow": "#0EA5E9", "glowSecondary": "#10B981", "accent": "#7DD3FC" },
+      "detailHref": "/koleksiyon.html"
     },
     {
-      "id": "ozel-secki",
-      "stepLabel": "03 Özel Seçki",
-      "eyebrow": "03 · Özel Seçki Parçaları",
-      "defaultTitle": "Bağımsız Tasarım Odağı",
-      "defaultSentence": "Portmanto, şifonyer ve bağımsız ikram istasyonları tekil kullanımlarda da mimari denge sunar.",
-      "sourceType": "product_featured",
-      "ctaLabel": "Detayı Gör",
-      "ctaType": "drawer",
-      "fallbackImage": "resim/showroom/hero_portmanto_entry.jpg",
-      "palette": {
-        "bg": "#0E1320",
-        "glow": "#6366F1",
-        "glowSecondary": "#06B6D4",
-        "accent": "#A5F3FC"
-      }
-    },
-    {
-      "id": "doku-detay",
-      "stepLabel": "04 Doku & Detay",
-      "eyebrow": "04 · Yüzey & Yakın Çekim",
-      "defaultTitle": "Mat Cila ve Fluted İşçilik",
-      "defaultSentence": "Mevcut yakın çekimlerde görülen dikey yivli yüzeyler ve zarif kulplar ışığı yumuşakça kırar.",
-      "sourceType": "product_closeup",
-      "ctaLabel": "Detayı Gör",
-      "ctaType": "drawer",
-      "fallbackImage": "resim/showroom/hero_sifonyer.jpg",
-      "palette": {
-        "bg": "#131B17",
-        "glow": "#4A7862",
-        "glowSecondary": "#D6B46E",
-        "accent": "#E8D5B5"
-      }
-    },
-    {
-      "id": "teklif",
-      "stepLabel": "05 Teklif",
-      "eyebrow": "05 · Özel Ölçü & Üretim",
-      "defaultTitle": "Ölçünüze Özel Üretelim",
-      "defaultSentence": "Beğendiğiniz duraktaki tasarım dili evinizin ölçülerine ve doku tercihlerinize uyarlanır.",
-      "sourceType": "workshop_finale",
-      "ctaLabel": "Teklif İste",
-      "ctaType": "quote",
-      "fallbackImage": "resim/showroom/hero_atolye.jpg",
-      "palette": {
-        "bg": "#0D1B2E",
-        "glow": "#254F78",
-        "glowSecondary": "#C9A45C",
-        "accent": "#E2C47F"
-      }
+      "kind": "product",
+      "slug": "portmanto-seckisi",
+      "eyebrow": "Özel Ürün · Portmanto",
+      "title": "Modern Antre Portmantosu",
+      "sentence": "Entegre oturma bankı, boy aynası ve gizli ayakkabılığı tek çizgide buluşturan bağımsız giriş tasarımı.",
+      "image": "resim/showroom/hero_portmanto_entry.jpg",
+      "palette": { "bg": "#0E1320", "glow": "#6366F1", "glowSecondary": "#06B6D4", "accent": "#A5F3FC" },
+      "detailHref": "/galeri.html?kategori=Portmantolar"
     }
   ]
 }
