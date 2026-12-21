@@ -50,6 +50,7 @@
 
 <link rel="stylesheet" href="css/luxury-atelier.css">
 <link rel="stylesheet" href="css/showroom-motion.css">
+<link rel="stylesheet" href="css/curated-tour.css">
 
 <style>
   :root {
@@ -167,8 +168,22 @@
   }
   .hg-hero .btn-hg-wipe {
     height: 50px;
-    padding: 0 28px;
+    padding: 0 30px;
     font-size: 14px;
+    cursor: pointer;
+    border: 0;
+  }
+  .hg-hero-curiosity {
+    margin-top: 15px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    letter-spacing: 0.025em;
+    color: rgba(250, 248, 244, 0.82);
+    max-width: 560px;
+    text-shadow: 0 2px 14px rgba(6, 12, 22, 0.65);
+  }
+  .hg-hero-bg {
+    transition: opacity 2.1s var(--ease-hg), transform 8.8s ease-out;
   }
   .btn-hg-ghost {
     display: inline-flex;
@@ -1125,13 +1140,16 @@
       Kahve köşesi koleksiyonlarından modüler dolap sistemlerine, portmanto ve şifonyerlere kadar her parçayı mekânınızın oranlarına göre üretiyoruz.
     </p>
     <div class="hg-hero-cta-row hg-reveal" data-delay="320">
-      <a href="showroom-turu.html" class="btn-hg-wipe" id="heroStartExploreBtn">
+      <button type="button" class="btn-hg-wipe" id="heroStartExploreBtn" onclick="window.GKM_CURATED_TOUR?.open?.()">
         <span class="btn-hg-wipe-inner">
-          <span class="btn-hg-wipe-row main">Gezmeye Başla →</span>
-          <span class="btn-hg-wipe-row clone" aria-hidden="true">Gezmeye Başla →</span>
+          <span class="btn-hg-wipe-row main">Sergiyi Gez →</span>
+          <span class="btn-hg-wipe-row clone" aria-hidden="true">Sergiyi Gez →</span>
         </span>
-      </a>
+      </button>
     </div>
+    <p class="hg-hero-curiosity hg-reveal" id="domHeroCuriosity" data-delay="380">
+      Kahve köşesinden giyinme mimarisine; 5 küratörlü durakta dokuları ve atmosferleri deneyimleyin.
+    </p>
   </div>
 
   <div class="hg-hero-dots" id="heroCarouselDots" aria-label="Vitrin Görselleri">
@@ -2055,6 +2073,7 @@
 <script src="js/genel.js"></script>
 <script src="js/footer.js"></script>
 <script src="js/showroom-motion.js"></script>
+<script src="js/curated-tour.js" defer></script>
 
 <script>
 const CATEGORY_LIST = [
@@ -2077,13 +2096,13 @@ function goHeroSlide(idx) {
   dots.forEach((d, i) => d.classList.toggle('active', i === _heroIdx));
 }
 
-let _heroIntervalMs = 5200;
+let _heroIntervalMs = 6800;
 
 function startHeroAutoCarousel() {
   if (_heroTimer) clearInterval(_heroTimer);
   const bgs = document.querySelectorAll('#heroStage .hg-hero-bg');
   if (bgs.length < 2) return;
-  _heroTimer = setInterval(() => goHeroSlide(_heroIdx + 1), Math.max(2000, Number(_heroIntervalMs) || 5200));
+  _heroTimer = setInterval(() => goHeroSlide(_heroIdx + 1), Math.max(3500, Number(_heroIntervalMs) || 6800));
 }
 
 function initNatureIvyScrollScene() {
@@ -2339,7 +2358,7 @@ async function syncHomeWithDatabaseSafe() {
           ).join('');
         }
         _heroIdx = 0;
-        if (a.hero.carousel_interval_ms) _heroIntervalMs = Number(a.hero.carousel_interval_ms) || 5200;
+        if (a.hero.carousel_interval_ms) _heroIntervalMs = Math.max(4800, Number(a.hero.carousel_interval_ms) || 6800);
         startHeroAutoCarousel();
       }
       const eye = document.querySelector('#heroStage .hg-hero-eyebrow');
@@ -2350,15 +2369,6 @@ async function syncHomeWithDatabaseSafe() {
       }
       const pDesc = document.getElementById('domHeroAciklama');
       if (pDesc && a.hero.alt_yazi) pDesc.textContent = a.hero.alt_yazi;
-      const cta1Main = document.querySelector('#heroStage #heroStartExploreBtn .btn-hg-wipe-row.main');
-      const cta1Clone = document.querySelector('#heroStage #heroStartExploreBtn .btn-hg-wipe-row.clone');
-      const cta1A = document.querySelector('#heroStage #heroStartExploreBtn');
-      const customCta1 = String(a.hero.cta1_text || '').trim();
-      if (customCta1 && !/koleksiyonlar.*ke[sş]fet/i.test(customCta1)) {
-        if (cta1Main) cta1Main.textContent = customCta1;
-        if (cta1Clone) cta1Clone.textContent = customCta1;
-      }
-      if (cta1A) cta1A.href = 'showroom-turu.html';
     }
 
     // 2. Kayan Şerit (Marquee)

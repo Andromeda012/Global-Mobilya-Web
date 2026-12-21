@@ -1,0 +1,94 @@
+{
+  "tourMeta": {
+    "title": "Global Mobilya · Küratörlü Showroom Sergisi",
+    "autoPlayMs": 6500,
+    "heroCuriosityLine": "Kahve köşesinden giyinme mimarisine; 5 küratörlü durakta dokuları ve atmosferleri deneyimleyin."
+  },
+  "tourStops": [
+    {
+      "id": "atmosfer",
+      "stepLabel": "01 Atmosfer",
+      "eyebrow": "01 · Kürasyonlu Atmosfer",
+      "defaultTitle": "Mekânla Bütünleşen Çizgiler",
+      "defaultSentence": "Sıcak iç aydınlatma ve dengeli ahşap oranlarıyla evinizin odak noktasına dinginlik katar.",
+      "sourceType": "collection_primary",
+      "ctaLabel": "Detayı Gör",
+      "ctaType": "drawer",
+      "fallbackImage": "resim/showroom/hero_marsilya.jpg",
+      "palette": {
+        "bg": "#16110D",
+        "glow": "#EA580C",
+        "glowSecondary": "#F59E0B",
+        "accent": "#E2B761"
+      }
+    },
+    {
+      "id": "koleksiyonlar",
+      "stepLabel": "02 Koleksiyonlar",
+      "eyebrow": "02 · Mimari Koleksiyonlar",
+      "defaultTitle": "Seri Bütünlüğü & Modülerlik",
+      "defaultSentence": "Tavan boy modüler dolaplardan kahve köşelerine kadar tüm parçalar tek bir tasarım dilinde buluşur.",
+      "sourceType": "collection_secondary",
+      "ctaLabel": "Detayı Gör",
+      "ctaType": "drawer",
+      "fallbackImage": "resim/showroom/hero_dolap.jpg",
+      "palette": {
+        "bg": "#0A1924",
+        "glow": "#0EA5E9",
+        "glowSecondary": "#10B981",
+        "accent": "#7DD3FC"
+      }
+    },
+    {
+      "id": "ozel-secki",
+      "stepLabel": "03 Özel Seçki",
+      "eyebrow": "03 · Özel Seçki Parçaları",
+      "defaultTitle": "Bağımsız Tasarım Odağı",
+      "defaultSentence": "Portmanto, şifonyer ve bağımsız ikram istasyonları tekil kullanımlarda da mimari denge sunar.",
+      "sourceType": "product_featured",
+      "ctaLabel": "Detayı Gör",
+      "ctaType": "drawer",
+      "fallbackImage": "resim/showroom/hero_portmanto_entry.jpg",
+      "palette": {
+        "bg": "#0E1320",
+        "glow": "#6366F1",
+        "glowSecondary": "#06B6D4",
+        "accent": "#A5F3FC"
+      }
+    },
+    {
+      "id": "doku-detay",
+      "stepLabel": "04 Doku & Detay",
+      "eyebrow": "04 · Yüzey & Yakın Çekim",
+      "defaultTitle": "Mat Cila ve Fluted İşçilik",
+      "defaultSentence": "Mevcut yakın çekimlerde görülen dikey yivli yüzeyler ve zarif kulplar ışığı yumuşakça kırar.",
+      "sourceType": "product_closeup",
+      "ctaLabel": "Detayı Gör",
+      "ctaType": "drawer",
+      "fallbackImage": "resim/showroom/hero_sifonyer.jpg",
+      "palette": {
+        "bg": "#131B17",
+        "glow": "#4A7862",
+        "glowSecondary": "#D6B46E",
+        "accent": "#E8D5B5"
+      }
+    },
+    {
+      "id": "teklif",
+      "stepLabel": "05 Teklif",
+      "eyebrow": "05 · Özel Ölçü & Üretim",
+      "defaultTitle": "Ölçünüze Özel Üretelim",
+      "defaultSentence": "Beğendiğiniz duraktaki tasarım dili evinizin ölçülerine ve doku tercihlerinize uyarlanır.",
+      "sourceType": "workshop_finale",
+      "ctaLabel": "Teklif İste",
+      "ctaType": "quote",
+      "fallbackImage": "resim/showroom/hero_atolye.jpg",
+      "palette": {
+        "bg": "#0D1B2E",
+        "glow": "#254F78",
+        "glowSecondary": "#C9A45C",
+        "accent": "#E2C47F"
+      }
+    }
+  ]
+}

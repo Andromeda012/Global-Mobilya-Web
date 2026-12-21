@@ -352,6 +352,41 @@ footer {
   stroke-width: 2;
   flex-shrink: 0;
 }
+.quote-concierge-float:hover svg {
+  transform: scale(1.04);
+}
+.exhibit-concierge-float {
+  position: fixed;
+  bottom: 150px;
+  right: 26px;
+  z-index: 9992;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #162840 0%, #0B1626 100%);
+  color: #E2C47F !important;
+  box-shadow: 0 12px 30px rgba(7, 15, 28, 0.45);
+  cursor: pointer;
+  border: 1px solid rgba(226, 196, 127, 0.56);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.25s ease;
+}
+.exhibit-concierge-float:hover {
+  transform: translateY(-4px) scale(1.06);
+  border-color: #E2C47F;
+  box-shadow: 0 18px 38px rgba(10, 22, 38, 0.62);
+}
+.exhibit-concierge-float svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  flex-shrink: 0;
+}
 .fab-float-tooltip {
   position: absolute;
   right: 62px;
@@ -371,14 +406,15 @@ footer {
   box-shadow: 0 8px 20px rgba(6, 14, 24, 0.36);
 }
 .wa-concierge-float:hover .fab-float-tooltip,
-.quote-concierge-float:hover .fab-float-tooltip {
+.quote-concierge-float:hover .fab-float-tooltip,
+.exhibit-concierge-float:hover .fab-float-tooltip {
   opacity: 1;
   transform: translateY(-50%) translateX(0);
 }
 .gkm-global-quote-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 100020;
+  z-index: 100350;
   background: rgba(8, 17, 30, 0.84);
   backdrop-filter: blur(10px);
   display: none;
@@ -438,7 +474,7 @@ footer {
 }
 .scroll-top-lux {
   position: fixed;
-  bottom: 150px;
+  bottom: 212px;
   right: 30px;
   z-index: 9989;
   width: 44px;
@@ -496,7 +532,24 @@ footer {
   }
 
   if (!document.querySelector('.wa-concierge-float') && !document.querySelector('.whatsapp-float')) {
+    if (!document.querySelector('link[href*="curated-tour.css"]')) {
+      const tCss = document.createElement('link');
+      tCss.rel = 'stylesheet';
+      tCss.href = '/css/curated-tour.css';
+      document.head.appendChild(tCss);
+    }
+    if (!document.querySelector('script[src*="curated-tour.js"]')) {
+      const tJs = document.createElement('script');
+      tJs.src = '/js/curated-tour.js';
+      tJs.defer = true;
+      document.head.appendChild(tJs);
+    }
+
     const floatHTML = `
+      <button type="button" class="exhibit-concierge-float" id="gkmTourFabBtn" aria-label="Sergiyi Gez — Küratörlü Showroom Turu" title="Sergiyi Gez">
+        <span class="fab-float-tooltip">Sergiyi Gez · Küratörlü Tur</span>
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 21h10M12 18v3"/><path d="M7 13l3-3 3 3 4-4"/></svg>
+      </button>
       <button type="button" class="quote-concierge-float" id="gkmQuoteFabBtn" aria-label="Hızlı Teklif Al" title="Özel Ölçü Teklifi Al">
         <span class="fab-float-tooltip">Özel Ölçü Teklifi Al</span>
         <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
@@ -539,8 +592,9 @@ footer {
     const gqModal = document.getElementById('gkmGlobalQuoteModal');
     const gqForm = document.getElementById('gkmGqForm');
     const gqSuccess = document.getElementById('gkmGqSuccess');
-    const openGlobalQuote = () => {
-      if (typeof window.openQuoteModal === 'function' && document.getElementById('prodQuoteModal')) {
+    const openGlobalQuote = (prefillTitle = '') => {
+      const tourIsOpen = document.documentElement.classList.contains('gkm-tour-open');
+      if (!tourIsOpen && typeof window.openQuoteModal === 'function' && document.getElementById('prodQuoteModal')) {
         window.openQuoteModal();
         return;
       }
@@ -551,16 +605,30 @@ footer {
       const mEl = document.getElementById('gkmGqModel');
       if (nEl && !nEl.value && pre.name) nEl.value = pre.name;
       if (pEl && !pEl.value && pre.phone) pEl.value = pre.phone;
-      if (mEl && !mEl.value) {
-        const hTitle = document.getElementById('prodTitle')?.textContent || document.querySelector('.cam-col-slide.is-current .stage-title')?.textContent || '';
-        if (hTitle && !hTitle.includes('Yükleniyor')) mEl.value = hTitle.trim();
+      if (mEl) {
+        if (typeof prefillTitle === 'string' && prefillTitle.trim()) {
+          mEl.value = prefillTitle.trim();
+        } else if (!mEl.value) {
+          const hTitle = document.getElementById('prodTitle')?.textContent || document.querySelector('.cam-col-slide.is-current .stage-title')?.textContent || '';
+          if (hTitle && !hTitle.includes('Yükleniyor')) mEl.value = hTitle.trim();
+        }
       }
       if (gqForm) gqForm.style.display = 'block';
       if (gqSuccess) gqSuccess.style.display = 'none';
       gqModal.classList.add('open');
     };
     window.GKM_OPEN_GLOBAL_QUOTE = openGlobalQuote;
-    document.getElementById('gkmQuoteFabBtn')?.addEventListener('click', openGlobalQuote);
+    document.getElementById('gkmTourFabBtn')?.addEventListener('click', () => {
+      if (window.GKM_CURATED_TOUR?.open) {
+        window.GKM_CURATED_TOUR.open();
+      } else {
+        const sc = document.createElement('script');
+        sc.src = '/js/curated-tour.js';
+        sc.onload = () => window.GKM_CURATED_TOUR?.open?.();
+        document.body.appendChild(sc);
+      }
+    });
+    document.getElementById('gkmQuoteFabBtn')?.addEventListener('click', () => openGlobalQuote());
     document.getElementById('gkmGqClose')?.addEventListener('click', () => gqModal?.classList.remove('open'));
     gqModal?.addEventListener('click', (e) => { if (e.target === gqModal) gqModal.classList.remove('open'); });
     gqForm?.addEventListener('submit', async (e) => {
