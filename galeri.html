@@ -218,6 +218,7 @@
     height: 100%;
     border-radius: 26px;
     overflow: hidden;
+    isolation: isolate;
     cursor: pointer;
     border: 1px solid rgba(255, 255, 255, 0.16);
     box-shadow: 0 24px 60px -24px rgba(4, 10, 18, 0.65);
@@ -234,10 +235,10 @@
   }
   .treat-panel:not(.is-open):hover .treat-circle { transform: rotate(90deg); }
 
-  .treat-panel--photo { background: #181310; color: #FFFFFF; }
-  .treat-panel--stone { background: #F1EFE9; color: var(--gal-ink); }
-  .treat-panel--mist  { background: #DDEAF2; color: var(--gal-ink); }
-  .treat-panel--navy  { background: #10233A; color: #FAF8F4; }
+  .treat-panel--photo { background: #19100B; color: #FFFFFF; }
+  .treat-panel--stone { background: #EFECE5; color: var(--gal-ink); }
+  .treat-panel--mist  { background: #DCEAF2; color: var(--gal-ink); }
+  .treat-panel--navy  { background: #131B17; color: #FAF8F4; }
 
   .treat-img {
     position: absolute;
@@ -245,29 +246,40 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    z-index: 0;
     transition: transform 1.4s var(--ease-olea), opacity 0.6s ease;
   }
   .treat-panel.is-open .treat-img { transform: scale(1); }
-  .treat-panel:not(.is-open) .treat-img { transform: scale(1.12); }
+  .treat-panel:not(.is-open) .treat-img { transform: scale(1.12); opacity: 0.82; }
 
   .treat-scrim {
     position: absolute;
     inset: 0;
+    z-index: 1;
     transition: background 0.6s ease;
     pointer-events: none;
   }
-  .treat-panel--photo .treat-scrim { background: rgba(16, 12, 9, 0.56); }
+  .treat-panel--photo .treat-scrim { background: rgba(25, 16, 11, 0.56); }
   .treat-panel--photo.is-open .treat-scrim {
-    background: linear-gradient(125deg, rgba(16, 12, 9, 0.88) 0%, rgba(16, 12, 9, 0.58) 48%, rgba(16, 12, 9, 0.22) 100%);
+    background: linear-gradient(125deg, rgba(25, 16, 11, 0.88) 0%, rgba(25, 16, 11, 0.58) 48%, rgba(25, 16, 11, 0.22) 100%);
   }
-  .treat-panel--navy .treat-scrim { background: rgba(12, 26, 44, 0.68); }
+  .treat-panel--stone .treat-scrim { background: rgba(239, 236, 229, 0.58); }
+  .treat-panel--stone.is-open .treat-scrim {
+    background: linear-gradient(125deg, rgba(239, 236, 229, 0.90) 0%, rgba(239, 236, 229, 0.72) 48%, rgba(239, 236, 229, 0.34) 100%);
+  }
+  .treat-panel--mist .treat-scrim { background: rgba(220, 234, 242, 0.58); }
+  .treat-panel--mist.is-open .treat-scrim {
+    background: linear-gradient(125deg, rgba(220, 234, 242, 0.90) 0%, rgba(220, 234, 242, 0.72) 48%, rgba(220, 234, 242, 0.34) 100%);
+  }
+  .treat-panel--navy .treat-scrim { background: rgba(19, 27, 23, 0.62); }
   .treat-panel--navy.is-open .treat-scrim {
-    background: linear-gradient(125deg, rgba(12, 26, 44, 0.90) 0%, rgba(12, 26, 44, 0.64) 50%, rgba(12, 26, 44, 0.28) 100%);
+    background: linear-gradient(125deg, rgba(19, 27, 23, 0.90) 0%, rgba(19, 27, 23, 0.64) 50%, rgba(19, 27, 23, 0.28) 100%);
   }
 
   .treat-closed {
     position: absolute;
     inset: 0;
+    z-index: 2;
     opacity: 1;
     transition: opacity 0.55s var(--ease-olea) 0.26s;
   }
@@ -315,6 +327,7 @@
   .treat-open {
     position: absolute;
     inset: 0;
+    z-index: 2;
     padding: 28px 32px 32px;
     display: flex;
     flex-direction: column;
@@ -736,43 +749,44 @@
   }
   .secki-btn-ghost:hover { border-color: var(--stage-accent); background: rgba(255, 255, 255, 0.12); }
 
-  /* ── DRAWER, LIGHTBOX & QUOTE MODAL ── */
-  .gal-qd-backdrop {
-    position: fixed; inset: 0; z-index: 100010;
-    background: rgba(6, 14, 24, 0.78); backdrop-filter: blur(10px);
-    display: none; justify-content: flex-end;
+  /* ── FOOTER İLE KESİNTİSİZ YUMUŞAK RENK GEÇİŞİ ── */
+  .gal-footer-blend {
+    position: relative;
+    z-index: 2;
+    height: 150px;
+    width: 100%;
+    margin-bottom: -2px;
+    pointer-events: none;
+    background: linear-gradient(180deg,
+      transparent 0%,
+      color-mix(in srgb, var(--aurora-base, #0D192B) 46%, rgba(8, 13, 22, 0.56)) 52%,
+      color-mix(in srgb, var(--aurora-base, #0D192B) 76%, #070C14 24%) 100%
+    );
   }
-  .gal-qd-backdrop.open { display: flex; }
-  .gal-qd-panel {
-    width: min(560px, 100%); height: 100%; background: #0F2036;
-    border-left: 1px solid rgba(226, 196, 127, 0.32); padding: 26px;
-    overflow-y: auto; display: flex; flex-direction: column; gap: 16px; color: #FAF8F4;
+  html body > footer {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--aurora-base, #0D192B) 76%, #070C14 24%) 0%,
+      color-mix(in srgb, var(--aurora-base, #0D192B) 40%, #080E18 60%) 48%,
+      #070C14 100%
+    ) !important;
+    border-top: none !important;
+    padding-top: 8px !important;
   }
-  .gal-qd-stage {
-    position: relative; border-radius: 16px; background: #091321;
-    border: 1px solid rgba(226, 196, 127, 0.22); padding: 10px;
-    aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center;
-    overflow: hidden; cursor: zoom-in;
+  html body > footer .footer-cta-inner {
+    background: linear-gradient(135deg,
+      color-mix(in srgb, var(--orb-c1, #2B6294) 18%, rgba(16, 24, 36, 0.86)) 0%,
+      color-mix(in srgb, var(--aurora-base, #0D192B) 80%, rgba(8, 13, 22, 0.94)) 100%
+    ) !important;
+    border-color: color-mix(in srgb, var(--stage-accent, #E2C47F) 32%, transparent) !important;
   }
-  .gal-qd-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
-  .gal-qd-thumbs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
-  .gal-qd-thumb {
-    width: 66px; height: 52px; border-radius: 9px; border: 1.5px solid rgba(255, 255, 255, 0.14);
-    background: #091321; overflow: hidden; flex-shrink: 0; cursor: pointer; padding: 3px;
+  html body > footer .f-btn-primary {
+    background: linear-gradient(135deg, var(--stage-accent, #E2C47F) 0%, color-mix(in srgb, var(--stage-accent, #E2C47F) 76%, #B88E42 24%) 100%) !important;
+    color: #0D1622 !important;
   }
-  .gal-qd-thumb.active { border-color: var(--stage-accent); }
-  .gal-qd-thumb img { width: 100%; height: 100%; object-fit: contain; }
-  .gal-qd-feats { display: flex; flex-direction: column; gap: 7px; list-style: none; }
-  .gal-qd-feats li {
-    padding: 9px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(226, 196, 127, 0.16); font-size: 12.5px; line-height: 1.52; color: #EBF1F7;
-  }
-  .btn-ii-detail {
-    flex: 1; display: inline-flex; align-items: center; justify-content: center;
-    height: 44px; border-radius: 999px; border: 1px solid rgba(223, 199, 147, 0.42);
-    background: rgba(223, 199, 147, 0.1); color: #E2C47F; text-decoration: none;
-    font-size: 12px; font-weight: 700;
-  }
+
+  /* ── LIGHTBOX & QUOTE MODAL ── */
 
   .lightbox {
     display: none; position: fixed; inset: 0; z-index: 100040;
@@ -887,29 +901,7 @@
     <div class="hg-col-showcase-stack secki-zigzag-stack" id="seckiZigzagMount"></div>
   </section>
 </main>
-
-<!-- Slide-Over Quick Spec Drawer -->
-<div class="gal-qd-backdrop" id="galQuickDrawer" onclick="if(event.target===this) closeGalQuickDrawer()">
-  <aside class="gal-qd-panel" aria-label="Ürün Hızlı Mimari Önizleme">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
-      <div>
-        <div id="qdCat" style="font-size:10.5px;font-weight:800;letter-spacing:0.16em;color:#93D2F2;text-transform:uppercase;"></div>
-        <h2 id="qdTitle" style="font-family:var(--font-hg-serif);font-size:32px;font-weight:400;line-height:1.08;"></h2>
-      </div>
-      <button type="button" onclick="closeGalQuickDrawer()" style="width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.06);color:#fff;cursor:pointer;font-size:16px;">✕</button>
-    </div>
-    <div class="gal-qd-stage" onclick="openLightbox(document.getElementById('qdMainImg').src, document.getElementById('qdTitle').textContent)">
-      <img id="qdMainImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Ürün Önizleme">
-    </div>
-    <div class="gal-qd-thumbs" id="qdThumbs"></div>
-    <p id="qdDesc" style="font-size:13.5px;line-height:1.68;color:rgba(235,241,247,0.86);"></p>
-    <ul class="gal-qd-feats" id="qdFeats"></ul>
-    <div style="margin-top:auto;display:flex;gap:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.12);">
-      <a id="qdDetailLink" href="/urun" class="btn-ii-detail">Tam Ürün Sayfası →</a>
-      <button type="button" id="qdQuoteBtn" class="btn-gal-primary" style="height:44px;padding:0 20px;border-radius:999px;">✦ Teklif İste</button>
-    </div>
-  </aside>
-</div>
+<div class="gal-footer-blend" aria-hidden="true"></div>
 
 <!-- Lightbox -->
 <div class="lightbox" id="lightboxModal" onclick="if(event.target===this) closeLightbox()">
@@ -1173,8 +1165,8 @@ function renderTreatmentsLanding() {
                  aria-expanded="${isOpen}" aria-label="${esc(sc.title)}"
                  onclick="if(!this.classList.contains('is-open')) setActiveTreatmentPanel(${idx})"
                  onkeydown="if((event.key==='Enter'||event.key===' ')&&!this.classList.contains('is-open')){event.preventDefault();setActiveTreatmentPanel(${idx});}">
-              <img class="treat-img" src="${esc(sc.img)}" alt="${esc(sc.title)}" style="${isDarkSurface ? '' : 'opacity:0;'}" loading="lazy">
-              ${isDarkSurface ? '<div class="treat-scrim"></div>' : ''}
+              <img class="treat-img" src="${esc(sc.img)}" alt="${esc(sc.title)}" loading="lazy">
+              <div class="treat-scrim"></div>
               <div class="treat-closed">
                 <span class="treat-num">${esc(sc.chapter)}</span>
                 <span class="treat-vtitle">${esc(sc.title)}</span>
@@ -1216,7 +1208,7 @@ function renderTreatmentsLanding() {
         const btnClass = isDarkSurface ? 'treat-btn--light' : 'treat-btn--dark';
         return `
           <div class="treat-mobile-card ${vClass} ${isOpen ? 'is-open' : ''}">
-            ${isDarkSurface ? `<img class="treat-img" src="${esc(sc.img)}" alt="${esc(sc.title)}" style="opacity:0.45;"><div class="treat-scrim"></div>` : ''}
+            <img class="treat-img" src="${esc(sc.img)}" alt="${esc(sc.title)}" style="${isDarkSurface ? 'opacity:0.45;' : 'opacity:0.35;'}" loading="lazy"><div class="treat-scrim"></div>
             <button type="button" class="treat-mobile-trigger" aria-expanded="${isOpen}" onclick="setActiveTreatmentPanel(${idx})">
               <span class="treat-num">${esc(sc.chapter)}</span>
               <span class="treat-mobile-trigger-title">${esc(sc.title)}</span>
@@ -1372,8 +1364,7 @@ function renderCategoryShowcaseBands() {
             ` : ''}
             <div class="secki-band-actions">
               ${item.isLive
-                ? `<a href="/urun?id=${encodeURIComponent(item.slug)}" class="secki-btn-solid">Ürün Detayı →</a>
-                   <button type="button" class="secki-btn-ghost" onclick="openGalQuickDrawer('${esc(item.slug)}')">Hızlı İncele</button>`
+                ? `<a href="/urun?id=${encodeURIComponent(item.slug)}" class="secki-btn-solid">Ürün Detayı →</a>`
                 : `<button type="button" class="secki-btn-solid" onclick="openGalQuoteModal('${esc(sc.title)} · ${esc(item.title)}')">Bu Ölçüde Teklif Al →</button>`
               }
               <button type="button" class="secki-btn-ghost" onclick="openGalQuoteModal('${esc(item.title)}')">✦ Özel Ölçü Teklifi</button>
@@ -1390,33 +1381,7 @@ function renderCategoryShowcaseBands() {
   });
 }
 
-/* ── QUICK DRAWER, LIGHTBOX & QUOTE MODAL ── */
-function openGalQuickDrawer(slug) {
-  const p = _galProducts.find(item => item.slug === slug);
-  if (!p) return;
-  const drawer = document.getElementById('galQuickDrawer');
-  document.getElementById('qdCat').textContent = `${p.kategori || 'Özel Ürün'}${p.olcu ? ' · ' + p.olcu : ''}`;
-  document.getElementById('qdTitle').textContent = p.title || 'Tasarım Ürünü';
-  document.getElementById('qdDesc').textContent = p.kisa_aciklama || p.aciklama || '';
-  const imgs = Array.from(new Set([p.ana_resim, ...(Array.isArray(p.gallery_images) ? p.gallery_images : [])].filter(Boolean)));
-  const mainImg = document.getElementById('qdMainImg');
-  mainImg.src = imgs[0] || LANDING_THEME.image;
-  document.getElementById('qdThumbs').innerHTML = imgs.length > 1
-    ? imgs.map((u, idx) => `<button type="button" class="gal-qd-thumb${idx === 0 ? ' active' : ''}" onclick="document.getElementById('qdMainImg').src='${esc(u)}';this.parentNode.querySelectorAll('.gal-qd-thumb').forEach(b=>b.classList.remove('active'));this.classList.add('active');"><img src="${esc(u)}" alt=""></button>`).join('')
-    : '';
-  const feats = Array.isArray(p.ozellikler) ? p.ozellikler : [];
-  document.getElementById('qdFeats').innerHTML = feats.map(f => `<li>✦ ${esc(f)}</li>`).join('');
-  document.getElementById('qdDetailLink').href = `/urun?id=${encodeURIComponent(p.slug)}`;
-  document.getElementById('qdQuoteBtn').onclick = () => {
-    closeGalQuickDrawer();
-    openGalQuoteModal(p.title);
-  };
-  drawer.classList.add('open');
-}
-
-function closeGalQuickDrawer() {
-  document.getElementById('galQuickDrawer')?.classList.remove('open');
-}
+/* ── LIGHTBOX & QUOTE MODAL ── */
 
 function openLightbox(src, caption) {
   const imgEl = document.getElementById('lbImg');
@@ -1547,7 +1512,6 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeLightbox();
     closeGalQuoteModal();
-    closeGalQuickDrawer();
   }
 });
 

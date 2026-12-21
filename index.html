@@ -1155,8 +1155,105 @@
 <style>
   #homeCollectionBands .hg-col-band-bg.is-pending { opacity: 0; }
   #homeCollectionBands .hg-col-band-bg { transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 1.2s var(--ease-hg); }
+  .home-col-intro-wrap {
+    width: 100%;
+    max-width: 1380px;
+    margin: 0 auto;
+  }
+
+  /* Koleksiyon açılış ekranlarıyla birebir eşleşen kategori renk paletleri */
+  #catPanelKahve {
+    background:
+      radial-gradient(ellipse 64% 82% at 14% 20%, rgba(245, 158, 11, 0.19) 0%, transparent 66%),
+      radial-gradient(ellipse 56% 74% at 86% 86%, rgba(234, 88, 12, 0.15) 0%, transparent 68%),
+      linear-gradient(135deg, #16110D 0%, #271C13 100%);
+    border-color: rgba(226, 183, 97, 0.38);
+    box-shadow: 0 28px 66px -26px rgba(22, 17, 13, 0.56);
+  }
+  #catPanelKahve .hg-col-band-media { background: #16110D; }
+  #catPanelKahve.fade-left .hg-col-band-scrim {
+    background: linear-gradient(90deg, rgba(22, 17, 13, 0.96) 0%, rgba(22, 17, 13, 0.48) 9%, rgba(22, 17, 13, 0) 22%);
+  }
+  #catPanelKahve .hg-col-band-eyebrow,
+  #catPanelKahve .hg-col-band-title em { color: #E2B761; }
+  #catPanelKahve .hg-col-band-count {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(226, 183, 97, 0.42);
+    color: #FDE68A;
+  }
+
+  #catPanelDolap {
+    background:
+      radial-gradient(ellipse 64% 82% at 86% 22%, rgba(56, 189, 248, 0.18) 0%, transparent 66%),
+      radial-gradient(ellipse 56% 74% at 14% 86%, rgba(16, 185, 129, 0.15) 0%, transparent 68%),
+      linear-gradient(135deg, #0A1924 0%, #102B3D 100%);
+    border-color: rgba(125, 211, 252, 0.36);
+    box-shadow: 0 28px 66px -26px rgba(10, 25, 36, 0.54);
+  }
+  #catPanelDolap .hg-col-band-media { background: #0A1924; }
+  #catPanelDolap.fade-right .hg-col-band-scrim {
+    background: linear-gradient(270deg, rgba(10, 25, 36, 0.96) 0%, rgba(10, 25, 36, 0.48) 9%, rgba(10, 25, 36, 0) 22%);
+  }
+  #catPanelDolap .hg-col-band-eyebrow,
+  #catPanelDolap .hg-col-band-title em { color: #7DD3FC; }
+  #catPanelDolap .hg-col-band-count {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(125, 211, 252, 0.40);
+    color: #BAE6FD;
+  }
+
+  #catPanelYatak {
+    background:
+      radial-gradient(ellipse 64% 82% at 14% 22%, rgba(168, 85, 247, 0.20) 0%, transparent 66%),
+      radial-gradient(ellipse 56% 74% at 86% 86%, rgba(236, 72, 153, 0.13) 0%, transparent 68%),
+      linear-gradient(135deg, #1A1120 0%, #2C1B36 100%);
+    border-color: rgba(240, 171, 252, 0.34);
+    box-shadow: 0 28px 66px -26px rgba(26, 17, 32, 0.54);
+  }
+  #catPanelYatak .hg-col-band-media { background: #1A1120; }
+  #catPanelYatak.fade-left .hg-col-band-scrim {
+    background: linear-gradient(90deg, rgba(26, 17, 32, 0.96) 0%, rgba(26, 17, 32, 0.48) 9%, rgba(26, 17, 32, 0) 22%);
+  }
+  #catPanelYatak .hg-col-band-eyebrow,
+  #catPanelYatak .hg-col-band-title em { color: #F0ABFC; }
+  #catPanelYatak .hg-col-band-count {
+    background: rgba(168, 85, 247, 0.18);
+    border-color: rgba(240, 171, 252, 0.40);
+    color: #F5D0FE;
+  }
+
+  @media (max-width: 920px) {
+    #catPanelKahve.fade-left .hg-col-band-scrim {
+      background: linear-gradient(180deg, rgba(22, 17, 13, 0.08) 76%, rgba(22, 17, 13, 0.86) 100%);
+    }
+    #catPanelDolap.fade-right .hg-col-band-scrim {
+      background: linear-gradient(180deg, rgba(10, 25, 36, 0.08) 76%, rgba(10, 25, 36, 0.86) 100%);
+    }
+    #catPanelYatak.fade-left .hg-col-band-scrim {
+      background: linear-gradient(180deg, rgba(26, 17, 32, 0.08) 76%, rgba(26, 17, 32, 0.86) 100%);
+    }
+  }
 </style>
 <section class="hg-col-showcase-stack" id="homeCollectionBands" aria-label="Üç Ana Koleksiyon Dünyası">
+  <div class="home-col-intro-wrap">
+    <div class="section-head-split" style="margin-bottom:8px;">
+      <div>
+        <div class="section-kicker">✦ Mimari Koleksiyon Dünyası · Üç Ana Seri</div>
+        <h2 class="section-heading">Mekânınıza Özel <em>Koleksiyon</em> Serileri</h2>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:14px;">
+        <p class="section-lead" style="margin:0;">
+          Kahve köşesi, modüler dolap ve yatak odası koleksiyonlarının tamamını kendi renk atmosferiyle keşfedin; seriye ait tüm parçaları inceleyin.
+        </p>
+        <a href="koleksiyon.html" class="btn-hg-wipe">
+          <span class="btn-hg-wipe-inner">
+            <span class="btn-hg-wipe-row main">Tüm Koleksiyonları Gez →</span>
+            <span class="btn-hg-wipe-row clone" aria-hidden="true">Tüm Koleksiyonları Gez →</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
   <!-- Band 1: Solda karanlık metin · Sağda görselin tamamı (sağdan sola yumuşak geçiş) -->
   <article class="hg-col-showcase-band fade-left" id="catPanelKahve">
     <div class="hg-col-band-media">
@@ -1293,22 +1390,32 @@
     overflow: hidden;
   }
   .home-secki-panel--photo {
-    background: #1B2822;
+    background:
+      radial-gradient(circle at 22% 24%, rgba(245, 158, 11, 0.24), transparent 62%),
+      linear-gradient(140deg, #19100B 0%, #2C1A10 100%);
     color: #FAF8F4;
+    border: 1px solid rgba(246, 200, 110, 0.28);
   }
   .home-secki-panel--stone {
-    background: #E8E1D4;
-    color: #15253A;
-    border: 1px solid rgba(21, 37, 58, 0.1);
+    background:
+      radial-gradient(circle at 24% 26%, rgba(56, 189, 248, 0.22), transparent 62%),
+      linear-gradient(140deg, #0A1924 0%, #102B3D 100%);
+    color: #FAF8F4;
+    border: 1px solid rgba(147, 210, 242, 0.28);
   }
   .home-secki-panel--mist {
-    background: #DCE5EE;
-    color: #15253A;
-    border: 1px solid rgba(21, 37, 58, 0.1);
+    background:
+      radial-gradient(circle at 24% 26%, rgba(99, 102, 241, 0.24), transparent 62%),
+      linear-gradient(140deg, #0E1320 0%, #182136 100%);
+    color: #FAF8F4;
+    border: 1px solid rgba(165, 243, 252, 0.28);
   }
   .home-secki-panel--navy {
-    background: #0F2036;
+    background:
+      radial-gradient(circle at 24% 26%, rgba(74, 120, 98, 0.28), transparent 62%),
+      linear-gradient(140deg, #131B17 0%, #1D2A23 100%);
     color: #FAF8F4;
+    border: 1px solid rgba(232, 213, 181, 0.28);
   }
   .home-secki-bg-img {
     position: absolute;
@@ -1320,7 +1427,7 @@
     pointer-events: none;
   }
   .home-secki-slot:not(.is-active) .home-secki-bg-img {
-    opacity: 0.32;
+    opacity: 0.36;
     transform: scale(1.06);
   }
   .home-secki-slot.is-active .home-secki-bg-img {
@@ -1333,15 +1440,17 @@
     pointer-events: none;
     transition: opacity 0.45s ease;
   }
-  .home-secki-panel--photo .home-secki-scrim,
-  .home-secki-panel--navy .home-secki-scrim {
-    background: linear-gradient(105deg, rgba(9, 19, 33, 0.88) 0%, rgba(12, 24, 38, 0.62) 48%, rgba(12, 24, 38, 0.22) 100%);
+  .home-secki-panel--photo .home-secki-scrim {
+    background: linear-gradient(105deg, rgba(25, 16, 11, 0.92) 0%, rgba(25, 16, 11, 0.66) 46%, rgba(25, 16, 11, 0.16) 100%);
   }
   .home-secki-panel--stone .home-secki-scrim {
-    background: linear-gradient(105deg, rgba(232, 225, 212, 0.94) 0%, rgba(232, 225, 212, 0.72) 44%, rgba(232, 225, 212, 0.08) 100%);
+    background: linear-gradient(105deg, rgba(10, 25, 36, 0.92) 0%, rgba(10, 25, 36, 0.66) 46%, rgba(10, 25, 36, 0.16) 100%);
   }
   .home-secki-panel--mist .home-secki-scrim {
-    background: linear-gradient(105deg, rgba(220, 229, 238, 0.94) 0%, rgba(220, 229, 238, 0.72) 44%, rgba(220, 229, 238, 0.08) 100%);
+    background: linear-gradient(105deg, rgba(14, 19, 32, 0.92) 0%, rgba(14, 19, 32, 0.66) 46%, rgba(14, 19, 32, 0.16) 100%);
+  }
+  .home-secki-panel--navy .home-secki-scrim {
+    background: linear-gradient(105deg, rgba(19, 27, 23, 0.92) 0%, rgba(19, 27, 23, 0.66) 46%, rgba(19, 27, 23, 0.16) 100%);
   }
   .home-secki-collapsed {
     position: relative;
@@ -1452,15 +1561,21 @@
     text-decoration: none;
     transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
   }
-  .home-secki-panel--photo .home-secki-cta,
-  .home-secki-panel--navy .home-secki-cta {
-    background: #E2C47F;
-    color: #0E1D31;
+  .home-secki-panel--photo .home-secki-cta {
+    background: #F6C86E;
+    color: #19100B;
   }
-  .home-secki-panel--stone .home-secki-cta,
+  .home-secki-panel--stone .home-secki-cta {
+    background: #93D2F2;
+    color: #0A1924;
+  }
   .home-secki-panel--mist .home-secki-cta {
-    background: #15253A;
-    color: #FAF8F4;
+    background: #A5F3FC;
+    color: #0E1320;
+  }
+  .home-secki-panel--navy .home-secki-cta {
+    background: #E8D5B5;
+    color: #131B17;
   }
   .home-secki-cta:hover {
     transform: translateY(-2px);
@@ -1476,10 +1591,10 @@
     overflow: hidden;
     position: relative;
   }
-  .home-secki-mobile-card.home-secki-panel--photo { background: #1B2822; color: #FAF8F4; }
-  .home-secki-mobile-card.home-secki-panel--stone { background: #E8E1D4; color: #15253A; }
-  .home-secki-mobile-card.home-secki-panel--mist  { background: #DCE5EE; color: #15253A; }
-  .home-secki-mobile-card.home-secki-panel--navy  { background: #0F2036; color: #FAF8F4; }
+  .home-secki-mobile-card.home-secki-panel--photo { background: #19100B; color: #FAF8F4; border: 1px solid rgba(246, 200, 110, 0.28); }
+  .home-secki-mobile-card.home-secki-panel--stone { background: #0A1924; color: #FAF8F4; border: 1px solid rgba(147, 210, 242, 0.28); }
+  .home-secki-mobile-card.home-secki-panel--mist  { background: #0E1320; color: #FAF8F4; border: 1px solid rgba(165, 243, 252, 0.28); }
+  .home-secki-mobile-card.home-secki-panel--navy  { background: #131B17; color: #FAF8F4; border: 1px solid rgba(232, 213, 181, 0.28); }
   .home-secki-mobile-trigger {
     width: 100%;
     display: flex;
