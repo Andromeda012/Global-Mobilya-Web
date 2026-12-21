@@ -522,20 +522,77 @@
     50%      { transform: translateY(4px); }
   }
 
-  /* ── SLIDES 1..N: TEK KUTUDA BİREBİR HİZALI FERAH SUNUM KOLONU (SIFIR ÇAKIŞMA) ── */
+  /* ── SLIDES 1..N: GENİŞLETİLMİŞ SAHNE + SOL/SAĞ OK NAVİGASYONU (SIFIR ÇAKIŞMA) ── */
   .cam-col-slide {
-    padding: clamp(10px, 1.3vh, 14px) clamp(16px, 2.8vw, 48px) clamp(10px, 1.4vh, 16px);
+    padding: clamp(10px, 1.3vh, 14px) clamp(16px, 2.8vw, 48px) clamp(44px, 5.2vh, 56px);
   }
   /* Hem üst başlık satırı hem sahne görseli AYNI genişlik kutusunu paylaşır -> Sol & sağ kenarlar birebir hizalı */
   .cam-stage-column {
-    width: min(1240px, 92vw, calc((100svh - 316px) * 1.7933));
+    width: min(1480px, calc(100vw - 148px), calc((100svh - 246px) * 1.7933));
     height: 100%;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: center;
     align-items: stretch;
     gap: clamp(8px, 1vh, 12px);
+  }
+  /* Sol & Sağ Yan Koleksiyon Geçiş Okları */
+  .cam-side-arrow {
+    position: absolute;
+    top: 52%;
+    transform: translateY(-50%);
+    z-index: 60;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(14, 12, 16, 0.68);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #F7F5F0;
+    font-size: 22px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    transition: all 0.26s var(--ease-hg);
+  }
+  .cam-side-arrow.prev { left: clamp(12px, 1.8vw, 26px); }
+  .cam-side-arrow.next { right: clamp(12px, 1.8vw, 26px); }
+  .cam-side-arrow:hover {
+    background: var(--stage-accent);
+    border-color: var(--stage-accent);
+    color: #14100C;
+    transform: translateY(-50%) scale(1.08);
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.68);
+  }
+  .cam-side-arrow::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(12, 10, 14, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #FAF8F4;
+    font-family: var(--font-hg-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .cam-side-arrow.prev::after { left: 60px; transform: translateY(-50%) translateX(-4px); }
+  .cam-side-arrow.next::after { right: 60px; transform: translateY(-50%) translateX(4px); }
+  .cam-side-arrow:hover::after {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
   }
 
   .cam-top-nav {
@@ -747,7 +804,9 @@
 
   /* Etkileşimli Ana Görsel Üzeri Showroom Çerçevesi (Gemini Hotspot Haritası) */
   .scase-stage-shell {
-    width: 100%;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
     border-radius: 18px;
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.2);
@@ -779,7 +838,7 @@
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: min(60vh, 540px);
+    max-height: min(67vh, 760px);
     display: block;
     object-fit: contain;
     user-select: none;
@@ -975,6 +1034,9 @@
     display: flex;
     flex-wrap: nowrap;
     gap: 7px;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: thin;
   }
   .scase-dock-pill {
     display: inline-flex;
@@ -1041,26 +1103,32 @@
     transform: scale(1.02);
   }
 
-  /* Sağ Nokta Navigasyon Rayı */
+  /* Alt Orta Yatay Nokta Navigasyon Rayı (Sol/Sağ oklarla çakışmaz) */
   .col-index-nav {
     position: fixed;
-    right: 20px;
-    top: 50%;
-    transform: translateY(-50%);
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
     z-index: 800;
     display: flex;
-    flex-direction: column;
-    gap: 13px;
-    padding: 14px 9px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 11px;
+    padding: 8px 14px;
     background: rgba(14, 12, 16, 0.65);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-radius: 40px;
     border: 1px solid rgba(255, 255, 255, 0.16);
+    max-width: calc(100vw - 32px);
+    overflow: visible;
   }
   .col-index-dot {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.3);
     cursor: pointer;
@@ -1077,9 +1145,9 @@
   .col-index-dot::before {
     content: attr(data-name);
     position: absolute;
-    right: 22px;
-    top: 50%;
-    transform: translateY(-50%) translateX(6px);
+    left: 50%;
+    bottom: calc(100% + 12px);
+    transform: translateX(-50%) translateY(6px);
     background: rgba(16, 13, 16, 0.94);
     color: #fff;
     padding: 5px 12px;
@@ -1094,7 +1162,7 @@
   }
   .col-index-dot:hover::before {
     opacity: 1;
-    transform: translateY(-50%) translateX(0);
+    transform: translateX(-50%) translateY(0);
   }
 
   /* Lightbox & Quote & 3D Modals */
@@ -1187,8 +1255,11 @@
 
   @media (max-height: 860px) and (min-width: 641px) {
     .cam-stage-column {
-      width: min(1240px, 92vw, calc((100svh - 332px) * 1.7933));
+      width: min(1420px, calc(100vw - 144px), calc((100svh - 208px) * 1.7933));
       gap: 6px;
+    }
+    .scase-master-photo {
+      max-height: min(63vh, 570px);
     }
     .cam-slide-core {
       gap: 8px;
@@ -1212,7 +1283,7 @@
 
   @media (max-width: 960px) {
     .cam-stage-column {
-      width: min(92vw, calc((100svh - 335px) * 1.7933));
+      width: min(calc(100vw - 116px), calc((100svh - 240px) * 1.7933));
     }
     .cam-col-head {
       flex-direction: column;
@@ -1229,17 +1300,32 @@
 
   @media (max-width: 640px) {
     .col-index-nav {
-      right: 8px;
-      padding: 10px 6px;
-      gap: 9px;
+      bottom: 8px;
+      padding: 7px 11px;
+      gap: 8px;
     }
     .col-index-dot {
       width: 7px;
       height: 7px;
     }
     .cam-col-slide {
-      padding: 10px 36px 12px 12px;
+      padding: 10px 14px 52px;
     }
+    .cam-side-arrow {
+      top: auto;
+      bottom: 8px;
+      transform: none;
+      width: 36px;
+      height: 36px;
+      font-size: 16px;
+      z-index: 810;
+    }
+    .cam-side-arrow:hover {
+      transform: scale(1.06);
+    }
+    .cam-side-arrow::after { display: none; }
+    .cam-side-arrow.prev { left: 10px; }
+    .cam-side-arrow.next { right: 10px; }
     .cam-stage-column {
       width: 100%;
       gap: 8px;
@@ -1714,7 +1800,10 @@ window.glideToSlide = flyCameraToSlide;
 
 function selectCategory(cat, initialSlideIdx = 0) {
   if (_isTransitioning) return;
-  _activeCategory = CATEGORIES.includes(cat) ? cat : CATEGORIES[0];
+  const normalized = window.GKM_SUPABASE?.normalizeCollectionCategory
+    ? window.GKM_SUPABASE.normalizeCollectionCategory(cat, '')
+    : cat;
+  _activeCategory = CATEGORIES.includes(normalized) ? normalized : CATEGORIES[0];
   _activeSlideIdx = -1;
   renderCategoryDeck(_activeCategory, initialSlideIdx);
 }
@@ -1766,13 +1855,14 @@ function renderCategoryDeck(category, initialSlideIdx = 0) {
       </div>
       <div class="cam-intro-bottom">
         ${introCtaHtml}
-        ${_visibleList.length ? `<div style="margin-top:10px;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(247,245,240,0.62);font-weight:600;">Fare tekerleği ile aşağı kaydırarak da gezebilirsiniz</div>` : ''}
       </div>
     </section>
   `;
 
   const colSlidesHtml = _visibleList.map((c, idx) => {
     const slideNum = idx + 1;
+    const hasPrev = slideNum > 1;
+    const prevCol = hasPrev ? _visibleList[idx - 1] : null;
     const hasNext = slideNum < _visibleList.length;
     const nextCol = hasNext ? _visibleList[idx + 1] : null;
     const pieces = Array.isArray(c.pieces) ? c.pieces : [];
@@ -1811,13 +1901,18 @@ function renderCategoryDeck(category, initialSlideIdx = 0) {
 
     return `
       <section class="cam-slide cam-col-slide" id="stage-${escHtml(c.slug)}" data-slug="${escHtml(c.slug)}">
+        <button type="button" class="cam-side-arrow prev" onclick="flyCameraToSlide(${slideNum - 1})"
+          data-tip="${hasPrev ? `Önceki: ${escHtml(prevCol.name)}` : 'Kategori Girişine Dön'}"
+          aria-label="${hasPrev ? `Önceki koleksiyon: ${escHtml(prevCol.name)}` : 'Kategori Girişine Dön'}">‹</button>
+        ${hasNext ? `
+          <button type="button" class="cam-side-arrow next" onclick="flyCameraToSlide(${slideNum + 1})"
+            data-tip="Sonraki: ${escHtml(nextCol.name)}"
+            aria-label="Sonraki koleksiyon: ${escHtml(nextCol.name)}">›</button>
+        ` : ''}
         <div class="cam-stage-column">
           <div class="cam-top-nav">
             <div class="cam-top-nav-group">
               <button type="button" class="cam-nav-pill" onclick="flyCameraToSlide(0)">↑ Başa Dön</button>
-              ${slideNum > 1
-                ? `<button type="button" class="cam-nav-pill" onclick="flyCameraToSlide(${slideNum - 1})">← Önceki</button>`
-                : ''}
             </div>
             <span class="cam-slide-counter">SERİ ${String(slideNum).padStart(2, '0')} / ${String(_visibleList.length).padStart(2, '0')}</span>
           </div>
@@ -1848,12 +1943,6 @@ function renderCategoryDeck(category, initialSlideIdx = 0) {
             <div class="cam-visual-frame-wrap">
               ${visualBlockHtml}
             </div>
-          </div>
-
-          <div class="cam-bottom-nav">
-            ${hasNext
-              ? `<button type="button" class="cam-nav-pill primary" onclick="flyCameraToSlide(${slideNum + 1})">Diğer Koleksiyon: ${escHtml(nextCol.name)} ↓</button>`
-              : `<button type="button" class="cam-nav-pill primary" onclick="flyCameraToSlide(0)">↑ Kategori Başlangıcına Dön</button>`}
           </div>
         </div>
       </section>
@@ -2146,10 +2235,10 @@ function initDeckScrollNavigation() {
 
   window.addEventListener('keydown', (e) => {
     if (isOverlayOrInputActive(e.target)) return;
-    if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+    if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === 'ArrowRight') {
       e.preventDefault();
       stepSlide(1);
-    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+    } else if (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'ArrowLeft') {
       e.preventDefault();
       stepSlide(-1);
     }

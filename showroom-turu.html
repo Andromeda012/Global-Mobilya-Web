@@ -784,6 +784,7 @@
 </div>
 
 <script src="js/supabase-config.js"></script>
+<script type="module" src="js/heroConfig.js"></script>
 <script src="js/ps4FlowCanvas.js"></script>
 <script>
 const HALL_DEFS = [
@@ -811,7 +812,7 @@ const HALL_DEFS = [
     name: 'Yatak Odası Suitleri',
     short: '03 · Yatak Odası',
     desc: 'Gardırop, komodin ve başlıktan oluşan bütünsel yatak odası dünyaları.',
-    fallbackImg: 'resim/showroom/hero_portmanto.jpg',
+    fallbackImg: 'https://cdn.globalkapakmobilya.com/products/barcelona-yatak-odasi-ooqs-1797254551357-h8og.jpg',
     theme: { c1: '#7CC2E6', c2: '#D97706', accent: '#E2C47F' }
   },
   {
@@ -866,6 +867,7 @@ function buildHallsFromLive(cols, prods) {
     img: c.hero_image_url || 'resim/showroom/hero_bergamo.jpg',
     href: `/koleksiyon.html?id=${encodeURIComponent(c.slug)}`,
     quoteName: c.name,
+    rawCol: c,
     pieces: Array.isArray(c.pieces) ? c.pieces : [],
     units: Array.isArray(c.ai_focal_plan?.units) ? c.ai_focal_plan.units : [],
     metaChip: `${(c.pieces || []).length || 1} Modül · Ölçüye Uyarlanır`
@@ -972,37 +974,60 @@ function renderCurrentStand(walkDir = 'next') {
 
   const isAdded = _tourWishlist.some(w => w.uid === stand.uid);
 
-  const hotspotsHtml = (stand.units || []).map((u, idx) => {
-    const normPct = (val, fallback) => {
-      const n = Number(val);
-      if (!Number.isFinite(n)) return fallback;
-      return n <= 1 ? n * 100 : n;
-    };
-    const rawX = u.cx !== undefined ? u.cx : (u.x1 !== undefined && u.x2 !== undefined ? (Number(u.x1) + Number(u.x2)) / 2 : 50);
-    const rawY = u.cy !== undefined ? u.cy : (u.y1 !== undefined && u.y2 !== undefined ? (Number(u.y1) + Number(u.y2)) / 2 : 52);
-    const cx = Math.max(5, Math.min(95, normPct(rawX, 50)));
-    const cy = Math.max(8, Math.min(92, normPct(rawY, 52)));
-    const matchedPiece = stand.pieces[idx % Math.max(1, stand.pieces.length)];
-    const targetUrl = matchedPiece?.slug ? `/urun?id=${encodeURIComponent(matchedPiece.slug)}` : stand.href;
-    const label = esc(matchedPiece?.name || u.label || `Modül ${idx + 1}`);
-    return `
-      <a href="${targetUrl}" class="st-hs-pin" style="left:${cx.toFixed(1)}%;top:${cy.toFixed(1)}%;" title="${label}">
-        <span class="st-hs-tip">${label} →</span>
-      </a>
-    `;
-  }).join('');
+  const sceneHotspots = (stand.rawCol && window.GKM_HERO_CONFIG?.resolveCollectionSceneConfig)
+    ? (window.GKM_HERO_CONFIG.resolveCollectionSceneConfig(stand.rawCol)?.hotspots || [])
+    : [];
+
+  const hotspotsHtml = sceneHotspots.length
+    ? sceneHotspots.filter(h => h.link).map(h => {
+        const cx = Math.max(5, Math.min(95, Number(h.leftPct || 0) + Number(h.widthPct || 0) / 2));
+        const cy = Math.max(8, Math.min(92, Number(h.topPct || 0) + Number(h.heightPct || 0) / 2));
+        const label = esc(h.label || 'Modül');
+        return `
+          <a href="${esc(h.link)}" class="st-hs-pin" style="left:${cx.toFixed(1)}%;top:${cy.toFixed(1)}%;" title="${label}">
+            <span class="st-hs-tip">${label} →</span>
+          </a>
+        `;
+      }).join('')
+    : (stand.units || []).map((u, idx) => {
+        const normPct = (val, fallback) => {
+          const n = Number(val);
+          if (!Number.isFinite(n)) return fallback;
+          return n <= 1 ? n * 100 : n;
+        };
+        const rawX = u.cx !== undefined ? u.cx : (u.x1 !== undefined && u.x2 !== undefined ? (Number(u.x1) + Number(u.x2)) / 2 : 50);
+        const rawY = u.cy !== undefined ? u.cy : (u.y1 !== undefined && u.y2 !== undefined ? (Number(u.y1) + Number(u.y2)) / 2 : 52);
+        const cx = Math.max(5, Math.min(95, normPct(rawX, 50)));
+        const cy = Math.max(8, Math.min(92, normPct(rawY, 52)));
+        const bySlug = u.piece_slug ? stand.pieces.find(pc => pc.slug === u.piece_slug) : null;
+        if (!bySlug) return '';
+        const targetUrl = `/urun?id=${encodeURIComponent(bySlug.slug)}`;
+        const lbl = window.GKM_HERO_CONFIG?.formatCanonicalPieceTitle
+          ? window.GKM_HERO_CONFIG.formatCanonicalPieceTitle(bySlug, stand.title)
+          : (bySlug.name || u.label || `Modül ${idx + 1}`);
+        return `
+          <a href="${targetUrl}" class="st-hs-pin" style="left:${cx.toFixed(1)}%;top:${cy.toFixed(1)}%;" title="${esc(lbl)}">
+            <span class="st-hs-tip">${esc(lbl)} →</span>
+          </a>
+        `;
+      }).join('');
 
   const piecesHtml = stand.pieces.length ? `
     <div style="font-size:10.5px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--st-gold);margin-bottom:6px;">
       Koleksiyon Modülleri (${stand.pieces.length} Parça)
     </div>
     <div class="st-pieces-list">
-      ${stand.pieces.map((p, idx) => `
-        <a href="/urun?id=${encodeURIComponent(p.slug)}" class="st-piece-row">
-          <span><strong>${esc(p.name || p.title || `Modül ${idx + 1}`)}</strong>${p.dimensions ? ` <small style="opacity:0.7;">(${esc(p.dimensions)})</small>` : ''}</span>
-          <span style="color:var(--st-gold);font-weight:700;">Detay →</span>
-        </a>
-      `).join('')}
+      ${stand.pieces.map((p, idx) => {
+        const pLabel = window.GKM_HERO_CONFIG?.formatCanonicalPieceTitle
+          ? window.GKM_HERO_CONFIG.formatCanonicalPieceTitle(p, stand.title)
+          : (p.name || p.title || `Modül ${idx + 1}`);
+        return `
+          <a href="/urun?id=${encodeURIComponent(p.slug)}" class="st-piece-row">
+            <span><strong>${esc(pLabel)}</strong>${p.dimensions ? ` <small style="opacity:0.7;">(${esc(p.dimensions)})</small>` : ''}</span>
+            <span style="color:var(--st-gold);font-weight:700;">Detay →</span>
+          </a>
+        `;
+      }).join('')}
     </div>
   ` : '';
 

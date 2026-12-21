@@ -9,7 +9,7 @@
 import React, { useState } from 'https://esm.sh/react@18.3.1';
 import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client';
 import { AnimatePresence, MotionConfig, motion } from 'https://esm.sh/framer-motion@11.11.17?deps=react@18.3.1,react-dom@18.3.1';
-import { resolveCollectionSceneConfig } from './heroConfig.js';
+import { resolveCollectionSceneConfig, formatCanonicalPieceTitle } from './heroConfig.js';
 
 const h = React.createElement;
 const STAGE_ENTRIES = new Map();
@@ -41,33 +41,38 @@ function preloadDetailIntent(imgUrl = '') {
 }
 
 function InteractiveHotspotZone({ item, isActive, isDimmed, onActivate, onDeactivate }) {
-  return h(
-    'a',
-    {
-      href: item.link || '#',
-      className: `scase-hotspot-zone${isActive ? ' is-hovered' : ''}${isDimmed ? ' is-dimmed' : ''}`,
-      'data-module-id': item.id,
-      'aria-label': `${item.label} detaylarını incele`,
-      style: {
-        left: `${item.leftPct}%`,
-        top: `${item.topPct}%`,
-        width: `${item.widthPct}%`,
-        height: `${item.heightPct}%`,
-        zIndex: isActive ? 48 : 42,
-      },
-      onMouseEnter: () => {
-        preloadDetailIntent(item.pieceImageUrl);
-        onActivate(item.id);
-      },
-      onFocus: () => {
-        preloadDetailIntent(item.pieceImageUrl);
-        onActivate(item.id);
-      },
-      onTouchStart: () => preloadDetailIntent(item.pieceImageUrl),
-      onMouseLeave: () => onDeactivate(item.id),
-      onBlur: () => onDeactivate(item.id),
-      onClick: (e) => e.stopPropagation(),
+  const hasLink = Boolean(item.link && item.link !== '#');
+  const tagName = hasLink ? 'a' : 'div';
+  const props = {
+    className: `scase-hotspot-zone${isActive ? ' is-hovered' : ''}${isDimmed ? ' is-dimmed' : ''}`,
+    'data-module-id': item.id,
+    'aria-label': hasLink ? `${item.label} detaylarını incele` : item.label,
+    style: {
+      left: `${item.leftPct}%`,
+      top: `${item.topPct}%`,
+      width: `${item.widthPct}%`,
+      height: `${item.heightPct}%`,
+      zIndex: isActive ? 48 : 42,
+      cursor: hasLink ? 'pointer' : 'default',
     },
+    onMouseEnter: () => {
+      if (hasLink) preloadDetailIntent(item.pieceImageUrl);
+      onActivate(item.id);
+    },
+    onFocus: () => {
+      if (hasLink) preloadDetailIntent(item.pieceImageUrl);
+      onActivate(item.id);
+    },
+    onTouchStart: () => { if (hasLink) preloadDetailIntent(item.pieceImageUrl); },
+    onMouseLeave: () => onDeactivate(item.id),
+    onBlur: () => onDeactivate(item.id),
+    onClick: (e) => e.stopPropagation(),
+  };
+  if (hasLink) props.href = item.link;
+
+  return h(
+    tagName,
+    props,
     h('div', { className: 'scase-hotspot-halo', 'aria-hidden': 'true' }),
     h('span', { className: 'scase-pin-beacon', 'aria-hidden': 'true' }),
     h(
@@ -89,24 +94,13 @@ function InteractiveHotspotZone({ item, isActive, isDimmed, onActivate, onDeacti
             h('span', { className: 'scase-tooltip-eyebrow' }, item.eyebrow),
             h('strong', { className: 'scase-tooltip-title' }, item.label),
             item.dimensions ? h('span', { className: 'scase-tooltip-dim' }, item.dimensions) : null,
-            h('span', { className: 'scase-tooltip-link' }, 'İncelemek için tıklayın →')
+            hasLink
+              ? h('span', { className: 'scase-tooltip-link' }, 'İncelemek için tıklayın →')
+              : h('span', { className: 'scase-tooltip-dim', style: { marginTop: '4px' } }, 'Koleksiyon Bütünleyici Parça')
           )
         : null
     )
   );
-}
-
-function formatDockPieceTitle(p, colName) {
-  const rawName = String(p?.name || p?.title || '').trim();
-  const cName = String(colName || '').trim();
-  const slug = String(p?.slug || '').toLowerCase();
-  if (rawName && rawName.toLowerCase() !== cName.toLowerCase()) return rawName;
-  if (slug.includes('kucuk-kahve-kosesi')) return 'Küçük Boy Modül';
-  if (slug.includes('orta-kahve-kosesi')) return 'Orta Boy Modül';
-  if (slug.includes('buyuk-kahve-kosesi')) return 'Büyük Boy Modül';
-  const doorMatch = slug.match(/(\d+)-kapili-dolap/);
-  if (doorMatch) return `${doorMatch[1]} Kapılı Dolap Modülü`;
-  return rawName || cName || 'Koleksiyon Parçası';
 }
 
 function CollectionShowcaseStage({ scene, collection }) {
@@ -115,15 +109,15 @@ function CollectionShowcaseStage({ scene, collection }) {
   const pieces = Array.isArray(collection?.pieces) ? collection.pieces : [];
   const colName = String(collection?.name || scene?.alt || '').trim();
 
-  // Alt seçici barda görünen parçaları hotspot ile eşle
+  // Alt seçici barda görünen parçaları yalnızca gerçek eşleşen hotspot ile ilişkilendir (görselde olmayan parçaya yanlış hotspot bağlama!)
   const dockEntries = pieces.length
     ? pieces.map((pc, idx) => {
-        const matchedHotspot = hotspots.find(hp => hp.pieceSlug && hp.pieceSlug === pc.slug) || hotspots[idx % Math.max(1, hotspots.length)];
+        const matchedHotspot = hotspots.find(hp => hp.pieceSlug && hp.pieceSlug === pc.slug) || null;
         const dims = String(pc.dimensions || pc.olcu || '').trim();
         return {
           key: pc.slug || `pc-${idx}`,
           hotspotId: matchedHotspot?.id || null,
-          label: formatDockPieceTitle(pc, colName),
+          label: formatCanonicalPieceTitle(pc, colName),
           dimensions: dims && dims !== '1' ? dims : '',
           link: pc.slug ? `/urun?id=${encodeURIComponent(pc.slug)}` : '#',
           imageUrl: pc.image_url || scene.heroSrc || '',

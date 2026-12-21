@@ -557,7 +557,7 @@
     margin: 0 auto 44px;
   }
 
-  /* ── ANA SAYFA İLE BİREBİR AYNI SAĞ/SOL ZİGZAG SUNUM BANTLARI ── */
+  /* ── ANA SAYFA İLE BİREBİR AYNI SAĞ/SOL ZİGZAG SUNUM BANTLARI (ORAN UYUMLU TAM ÇERÇEVE) ── */
   .secki-zigzag-stack {
     background: transparent !important;
     padding: 0 !important;
@@ -569,29 +569,60 @@
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid rgba(255, 255, 255, 0.16) !important;
     box-shadow: 0 28px 66px -26px rgba(0, 0, 0, 0.65) !important;
-    min-height: 400px;
+    min-height: clamp(460px, 40vw, 560px);
+    transition: grid-template-columns 0.25s ease;
+  }
+  /* Dikey (3:4) portre ürünler: Oranlı sütun (0.38fr) + tam dolgu (kenar blur boşluksuz büyük sunum) */
+  .secki-band.is-portrait.fade-left {
+    grid-template-columns: minmax(0, 0.62fr) minmax(350px, 0.38fr);
+  }
+  .secki-band.is-portrait.fade-right {
+    grid-template-columns: minmax(350px, 0.38fr) minmax(0, 0.62fr);
+  }
+  /* Kareye yakın ürünler: dengeli 50/50 tam dolgu */
+  .secki-band.is-square.fade-left,
+  .secki-band.is-square.fade-right {
+    grid-template-columns: 1fr 1fr;
+  }
+  /* Yatay ürünler (16:9 / 1.65 şifonyer ve modüler dolaplar): geniş tam kare sahne */
+  .secki-band.is-landscape.fade-left {
+    grid-template-columns: minmax(0, 0.40fr) minmax(0, 0.60fr);
+  }
+  .secki-band.is-landscape.fade-right {
+    grid-template-columns: minmax(0, 0.60fr) minmax(0, 0.40fr);
   }
   .secki-band .hg-col-band-media {
     position: relative;
-    background: rgba(8, 11, 16, 0.56);
-    padding: 18px;
-    height: clamp(340px, 34vw, 450px);
-    min-height: 340px;
+    background: rgba(8, 11, 16, 0.62);
+    padding: 0;
+    height: clamp(470px, 41vw, 565px);
+    min-height: 460px;
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
     cursor: zoom-in;
+  }
+  .secki-band.is-portrait .hg-col-band-media {
+    height: clamp(500px, 43vw, 595px);
+  }
+  .secki-band.is-landscape .hg-col-band-media {
+    height: clamp(430px, 36vw, 510px);
   }
   .secki-band-blur {
     position: absolute;
-    inset: -16px;
-    width: calc(100% + 32px);
-    height: calc(100% + 32px);
+    inset: -24px;
+    width: calc(100% + 48px);
+    height: calc(100% + 48px);
     object-fit: cover;
-    filter: blur(18px) saturate(1.15) brightness(0.42);
-    opacity: 0.72;
+    filter: blur(26px) saturate(1.1) brightness(0.46);
+    opacity: 0;
     pointer-events: none;
     z-index: 0;
+    transition: opacity 0.25s ease;
+  }
+  .secki-band.is-tall .secki-band-blur {
+    opacity: 0.72;
   }
   .secki-band .hg-col-band-bg {
     position: relative;
@@ -600,21 +631,45 @@
     height: 100%;
     max-width: 100%;
     max-height: 100%;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 0;
+    filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.42));
+  }
+  .secki-band.is-portrait .hg-col-band-bg {
+    object-position: center 45%;
+  }
+  .secki-band.is-tall .hg-col-band-bg {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
     object-fit: contain;
-    border-radius: 14px;
-    filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.5));
+    box-shadow: 0 0 36px rgba(0, 0, 0, 0.55);
   }
   .secki-band.fade-left .hg-col-band-scrim {
-    background: linear-gradient(90deg, rgba(8, 11, 16, 0.64) 0%, rgba(8, 11, 16, 0.22) 8%, transparent 18%) !important;
+    background: linear-gradient(90deg, rgba(8, 11, 16, 0.55) 0%, rgba(8, 11, 16, 0.16) 7%, transparent 16%) !important;
   }
   .secki-band.fade-right .hg-col-band-scrim {
-    background: linear-gradient(270deg, rgba(8, 11, 16, 0.64) 0%, rgba(8, 11, 16, 0.22) 8%, transparent 18%) !important;
+    background: linear-gradient(270deg, rgba(8, 11, 16, 0.55) 0%, rgba(8, 11, 16, 0.16) 7%, transparent 16%) !important;
   }
   @media (max-width: 920px) {
-    .secki-band .hg-col-band-media {
-      height: 300px;
-      min-height: 300px;
-      padding: 14px;
+    .secki-band,
+    .secki-band.is-portrait.fade-left,
+    .secki-band.is-portrait.fade-right,
+    .secki-band.is-square.fade-left,
+    .secki-band.is-square.fade-right,
+    .secki-band.is-landscape.fade-left,
+    .secki-band.is-landscape.fade-right {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+    .secki-band .hg-col-band-media,
+    .secki-band.is-portrait .hg-col-band-media,
+    .secki-band.is-landscape .hg-col-band-media {
+      height: clamp(320px, 78vw, 440px);
+      min-height: 320px;
+      padding: 0;
     }
     .secki-band.fade-left .hg-col-band-scrim,
     .secki-band.fade-right .hg-col-band-scrim {
@@ -1240,6 +1295,23 @@ function backToSeckiLanding() {
   } catch (_) {}
 }
 
+function syncSeckiMediaFit(imgEl) {
+  if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+  const band = imgEl.closest('.secki-band');
+  if (!band) return;
+  const ratio = imgEl.naturalWidth / imgEl.naturalHeight;
+  band.classList.remove('is-portrait', 'is-square', 'is-landscape', 'is-tall');
+  if (ratio >= 1.22) {
+    band.classList.add('is-landscape');
+  } else if (ratio >= 0.90) {
+    band.classList.add('is-square');
+  } else if (ratio >= 0.65) {
+    band.classList.add('is-portrait');
+  } else {
+    band.classList.add('is-portrait', 'is-tall');
+  }
+}
+
 function renderCategoryShowcaseBands() {
   const mount = document.getElementById('seckiZigzagMount');
   if (!mount || _galViewMode !== 'category') return;
@@ -1282,7 +1354,7 @@ function renderCategoryShowcaseBands() {
       <article class="hg-col-showcase-band secki-band ${dirClass}">
         <div class="hg-col-band-media" onclick="openLightbox('${esc(item.img)}', '${esc(item.title)}')" title="Tam Boy İncele">
           <img class="secki-band-blur" src="${esc(item.img)}" alt="" aria-hidden="true">
-          <img src="${esc(item.img)}" alt="${esc(item.title)}" class="hg-col-band-bg" onerror="this.src='${esc(sc.img)}'">
+          <img src="${esc(item.img)}" alt="${esc(item.title)}" class="hg-col-band-bg" onload="syncSeckiMediaFit(this)" onerror="this.src='${esc(sc.img)}'">
           <div class="hg-col-band-scrim" aria-hidden="true"></div>
         </div>
         <div class="hg-col-band-inner">
@@ -1313,6 +1385,9 @@ function renderCategoryShowcaseBands() {
   }).join('');
 
   window.GKM_MOTION?.refreshReveals?.();
+  mount.querySelectorAll('.hg-col-band-bg').forEach(imgEl => {
+    if (imgEl.complete && imgEl.naturalWidth > 0) syncSeckiMediaFit(imgEl);
+  });
 }
 
 /* ── QUICK DRAWER, LIGHTBOX & QUOTE MODAL ── */

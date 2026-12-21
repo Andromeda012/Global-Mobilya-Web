@@ -154,7 +154,11 @@ img { max-width: 100%; height: auto; display: block; }
   opacity: 0.62;
   pointer-events: none;
   transform: translate3d(0, 0, 0);
+  transition: opacity 0.34s ease;
   z-index: 1;
+}
+.main-photo-blur-fill.is-switching {
+  opacity: 0.28;
 }
 .main-photo-card:hover {
   border-color: rgba(223, 199, 147, 0.48);
@@ -171,7 +175,14 @@ img { max-width: 100%; height: auto; display: block; }
   object-position: center;
   display: block;
   filter: drop-shadow(0 22px 38px rgba(0, 0, 0, 0.58));
-  transition: opacity 0.25s ease;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.main-photo-card img#mainPhoto.is-switching {
+  opacity: 0;
+  transform: scale(0.978);
 }
 
 .main-photo-card {
@@ -664,10 +675,16 @@ img { max-width: 100%; height: auto; display: block; }
   object-fit: contain;
   display: block;
   cursor: zoom-in;
+  opacity: 1;
   transform: scale(1);
   transform-origin: center center;
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   user-select: none;
+}
+.prod-lightbox-stage img.is-switching {
+  opacity: 0;
+  transform: scale(0.98);
+}
 }
 .prod-lightbox-stage img.is-zoomed {
   cursor: zoom-out;
@@ -1028,10 +1045,31 @@ function openProdLightbox() {
   document.getElementById('prodLightbox').classList.add('open');
 }
 
-function syncLightboxImg() {
+let _photoSwapToken = 0;
+
+function syncLightboxImg(animated = true) {
   const src = currentPhotos[currentPhotoIdx] || document.getElementById('mainPhoto')?.src;
+  const lbImg = document.getElementById('prodLightboxImg');
   resetLightboxZoom();
-  if (src) document.getElementById('prodLightboxImg').src = src;
+  if (!src || !lbImg) return;
+  if (!animated || lbImg.getAttribute('src') === src) {
+    lbImg.src = src;
+    lbImg.classList.remove('is-switching');
+    return;
+  }
+  lbImg.classList.add('is-switching');
+  const preload = new Image();
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    lbImg.src = src;
+    requestAnimationFrame(() => requestAnimationFrame(() => lbImg.classList.remove('is-switching')));
+  };
+  preload.onload = finish;
+  preload.onerror = finish;
+  preload.src = src;
+  setTimeout(finish, 180);
 }
 
 function closeProdLightbox() {
@@ -1129,13 +1167,26 @@ function renderProduct(p) {
     if (siblingSec && siblingGrid && siblings.length) {
       if (siblingLink) siblingLink.href = `koleksiyon.html?id=${encodeURIComponent(matched.slug)}`;
       document.getElementById('siblingSectionTitle').textContent = `${matched.name} — Diğer Modüller`;
+      const formatSibName = (pc) => {
+        const nm = String(pc.name || pc.title || '').trim();
+        const colN = String(matched.name || '').trim();
+        if (nm && nm.toLowerCase() !== colN.toLowerCase()) return nm;
+        const sl = String(pc.slug || '').toLowerCase();
+        const rl = String(pc.role_in_collection || '').toLowerCase();
+        if (rl === 'kucuk_kahve_kosesi' || sl.includes('kucuk-kahve-kosesi')) return 'Küçük Boy Modül';
+        if (rl === 'orta_kahve_kosesi' || sl.includes('orta-kahve-kosesi')) return 'Orta Boy Modül';
+        if (rl === 'buyuk_kahve_kosesi' || sl.includes('buyuk-kahve-kosesi')) return 'Büyük Boy Modül';
+        const dm = sl.match(/(\d+)-kapili-dolap/);
+        if (dm) return `${dm[1]} Kapılı Dolap Modülü`;
+        return nm || 'Koleksiyon Modülü';
+      };
       siblingGrid.innerHTML = siblings.map(pc => `
         <a href="/urun?id=${encodeURIComponent(pc.slug)}" class="sibling-card">
           <div class="sibling-thumb">
-            <img src="${escTxt(pc.image_url || matched.hero_image_url || 'resim/logo.png')}" alt="${escTxt(pc.name || title)}">
+            <img src="${escTxt(pc.image_url || matched.hero_image_url || 'resim/logo.png')}" alt="${escTxt(formatSibName(pc))}">
           </div>
           <div class="sibling-info">
-            <strong>${escTxt(pc.name || 'Koleksiyon Modülü')}</strong>
+            <strong>${escTxt(formatSibName(pc))}</strong>
             <span>${escTxt(pc.dimensions || 'Özel Ölçü')}</span>
           </div>
         </a>
@@ -1286,9 +1337,10 @@ function selectSwatchChip(colorName, el) {
 }
 
 function changePhoto(url, el, idx = null) {
-  document.getElementById('mainPhoto').src = url;
+  const mainImg = document.getElementById('mainPhoto');
   const mainBlurBg = document.getElementById('mainPhotoBlurBg');
-  if (mainBlurBg) mainBlurBg.src = url;
+  if (!mainImg || !url) return;
+
   if (typeof idx === 'number') {
     currentPhotoIdx = idx;
   } else {
@@ -1299,6 +1351,47 @@ function changePhoto(url, el, idx = null) {
     t.classList.toggle('active', el ? t === el : i === currentPhotoIdx);
   });
   updateGalleryControls();
+
+  const currentSrc = mainImg.getAttribute('src') || '';
+  if (!currentSrc || currentSrc.startsWith('data:image/gif') || currentSrc === url) {
+    mainImg.classList.remove('is-switching');
+    mainImg.src = url;
+    if (mainBlurBg) {
+      mainBlurBg.classList.remove('is-switching');
+      mainBlurBg.src = url;
+    }
+    return;
+  }
+
+  const token = ++_photoSwapToken;
+  mainImg.classList.add('is-switching');
+  if (mainBlurBg) mainBlurBg.classList.add('is-switching');
+
+  let imageReady = false;
+  let fadeReady = false;
+  const commitSwap = () => {
+    if (token !== _photoSwapToken || !imageReady || !fadeReady) return;
+    mainImg.src = url;
+    if (mainBlurBg) mainBlurBg.src = url;
+    requestAnimationFrame(() => {
+      if (token !== _photoSwapToken) return;
+      requestAnimationFrame(() => {
+        if (token !== _photoSwapToken) return;
+        mainImg.classList.remove('is-switching');
+        if (mainBlurBg) mainBlurBg.classList.remove('is-switching');
+      });
+    });
+  };
+
+  const pre = new Image();
+  pre.onload = () => { imageReady = true; commitSwap(); };
+  pre.onerror = () => { imageReady = true; commitSwap(); };
+  pre.src = url;
+  if (pre.complete) imageReady = true;
+
+  setTimeout(() => { fadeReady = true; commitSwap(); }, 165);
+  // Ağ yavaşsa asılı kalmasın
+  setTimeout(() => { imageReady = true; fadeReady = true; commitSwap(); }, 950);
 }
 
 let _qmSizeChoice = 'Standart Katalog Ölçüsü';

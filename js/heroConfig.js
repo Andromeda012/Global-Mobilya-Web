@@ -243,6 +243,38 @@ export const COLLECTION_SCENES = {
 const isLegacyKapak = (v) =>
   typeof v === 'string' && /membran|vakum\s*pres|mdf|viyana|siena|porto|milano|verona/i.test(v);
 
+export function formatCanonicalPieceTitle(p, collectionName = '') {
+  const rawName = String(p?.name || p?.title || '').replace(/\s+/g, ' ').trim();
+  const cName = String(collectionName || '').replace(/\s+/g, ' ').trim();
+  const slug = String(p?.slug || '').toLowerCase();
+  const role = String(p?.role_in_collection || p?.piece_role || '').toLowerCase();
+
+  if (rawName && rawName.toLowerCase() !== cName.toLowerCase()) {
+    return rawName;
+  }
+  if (role === 'kucuk_kahve_kosesi' || slug.includes('kucuk-kahve-kosesi')) return 'Küçük Boy Modül';
+  if (role === 'orta_kahve_kosesi' || slug.includes('orta-kahve-kosesi')) return 'Orta Boy Modül';
+  if (role === 'buyuk_kahve_kosesi' || slug.includes('buyuk-kahve-kosesi')) return 'Büyük Boy Modül';
+  const doorMatch = role.match(/^(\d+)_kapili_dolap$/) || slug.match(/(\d+)-kapili-dolap/);
+  if (doorMatch) return `${doorMatch[1]} Kapılı Dolap Modülü`;
+  if (role === 'komodin' || slug.includes('komodin')) return 'Komodin';
+  if (role === 'sifonyer' || slug.includes('sifonyer')) return 'Şifonyer';
+  if (role === 'karyola' || slug.includes('karyola')) return 'Karyola / Baza';
+  if (role === 'yatak_basligi' || slug.includes('baslik')) return 'Yatak Başlığı';
+  if (role === 'makyaj_masasi' || slug.includes('makyaj')) return 'Makyaj Masası';
+  return rawName || cName || 'Koleksiyon Parçası';
+}
+
+function cleanGeminiUnitFallbackLabel(rawLabel, colName, idx) {
+  const s = String(rawLabel || '').trim();
+  if (!s || /^(sol|orta|sa[ğg])\s*[üu]nite$/i.test(s)) {
+    return `${colName || 'Koleksiyon'} Modül ${idx + 1}`;
+  }
+  return s
+    .replace(/\bgardrop\b/gi, 'Gardırop')
+    .replace(/(^|\s)([a-zçğıöşü])/g, (m, p1, p2) => p1 + p2.toLocaleUpperCase('tr-TR'));
+}
+
 function normalizeSceneAsset(src) {
   if (!src || typeof src !== 'string') return '';
   const trimmed = src.trim();
@@ -333,6 +365,22 @@ export function resolveCollectionSceneConfig(collection) {
 
   const pickPieceForUnit = (unit, idx, totalUnits, usedSlugs) => {
     if (!pieces.length) return null;
+
+    // 0. Modül 7'den gelen açık alt ürün slug / index eşlemesi (varsa %100 kesin)
+    if (unit?.piece_slug) {
+      const exactBySlug = pieces.find(p => String(p.slug || '') === String(unit.piece_slug));
+      if (exactBySlug) return exactBySlug;
+    }
+    if (unit?.piece_index !== null && unit?.piece_index !== undefined && Number.isInteger(Number(unit.piece_index))) {
+      const byIdx = pieces[Number(unit.piece_index)];
+      if (byIdx) return byIdx;
+    }
+    if (unit?.piece_role) {
+      const byRole = pieces.find(p => String(p.role_in_collection || p.piece_role || '') === String(unit.piece_role) && !usedSlugs.has(p.slug))
+        || pieces.find(p => String(p.role_in_collection || p.piece_role || '') === String(unit.piece_role));
+      if (byRole) return byRole;
+    }
+
     const lbl = String(unit?.label || '').toLowerCase();
 
     // 1. Özel bilinen çoklu kahve köşesi sırası (Bergamo)
@@ -358,15 +406,15 @@ export function resolveCollectionSceneConfig(collection) {
       }
     }
 
-    // 3. Yatak odası & kahve köşesi parça rolü eşleşmesi
+    // 3. Yatak odası & kahve köşesi parça rolü eşleşmesi (alakasız alt ürüne ASLA çapraz bağlama!)
     const roleHints = [
-      { re: /komodin/i, keys: ['komodin'] },
-      { re: /[şs]ifonyer|makyaj/i, keys: ['sifonyer', 'makyaj'] },
-      { re: /karyola|yatak|ba[şs]l[ıi]k/i, keys: ['karyola', 'baslik', 'yatak', 'komodin', 'sifonyer'] },
-      { re: /gard[ıi]?rop|dolap/i, keys: ['6-kapili-dolap', '5-kapili-dolap', '4-kapili-dolap', '3-kapili-dolap', 'dolap'] },
-      { re: /k[üu][çc][üu]k|tek\s*vitrin|kompakt/i, keys: ['kucuk-kahve', 'orta-kahve'] },
-      { re: /orta|tezgah|yan\s*b[üu]fe|b[üu]fe/i, keys: ['orta-kahve', 'kucuk-kahve', 'buyuk-kahve'] },
-      { re: /b[üu]y[üu]k|[çc]ift\s*vitrin/i, keys: ['buyuk-kahve', 'orta-kahve'] }
+      { re: /komodin/i, keys: ['komodin'], strict: true },
+      { re: /[şs]ifonyer|makyaj/i, keys: ['sifonyer', 'makyaj'], strict: true },
+      { re: /karyola|yatak|ba[şs]l[ıi]k/i, keys: ['karyola', 'baslik', 'yatak'], strict: true },
+      { re: /gard[ıi]?rop|gardrop|dolap/i, keys: ['6-kapili-dolap', '5-kapili-dolap', '4-kapili-dolap', '3-kapili-dolap', 'moduler-dolap', 'dolap'], strict: true },
+      { re: /k[üu][çc][üu]k|tek\s*vitrin|kompakt/i, keys: ['kucuk-kahve', 'orta-kahve'], strict: false },
+      { re: /orta|tezgah|yan\s*b[üu]fe|b[üu]fe/i, keys: ['orta-kahve', 'kucuk-kahve', 'buyuk-kahve'], strict: false },
+      { re: /b[üu]y[üu]k|[çc]ift\s*vitrin/i, keys: ['buyuk-kahve', 'orta-kahve'], strict: false }
     ];
     for (const rule of roleHints) {
       if (rule.re.test(lbl)) {
@@ -375,17 +423,24 @@ export function resolveCollectionSceneConfig(collection) {
             || pieces.find(p => normalizePieceForMatch(p).includes(k));
           if (hit) return hit;
         }
+        // Karyola / Komodin / Şifonyer gibi açıkça belirtilen bir ünite listede yoksa başka ürüne atlama
+        if (rule.strict) return null;
       }
     }
 
-    // 4. Kullanılmamış ilk benzersiz role göre eşleştir, yoksa sıradaki parça
-    const unused = pieces.find(p => !usedSlugs.has(p.slug));
-    return unused || pieces[idx % pieces.length];
+    // 4. Yalnızca genel isimli ("Sol Ünite", "Kahve Köşesi Modül") durumlarda sıradaki kahve/dolap parçasına düş
+    if (/^(sol|orta|sa[ğg]|1\.|2\.|3\.)?\s*([üu]nite|mod[üu]l|b[öo]l[üu]m)/i.test(lbl) || lbl.includes('kahve') || lbl.includes('dolap')) {
+      const unused = pieces.find(p => !usedSlugs.has(p.slug));
+      return unused || null;
+    }
+    return null;
   };
 
   let hotspots = [];
   if (rawFocalUnits) {
-    const sortedUnits = [...rawFocalUnits].sort((a, b) => Number(a.x1 || 0) - Number(b.x1 || 0));
+    const sortedUnits = [...rawFocalUnits]
+      .filter(u => u && u.present_in_hero !== false)
+      .sort((a, b) => Number(a.x1 || 0) - Number(b.x1 || 0));
     const usedSlugs = new Set();
     hotspots = sortedUnits.map((u, idx) => {
       const matched = pickPieceForUnit(u, idx, sortedUnits.length, usedSlugs);
@@ -396,11 +451,10 @@ export function resolveCollectionSceneConfig(collection) {
       const y1 = Math.max(0.02, Math.min(0.90, Number(u.y1 ?? 0.16)));
       const y2 = Math.max(y1 + 0.08, Math.min(0.98, Number(u.y2 ?? 0.90)));
 
-      const unitLabel = String(u.label || '').trim();
-      const matchedName = String(matched?.name || matched?.title || '').trim();
-      const displayLabel = unitLabel && !/^(sol|orta|sa[ğg])\s*[üu]nite$/i.test(unitLabel)
-        ? unitLabel
-        : (matchedName && !isLegacyKapak(matchedName) ? matchedName : `${colName} Modül ${idx + 1}`);
+      const canonicalPieceLabel = matched ? formatCanonicalPieceTitle(matched, colName) : '';
+      const displayLabel = (canonicalPieceLabel && !isLegacyKapak(canonicalPieceLabel))
+        ? canonicalPieceLabel
+        : cleanGeminiUnitFallbackLabel(u.label, colName, idx);
       const dims = String(matched?.dimensions || matched?.olcu || '').trim();
       const validDim = dims && dims !== '1' && !isLegacyKapak(dims) ? dims : '';
 
@@ -413,7 +467,7 @@ export function resolveCollectionSceneConfig(collection) {
         eyebrow: colName || collection.category || 'Koleksiyon Modülü',
         label: displayLabel,
         dimensions: validDim,
-        link: matched?.slug ? `/urun?id=${encodeURIComponent(matched.slug)}` : `#stage-${colSlug}`,
+        link: matched?.slug ? `/urun?id=${encodeURIComponent(matched.slug)}` : '',
         pieceSlug: matched?.slug || '',
         pieceImageUrl: normalizeSceneAsset(matched?.image_url || heroSrc),
       };
@@ -472,6 +526,7 @@ if (typeof window !== 'undefined') {
     collectionsConfig,
     BERGAMO_SCENE_CONFIG,
     COLLECTION_SCENES,
+    formatCanonicalPieceTitle,
     getCollectionWorldEntry,
     resolveCollectionSceneConfig,
   };

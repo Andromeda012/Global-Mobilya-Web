@@ -1039,11 +1039,15 @@
 </div>
 
 <!-- ── 3. ALTERNATING FULL-VIEW 3 COLLECTION SHOWCASE BANDS ── -->
+<style>
+  #homeCollectionBands .hg-col-band-bg.is-pending { opacity: 0; }
+  #homeCollectionBands .hg-col-band-bg { transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 1.2s var(--ease-hg); }
+</style>
 <section class="hg-col-showcase-stack" id="homeCollectionBands" aria-label="Üç Ana Koleksiyon Dünyası">
   <!-- Band 1: Solda karanlık metin · Sağda görselin tamamı (sağdan sola yumuşak geçiş) -->
   <article class="hg-col-showcase-band fade-left" id="catPanelKahve">
     <div class="hg-col-band-media">
-      <img src="resim/showroom/hero_bergamo.jpg" alt="Kahve Köşesi Koleksiyonları" id="catImgKahve" class="hg-col-band-bg" loading="lazy">
+      <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback="resim/showroom/hero_bergamo.jpg" alt="Kahve Köşesi Koleksiyonları" id="catImgKahve" class="hg-col-band-bg is-pending" decoding="async">
       <div class="hg-col-band-scrim" aria-hidden="true"></div>
     </div>
     <div class="hg-col-band-inner">
@@ -1069,7 +1073,7 @@
   <!-- Band 2: Solda görselin tamamı · Sağda karanlık metin (soldan sağa yumuşak geçiş) -->
   <article class="hg-col-showcase-band fade-right" id="catPanelDolap">
     <div class="hg-col-band-media">
-      <img src="resim/showroom/hero_dolap.jpg" alt="Dolap Koleksiyonları" id="catImgDolap" class="hg-col-band-bg" loading="lazy">
+      <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback="resim/showroom/hero_dolap.jpg" alt="Dolap Koleksiyonları" id="catImgDolap" class="hg-col-band-bg is-pending" decoding="async">
       <div class="hg-col-band-scrim" aria-hidden="true"></div>
     </div>
     <div class="hg-col-band-inner">
@@ -1095,7 +1099,7 @@
   <!-- Band 3: Solda karanlık metin · Sağda görselin tamamı (ilk halindeki gibi) -->
   <article class="hg-col-showcase-band fade-left" id="catPanelYatak">
     <div class="hg-col-band-media">
-      <img src="resim/showroom/hero_portmanto.jpg" alt="Yatak Odası Koleksiyonları" id="catImgYatak" class="hg-col-band-bg" loading="lazy">
+      <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-fallback="https://cdn.globalkapakmobilya.com/products/barcelona-yatak-odasi-ooqs-1797254551357-h8og.jpg" alt="Yatak Odası Koleksiyonları" id="catImgYatak" class="hg-col-band-bg is-pending" decoding="async">
       <div class="hg-col-band-scrim" aria-hidden="true"></div>
     </div>
     <div class="hg-col-band-inner">
@@ -1117,6 +1121,23 @@
       </div>
     </div>
   </article>
+  <script>
+    (function(){
+      try {
+        var cached = JSON.parse(sessionStorage.getItem('gkm_home_cat_covers_v1') || 'null');
+        if (!cached || typeof cached !== 'object') return;
+        [['catImgKahve', 'kahve'], ['catImgDolap', 'dolap'], ['catImgYatak', 'yatak']].forEach(function(pair){
+          var im = document.getElementById(pair[0]);
+          var url = cached[pair[1]];
+          if (im && url) {
+            im.onload = function(){ im.classList.remove('is-pending'); };
+            im.src = url;
+            if (im.complete) im.classList.remove('is-pending');
+          }
+        });
+      } catch(_) {}
+    })();
+  </script>
 </section>
 
 <!-- ── 5. ATELIER CRAFT & HAKKIMIZDA (MILES WAVE REVEAL + STORY) ── -->
@@ -1657,6 +1678,34 @@ function renderHomeCollections(category) {
   window.GKM_MOTION?.refreshReveals();
 }
 
+function applyBandCoverUrl(imgId, url, lockLive = false) {
+  const el = document.getElementById(imgId);
+  if (!el) return;
+  const targetUrl = String(url || el.dataset.fallback || '').trim();
+  if (!targetUrl) return;
+  const reveal = () => {
+    if (!String(el.getAttribute('src') || '').startsWith('data:')) {
+      el.classList.remove('is-pending');
+    }
+  };
+  el.onload = reveal;
+  el.onerror = () => {
+    const fb = el.dataset.fallback;
+    if (fb && el.getAttribute('src') !== fb) {
+      el.src = fb;
+    } else {
+      el.classList.remove('is-pending');
+    }
+  };
+  if (el.getAttribute('src') !== targetUrl) {
+    el.src = targetUrl;
+  }
+  if (!String(el.getAttribute('src') || '').startsWith('data:') && el.complete && el.naturalWidth > 0) {
+    reveal();
+  }
+  if (lockLive) el.dataset.liveCoverLocked = '1';
+}
+
 function hydrateCategoryDeckAndFilters(collections) {
   const counts = {
     'Kahve Köşesi Koleksiyonları': 0,
@@ -1664,9 +1713,17 @@ function hydrateCategoryDeckAndFilters(collections) {
     'Yatak Odası Koleksiyonları': 0
   };
   const covers = {};
+  const normalizeCat = window.GKM_SUPABASE?.normalizeCollectionCategory
+    || ((c, t) => {
+      const s = `${c || ''} ${t || ''}`.toLowerCase();
+      if (s.includes('kahve')) return 'Kahve Köşesi Koleksiyonları';
+      if (s.includes('dolap') || s.includes('gardırop') || s.includes('gardirop')) return 'Dolap Koleksiyonları';
+      if (s.includes('yatak')) return 'Yatak Odası Koleksiyonları';
+      return 'Kahve Köşesi Koleksiyonları';
+    });
 
   collections.forEach(c => {
-    const cat = c.category;
+    const cat = normalizeCat(c.category, c.name || c.title);
     if (Object.prototype.hasOwnProperty.call(counts, cat)) {
       counts[cat] += 1;
       if (!covers[cat] && c.hero_image_url) covers[cat] = c.hero_image_url;
@@ -1683,15 +1740,21 @@ function hydrateCategoryDeckAndFilters(collections) {
   setTxt('catCountDolap', `${counts['Dolap Koleksiyonları']} Koleksiyon`);
   setTxt('catCountYatak', counts['Yatak Odası Koleksiyonları'] ? `${counts['Yatak Odası Koleksiyonları']} Koleksiyon` : 'Özel Seri Hazırlığı');
 
-  if (covers['Kahve Köşesi Koleksiyonları']) {
-    document.getElementById('catImgKahve').src = covers['Kahve Köşesi Koleksiyonları'];
-  }
-  if (covers['Dolap Koleksiyonları']) {
-    document.getElementById('catImgDolap').src = covers['Dolap Koleksiyonları'];
-  }
-  if (covers['Yatak Odası Koleksiyonları']) {
-    document.getElementById('catImgYatak').src = covers['Yatak Odası Koleksiyonları'];
-  }
+  const kahveUrl = covers['Kahve Köşesi Koleksiyonları'] || document.getElementById('catImgKahve')?.dataset.fallback || '';
+  const dolapUrl = covers['Dolap Koleksiyonları'] || document.getElementById('catImgDolap')?.dataset.fallback || '';
+  const yatakUrl = covers['Yatak Odası Koleksiyonları'] || document.getElementById('catImgYatak')?.dataset.fallback || '';
+
+  applyBandCoverUrl('catImgKahve', kahveUrl, Boolean(covers['Kahve Köşesi Koleksiyonları']));
+  applyBandCoverUrl('catImgDolap', dolapUrl, Boolean(covers['Dolap Koleksiyonları']));
+  applyBandCoverUrl('catImgYatak', yatakUrl, Boolean(covers['Yatak Odası Koleksiyonları']));
+
+  try {
+    sessionStorage.setItem('gkm_home_cat_covers_v1', JSON.stringify({
+      kahve: kahveUrl,
+      dolap: dolapUrl,
+      yatak: yatakUrl
+    }));
+  } catch (_) {}
 
   // Hydrate Quick Quote Select strictly with live user collections + 3 categories
   const select = document.getElementById('hq_model');
@@ -1817,7 +1880,11 @@ async function syncHomeWithDatabaseSafe() {
         const im = el.querySelector('img');
         if (nm && pn.title) nm.textContent = pn.title;
         if (ds && pn.desc) ds.textContent = pn.desc;
-        if (im && pn.image_url) im.src = norm(pn.image_url, im.src);
+        // Canlı koleksiyon kapağı kilitlendiyse veya yatak paneline portmanto görseli geliyorsa eski CMS URL ile üzerine yazma
+        const isStaleYatakPortmanto = panelIds[idx] === 'catPanelYatak' && /hero_portmanto/i.test(String(pn.image_url || ''));
+        if (im && pn.image_url && im.dataset.liveCoverLocked !== '1' && !isStaleYatakPortmanto) {
+          applyBandCoverUrl(im.id, norm(pn.image_url, im.dataset.fallback || im.src), false);
+        }
       });
     }
 
