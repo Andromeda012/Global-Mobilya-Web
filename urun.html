@@ -39,7 +39,7 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 a { text-decoration: none; color: inherit; }
@@ -645,6 +645,10 @@ img { max-width: 100%; height: auto; display: block; }
   border-color: var(--prod-accent);
 }
 
+html.gkm-lb-scroll-lock {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
 .prod-lightbox {
   position: fixed;
   inset: 0;
@@ -656,6 +660,8 @@ img { max-width: 100%; height: auto; display: block; }
   align-items: center;
   justify-content: center;
   padding: 28px;
+  overscroll-behavior: contain;
+  touch-action: none;
 }
 .prod-lightbox.open { display: flex; }
 .prod-lightbox-stage {
@@ -680,11 +686,11 @@ img { max-width: 100%; height: auto; display: block; }
   transform-origin: center center;
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   user-select: none;
+  will-change: transform, opacity;
 }
 .prod-lightbox-stage img.is-switching {
   opacity: 0;
-  transform: scale(0.98);
-}
+  transform: scale(0.96);
 }
 .prod-lightbox-stage img.is-zoomed {
   cursor: zoom-out;
@@ -839,12 +845,12 @@ img { max-width: 100%; height: auto; display: block; }
 <!-- FULLSCREEN GÖRSEL İNCELEYİCİ -->
 <div class="prod-lightbox" id="prodLightbox" onclick="if(event.target===this) closeProdLightbox()">
   <button type="button" class="modal-close" style="position:fixed;top:22px;right:26px;width:42px;height:42px;font-size:20px;z-index:2;" onclick="closeProdLightbox()" aria-label="Kapat">✕</button>
-  <button type="button" class="gallery-arrow-btn prev" id="lbPrevBtn" style="position:fixed;left:24px;display:none;z-index:2;" onclick="event.stopPropagation(); stepGalleryPhoto(-1); syncLightboxImg();" aria-label="Önceki">←</button>
+  <button type="button" class="gallery-arrow-btn prev" id="lbPrevBtn" style="position:fixed;left:24px;display:none;z-index:2;" onclick="event.stopPropagation(); stepGalleryPhoto(-1); syncLightboxImg(true, -1);" aria-label="Önceki">←</button>
   <div class="prod-lightbox-stage" id="prodLightboxStage">
     <img id="prodLightboxImg" src="" alt="" onclick="toggleLightboxZoom(event)">
   </div>
   <div class="prod-lightbox-hint" id="lbZoomHint">Yakınlaştırmak için görsele tıklayın</div>
-  <button type="button" class="gallery-arrow-btn next" id="lbNextBtn" style="position:fixed;right:24px;display:none;z-index:2;" onclick="event.stopPropagation(); stepGalleryPhoto(1); syncLightboxImg();" aria-label="Sonraki">→</button>
+  <button type="button" class="gallery-arrow-btn next" id="lbNextBtn" style="position:fixed;right:24px;display:none;z-index:2;" onclick="event.stopPropagation(); stepGalleryPhoto(1); syncLightboxImg(true, 1);" aria-label="Sonraki">→</button>
 </div>
 
 <!-- TEKLİF FORMU MODALI -->
@@ -1037,43 +1043,117 @@ document.addEventListener('mousemove', (ev) => {
   updateLightboxOriginFromEvent(ev);
 });
 
+let _lbScrollLockY = 0;
+let _lbScrollBlocked = false;
+
+function _preventLightboxPageScroll(e) {
+  const lb = document.getElementById('prodLightbox');
+  if (!lb || !lb.classList.contains('open')) return;
+  if (e.type === 'touchmove' && e.touches && e.touches.length > 1) return;
+  e.preventDefault();
+}
+
+function _preventLightboxKeyScroll(e) {
+  const lb = document.getElementById('prodLightbox');
+  if (!lb || !lb.classList.contains('open')) return;
+  if ([' ', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
+    e.preventDefault();
+  }
+}
+
+function setLightboxScrollLock(locked) {
+  if (locked && !_lbScrollBlocked) {
+    _lbScrollLockY = window.scrollY || window.pageYOffset || 0;
+    document.documentElement.classList.add('gkm-lb-scroll-lock');
+    window.addEventListener('wheel', _preventLightboxPageScroll, { passive: false, capture: true });
+    window.addEventListener('touchmove', _preventLightboxPageScroll, { passive: false, capture: true });
+    window.addEventListener('keydown', _preventLightboxKeyScroll, { passive: false, capture: true });
+    _lbScrollBlocked = true;
+  } else if (!locked && _lbScrollBlocked) {
+    window.removeEventListener('wheel', _preventLightboxPageScroll, { capture: true });
+    window.removeEventListener('touchmove', _preventLightboxPageScroll, { capture: true });
+    window.removeEventListener('keydown', _preventLightboxKeyScroll, { capture: true });
+    document.documentElement.classList.remove('gkm-lb-scroll-lock');
+    window.scrollTo({ top: _lbScrollLockY, behavior: 'instant' });
+    _lbScrollBlocked = false;
+  }
+}
+
 function openProdLightbox() {
   const src = currentPhotos[currentPhotoIdx] || document.getElementById('mainPhoto')?.src;
   if (!src) return;
   resetLightboxZoom();
-  document.getElementById('prodLightboxImg').src = src;
+  const lbImg = document.getElementById('prodLightboxImg');
+  lbImg.style.transition = '';
+  lbImg.style.opacity = '';
+  lbImg.style.transform = '';
+  lbImg.src = src;
   document.getElementById('prodLightbox').classList.add('open');
+  setLightboxScrollLock(true);
 }
 
 let _photoSwapToken = 0;
+let _lbSwapToken = 0;
 
-function syncLightboxImg(animated = true) {
+function syncLightboxImg(animated = true, dir = 1) {
   const src = currentPhotos[currentPhotoIdx] || document.getElementById('mainPhoto')?.src;
   const lbImg = document.getElementById('prodLightboxImg');
   resetLightboxZoom();
   if (!src || !lbImg) return;
+  const direction = dir < 0 ? -1 : 1;
+
   if (!animated || lbImg.getAttribute('src') === src) {
+    lbImg.style.transition = '';
+    lbImg.style.opacity = '';
+    lbImg.style.transform = '';
     lbImg.src = src;
     lbImg.classList.remove('is-switching');
     return;
   }
+
+  const token = ++_lbSwapToken;
   lbImg.classList.add('is-switching');
-  const preload = new Image();
-  let done = false;
+  lbImg.style.transition = 'transform 0.16s cubic-bezier(0.4, 0, 1, 1), opacity 0.15s ease';
+  lbImg.style.opacity = '0';
+  lbImg.style.transform = `translate3d(${direction > 0 ? -34 : 34}px, 0, 0) scale(0.96)`;
+
+  let imageReady = false;
+  let fadeReady = false;
+
   const finish = () => {
-    if (done) return;
-    done = true;
+    if (token !== _lbSwapToken || !imageReady || !fadeReady) return;
+    lbImg.style.transition = 'none';
+    lbImg.style.opacity = '0';
+    lbImg.style.transform = `translate3d(${direction > 0 ? 34 : -34}px, 0, 0) scale(0.96)`;
     lbImg.src = src;
-    requestAnimationFrame(() => requestAnimationFrame(() => lbImg.classList.remove('is-switching')));
+    void lbImg.offsetWidth;
+    requestAnimationFrame(() => {
+      if (token !== _lbSwapToken) return;
+      lbImg.style.transition = 'transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+      lbImg.style.opacity = '';
+      lbImg.style.transform = '';
+      lbImg.classList.remove('is-switching');
+      setTimeout(() => {
+        if (token === _lbSwapToken && !_lbZoomActive) {
+          lbImg.style.transition = '';
+        }
+      }, 360);
+    });
   };
-  preload.onload = finish;
-  preload.onerror = finish;
+
+  const preload = new Image();
+  preload.onload = () => { imageReady = true; finish(); };
+  preload.onerror = () => { imageReady = true; finish(); };
   preload.src = src;
-  setTimeout(finish, 180);
+  if (preload.complete) imageReady = true;
+
+  setTimeout(() => { fadeReady = true; finish(); }, 155);
+  setTimeout(() => { imageReady = true; fadeReady = true; finish(); }, 950);
 }
 
 function closeProdLightbox() {
   resetLightboxZoom();
+  setLightboxScrollLock(false);
   document.getElementById('prodLightbox').classList.remove('open');
 }
 
@@ -1510,8 +1590,8 @@ document.addEventListener('keydown', (e) => {
     closeProdLightbox();
     closeQuoteModal();
   } else if (currentPhotos.length > 1 && document.getElementById('prodLightbox').classList.contains('open')) {
-    if (e.key === 'ArrowRight') { stepGalleryPhoto(1); syncLightboxImg(); }
-    else if (e.key === 'ArrowLeft') { stepGalleryPhoto(-1); syncLightboxImg(); }
+    if (e.key === 'ArrowRight') { stepGalleryPhoto(1); syncLightboxImg(true, 1); }
+    else if (e.key === 'ArrowLeft') { stepGalleryPhoto(-1); syncLightboxImg(true, -1); }
   }
 });
 

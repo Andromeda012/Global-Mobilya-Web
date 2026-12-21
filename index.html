@@ -776,20 +776,36 @@
     background: #fff;
   }
 
-  /* ── 4B. DOĞAYI SEVİYORUZ (SADE & STATİK EDİTORYAL BÖLÜM) ── */
+  /* ── 4B. DOĞAYI SEVİYORUZ (LACİVERT & YEŞİL KARIŞIK MİMARİ MANİFESTO) ── */
   .nature-lock-track {
     position: relative;
-    background: linear-gradient(135deg, #0D1C30 0%, #163050 100%);
+    background:
+      radial-gradient(ellipse 68% 62% at 14% 18%, rgba(28, 128, 92, 0.34) 0%, rgba(28, 128, 92, 0) 68%),
+      radial-gradient(ellipse 62% 58% at 86% 84%, rgba(26, 94, 152, 0.36) 0%, rgba(26, 94, 152, 0) 70%),
+      linear-gradient(132deg, #08182C 0%, #0F2D45 36%, #0D3F3B 72%, #072227 100%);
     color: #FAF8F4;
-    padding: clamp(68px, 7.5vw, 104px) 24px;
+    padding: clamp(112px, 12.5vw, 174px) 24px;
     overflow: hidden;
-    border-top: 1px solid rgba(226, 196, 127, 0.18);
-    border-bottom: 1px solid rgba(226, 196, 127, 0.18);
+    border-top: 1px solid rgba(110, 212, 168, 0.22);
+    border-bottom: 1px solid rgba(226, 196, 127, 0.22);
+  }
+  .nature-lock-track::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(160, 224, 194, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(160, 224, 194, 0.04) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 50%, #000 40%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 50%, #000 40%, transparent 100%);
+    pointer-events: none;
+    z-index: 1;
   }
   .nature-sticky-stage {
     position: relative;
     width: 100%;
-    max-width: 1120px;
+    max-width: 1240px;
     margin: 0 auto;
     z-index: 2;
   }
@@ -797,7 +813,7 @@
     position: absolute;
     inset: 0;
     background: url('/resim/forest-nature-bg.jpg') center center / cover no-repeat;
-    opacity: 0.14;
+    opacity: 0.17;
     pointer-events: none;
     z-index: 0;
   }
@@ -805,77 +821,174 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(13, 28, 48, 0.72) 0%, rgba(16, 36, 61, 0.88) 100%);
+    background: linear-gradient(150deg, rgba(8, 24, 44, 0.72) 0%, rgba(12, 50, 46, 0.78) 55%, rgba(8, 26, 38, 0.90) 100%);
   }
   .nature-frame-shell {
     position: relative;
     width: 100%;
-    padding: clamp(34px, 4.4vw, 54px) clamp(24px, 4vw, 52px);
-    border-radius: 26px;
-    background: rgba(11, 24, 42, 0.78);
-    border: 1px solid rgba(226, 196, 127, 0.28);
-    box-shadow: 0 24px 60px -24px rgba(5, 11, 20, 0.65);
+    padding: clamp(46px, 6vw, 76px) clamp(26px, 5vw, 66px);
+    border-radius: 30px;
+    background: linear-gradient(148deg, rgba(10, 27, 46, 0.80) 0%, rgba(11, 47, 42, 0.76) 56%, rgba(8, 28, 39, 0.84) 100%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(154, 224, 188, 0.24);
+    box-shadow:
+      0 34px 90px -28px rgba(4, 12, 20, 0.78),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
     text-align: center;
+    overflow: hidden;
+  }
+  .nature-frame-shell::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border-radius: 20px;
+    border: 1px dashed rgba(226, 196, 127, 0.16);
+    pointer-events: none;
+  }
+  .nature-botanical-wm {
+    position: absolute;
+    right: -32px;
+    top: -32px;
+    width: 260px;
+    height: 260px;
+    color: rgba(138, 222, 180, 0.08);
+    pointer-events: none;
+  }
+  .nature-kicker-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 2;
+  }
+  .nature-kicker-leaf {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(76, 196, 144, 0.26), rgba(79, 162, 206, 0.22));
+    border: 1px solid rgba(132, 226, 178, 0.38);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #9EEBD0;
   }
   .nature-kicker {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 16px;
+    padding: 7px 18px;
     border-radius: 999px;
-    background: rgba(79, 162, 206, 0.14);
-    border: 1px solid rgba(124, 194, 230, 0.36);
+    background: linear-gradient(120deg, rgba(46, 158, 114, 0.22), rgba(45, 118, 178, 0.22));
+    border: 1px solid rgba(132, 226, 178, 0.36);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: #93D2F2;
-    margin-bottom: 16px;
+    color: #B4F2D4;
+    margin-bottom: 0;
   }
   .nature-heading {
+    position: relative;
+    z-index: 2;
     font-family: var(--font-hg-serif);
-    font-size: clamp(36px, 4.4vw, 58px);
+    font-size: clamp(42px, 5.2vw, 70px);
     font-weight: 400;
-    line-height: 1.06;
+    line-height: 1.04;
     color: #FAF8F4;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
   }
   .nature-heading em {
     font-style: italic;
-    color: #E2C47F;
+    color: #AEEAC8;
   }
   .nature-lead {
-    font-size: clamp(14.5px, 1.3vw, 17px);
-    line-height: 1.72;
-    color: rgba(250, 248, 244, 0.88);
-    max-width: 680px;
+    position: relative;
+    z-index: 2;
+    font-size: clamp(15px, 1.38vw, 17.5px);
+    line-height: 1.76;
+    color: rgba(240, 248, 245, 0.88);
+    max-width: 720px;
     margin: 0 auto 30px;
   }
+  .nature-eco-ribbon {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 24px;
+    padding: 12px 26px;
+    margin: 0 auto 36px;
+    border-radius: 999px;
+    background: rgba(7, 22, 32, 0.56);
+    border: 1px solid rgba(138, 222, 180, 0.22);
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(226, 244, 236, 0.88);
+  }
+  .nature-eco-ribbon span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .nature-eco-ribbon i {
+    font-style: normal;
+    color: #7EE0AE;
+  }
   .nature-pillars-grid {
+    position: relative;
+    z-index: 2;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    gap: 18px;
     text-align: left;
   }
   .nature-pillar {
-    padding: 20px 20px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(226, 196, 127, 0.2);
+    position: relative;
+    padding: 26px 24px;
+    border-radius: 18px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.06) 0%, rgba(28, 128, 92, 0.09) 100%);
+    border: 1px solid rgba(154, 224, 188, 0.22);
+    border-left: 3px solid #6DD4A4;
+    transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+  }
+  .nature-pillar:hover {
+    transform: translateY(-4px);
+    border-color: rgba(226, 196, 127, 0.45);
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, rgba(28, 128, 92, 0.14) 100%);
+  }
+  .nature-pillar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .nature-pillar-idx {
+    font-family: var(--font-hg-serif);
+    font-size: 20px;
+    color: rgba(174, 234, 200, 0.72);
+  }
+  .nature-pillar-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6DD4A4, #E2C47F);
   }
   .nature-pillar strong {
     display: flex;
     align-items: center;
     gap: 7px;
-    font-size: 13.5px;
+    font-size: 14.5px;
     font-weight: 700;
-    color: #E2C47F;
-    margin-bottom: 7px;
+    color: #E8CF8E;
+    margin-bottom: 9px;
   }
   .nature-pillar p {
-    font-size: 13px;
-    line-height: 1.58;
-    color: rgba(235, 241, 247, 0.84);
+    font-size: 13.5px;
+    line-height: 1.62;
+    color: rgba(232, 245, 240, 0.86);
     margin: 0;
   }
 
@@ -1140,6 +1253,413 @@
   </script>
 </section>
 
+<!-- ── 4B. ÖZEL ÜRÜNLER / SEÇKİ 4-KARTLIK ETKİLEŞİMLİ KATEGORİ BLOKU ── -->
+<style>
+  .home-secki-section {
+    padding: clamp(72px, 8vw, 108px) 0;
+    background: #F8F6F1;
+    border-top: 1px solid rgba(21, 37, 58, 0.08);
+    border-bottom: 1px solid rgba(21, 37, 58, 0.08);
+  }
+  .home-secki-row {
+    display: flex;
+    gap: 14px;
+    height: clamp(460px, 58vh, 570px);
+    align-items: stretch;
+  }
+  .home-secki-slot {
+    position: relative;
+    flex: 0 0 112px;
+    min-width: 96px;
+    border-radius: 24px;
+    overflow: hidden;
+    transition: flex 0.72s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+    cursor: pointer;
+    box-shadow: 0 14px 36px -20px rgba(14, 29, 49, 0.35);
+  }
+  .home-secki-slot.is-active {
+    flex: 1 1 0%;
+    cursor: default;
+    box-shadow: 0 28px 64px -26px rgba(14, 29, 49, 0.42);
+  }
+  .home-secki-panel {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 26px;
+    overflow: hidden;
+  }
+  .home-secki-panel--photo {
+    background: #1B2822;
+    color: #FAF8F4;
+  }
+  .home-secki-panel--stone {
+    background: #E8E1D4;
+    color: #15253A;
+    border: 1px solid rgba(21, 37, 58, 0.1);
+  }
+  .home-secki-panel--mist {
+    background: #DCE5EE;
+    color: #15253A;
+    border: 1px solid rgba(21, 37, 58, 0.1);
+  }
+  .home-secki-panel--navy {
+    background: #0F2036;
+    color: #FAF8F4;
+  }
+  .home-secki-bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+    pointer-events: none;
+  }
+  .home-secki-slot:not(.is-active) .home-secki-bg-img {
+    opacity: 0.32;
+    transform: scale(1.06);
+  }
+  .home-secki-slot.is-active .home-secki-bg-img {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .home-secki-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  .home-secki-panel--photo .home-secki-scrim,
+  .home-secki-panel--navy .home-secki-scrim {
+    background: linear-gradient(105deg, rgba(9, 19, 33, 0.88) 0%, rgba(12, 24, 38, 0.62) 48%, rgba(12, 24, 38, 0.22) 100%);
+  }
+  .home-secki-panel--stone .home-secki-scrim {
+    background: linear-gradient(105deg, rgba(232, 225, 212, 0.94) 0%, rgba(232, 225, 212, 0.72) 44%, rgba(232, 225, 212, 0.08) 100%);
+  }
+  .home-secki-panel--mist .home-secki-scrim {
+    background: linear-gradient(105deg, rgba(220, 229, 238, 0.94) 0%, rgba(220, 229, 238, 0.72) 44%, rgba(220, 229, 238, 0.08) 100%);
+  }
+  .home-secki-collapsed {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+  }
+  .home-secki-slot.is-active .home-secki-collapsed {
+    display: none;
+  }
+  .home-secki-num {
+    font-family: var(--font-hg-serif);
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    opacity: 0.86;
+  }
+  .home-secki-vertical-title {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-family: var(--font-hg-serif);
+    font-size: 25px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .home-secki-arrow-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    opacity: 0.55;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .home-secki-slot:hover .home-secki-arrow-dot {
+    opacity: 1;
+    transform: translate(1px, -1px);
+  }
+  .home-secki-open {
+    position: relative;
+    z-index: 2;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    max-width: 470px;
+  }
+  .home-secki-slot.is-active .home-secki-open {
+    display: flex;
+    animation: homeSeckiFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes homeSeckiFadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .home-secki-open-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .home-secki-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    opacity: 0.85;
+  }
+  .home-secki-title {
+    font-family: var(--font-hg-serif);
+    font-size: clamp(34px, 3.6vw, 50px);
+    font-weight: 400;
+    line-height: 1.04;
+    margin: 0 0 12px;
+  }
+  .home-secki-desc {
+    font-size: 14.5px;
+    line-height: 1.65;
+    opacity: 0.88;
+    margin: 0 0 24px;
+    max-width: 400px;
+  }
+  .home-secki-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    align-self: flex-start;
+    padding: 13px 24px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  }
+  .home-secki-panel--photo .home-secki-cta,
+  .home-secki-panel--navy .home-secki-cta {
+    background: #E2C47F;
+    color: #0E1D31;
+  }
+  .home-secki-panel--stone .home-secki-cta,
+  .home-secki-panel--mist .home-secki-cta {
+    background: #15253A;
+    color: #FAF8F4;
+  }
+  .home-secki-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.35);
+  }
+  .home-secki-mobile-list {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .home-secki-mobile-card {
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+  }
+  .home-secki-mobile-card.home-secki-panel--photo { background: #1B2822; color: #FAF8F4; }
+  .home-secki-mobile-card.home-secki-panel--stone { background: #E8E1D4; color: #15253A; }
+  .home-secki-mobile-card.home-secki-panel--mist  { background: #DCE5EE; color: #15253A; }
+  .home-secki-mobile-card.home-secki-panel--navy  { background: #0F2036; color: #FAF8F4; }
+  .home-secki-mobile-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+  }
+  .home-secki-mobile-trigger-title {
+    flex: 1;
+    font-family: var(--font-hg-serif);
+    font-size: 26px;
+    font-weight: 400;
+  }
+  .home-secki-mobile-acc {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .home-secki-mobile-acc.is-open {
+    grid-template-rows: 1fr;
+  }
+  .home-secki-mobile-acc-inner {
+    overflow: hidden;
+  }
+  .home-secki-mobile-pad {
+    padding: 0 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .home-secki-mobile-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .home-secki-mobile-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  @media (max-width: 960px) {
+    .home-secki-row { display: none; }
+    .home-secki-mobile-list { display: flex; }
+  }
+</style>
+
+<section class="home-secki-section" id="homeSeckiSection" aria-label="Özel Ürünler Seçkisi">
+  <div class="hg-wrap">
+    <div class="section-head-split" style="margin-bottom:32px;">
+      <div>
+        <div class="section-kicker">✦ Bağımsız Tasarımlar · Özel Ürünler / Seçki</div>
+        <h2 class="section-heading">Her Köşeye Özgün <em>Özel</em> Parçalar</h2>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:14px;">
+        <p class="section-lead" style="margin:0;">
+          Tekli kahve köşesi, gardırop, portmanto veya şifonyer kartını genişletin; seçtiğiniz kategorinin tüm modellerine doğrudan geçiş yapın.
+        </p>
+        <a href="galeri.html" class="btn-hg-wipe">
+          <span class="btn-hg-wipe-inner">
+            <span class="btn-hg-wipe-row main">Tüm Seçkiyi İncele →</span>
+            <span class="btn-hg-wipe-row clone" aria-hidden="true">Tüm Seçkiyi İncele →</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <div id="homeSeckiMount"></div>
+  </div>
+</section>
+
+<script>
+  (function() {
+    const HOME_SECKI_CATS = [
+      { key: 'Kahve Köşeleri', chapter: '01', title: 'Kahve Köşeleri', shortDesc: 'Sıcak iç aydınlatmalı vitrinleri ve kompakt tezgâhlarıyla bağımsız ikram istasyonları.', img: 'resim/showroom/hero_marsilya.jpg', variant: 'photo' },
+      { key: 'Dolaplar',       chapter: '02', title: 'Dolaplar', shortDesc: 'Tavan boy fluted kapak ve bronz cam detaylarıyla mekâna özel bağımsız gardıroplar.', img: 'resim/showroom/hero_dolap.jpg', variant: 'stone' },
+      { key: 'Portmantolar',   chapter: '03', title: 'Portmantolar', shortDesc: 'Oturma bankı, boy aynası ve gizli ayakkabılığı buluşturan modern giriş üniteleri.', img: 'resim/showroom/hero_portmanto_entry.jpg', variant: 'mist' },
+      { key: 'Şifonyerler',    chapter: '04', title: 'Şifonyerler', shortDesc: 'Yivli ahşap kenarlar ve traverten üst tablayla yatak odalarına heykelimsi denge.', img: 'resim/showroom/hero_sifonyer.jpg', variant: 'navy' }
+    ];
+    let _activeIdx = 0;
+
+    function renderHomeSecki() {
+      const mount = document.getElementById('homeSeckiMount');
+      if (!mount) return;
+      const desktopHtml = `
+        <div class="home-secki-row">
+          ${HOME_SECKI_CATS.map((c, idx) => {
+            const active = idx === _activeIdx;
+            const href = 'galeri.html?kategori=' + encodeURIComponent(c.key);
+            return `
+              <div class="home-secki-slot ${active ? 'is-active' : ''}" onclick="${active ? '' : 'window.__setHomeSeckiIdx(' + idx + ')'}">
+                <div class="home-secki-panel home-secki-panel--${c.variant}">
+                  <img class="home-secki-bg-img" src="${c.img}" alt="${c.title}" loading="lazy">
+                  <div class="home-secki-scrim" aria-hidden="true"></div>
+                  <button type="button" class="home-secki-collapsed" onclick="event.stopPropagation(); window.__setHomeSeckiIdx(${idx})" aria-label="${c.title} kartını aç">
+                    <span class="home-secki-num">${c.chapter}</span>
+                    <span class="home-secki-vertical-title">${c.title}</span>
+                    <span class="home-secki-arrow-dot" aria-hidden="true">↗</span>
+                  </button>
+                  <div class="home-secki-open">
+                    <div class="home-secki-open-top">
+                      <span class="home-secki-tag">${c.chapter} · Özel Seçki</span>
+                    </div>
+                    <div>
+                      <h3 class="home-secki-title">${c.title}</h3>
+                      <p class="home-secki-desc">${c.shortDesc}</p>
+                      <a href="${href}" class="home-secki-cta">Ürünleri Gör →</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const mobileHtml = `
+        <div class="home-secki-mobile-list">
+          ${HOME_SECKI_CATS.map((c, idx) => {
+            const open = idx === _activeIdx;
+            const href = 'galeri.html?kategori=' + encodeURIComponent(c.key);
+            return `
+              <div class="home-secki-mobile-card home-secki-panel--${c.variant} ${open ? 'is-open' : ''}">
+                <button type="button" class="home-secki-mobile-trigger" aria-expanded="${open}" onclick="window.__setHomeSeckiIdx(${idx})">
+                  <span class="home-secki-num">${c.chapter}</span>
+                  <span class="home-secki-mobile-trigger-title">${c.title}</span>
+                  <span class="home-secki-arrow-dot" aria-hidden="true">${open ? '−' : '+'}</span>
+                </button>
+                <div class="home-secki-mobile-acc ${open ? 'is-open' : ''}">
+                  <div class="home-secki-mobile-acc-inner">
+                    <div class="home-secki-mobile-pad">
+                      <div class="home-secki-mobile-thumb"><img src="${c.img}" alt="${c.title}" loading="lazy"></div>
+                      <p class="home-secki-desc" style="margin-bottom:4px;">${c.shortDesc}</p>
+                      <a href="${href}" class="home-secki-cta">Ürünleri Gör →</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      mount.innerHTML = desktopHtml + mobileHtml;
+    }
+
+    window.__setHomeSeckiIdx = function(idx) {
+      const next = Number(idx);
+      if (Number.isNaN(next)) return;
+      _activeIdx = next;
+      const slots = document.querySelectorAll('#homeSeckiMount .home-secki-slot');
+      if (slots.length === HOME_SECKI_CATS.length) {
+        slots.forEach((sl, i) => sl.classList.toggle('is-active', i === _activeIdx));
+        const mCards = document.querySelectorAll('#homeSeckiMount .home-secki-mobile-card');
+        mCards.forEach((mc, i) => {
+          const isOpen = i === _activeIdx;
+          mc.classList.toggle('is-open', isOpen);
+          const acc = mc.querySelector('.home-secki-mobile-acc');
+          const trig = mc.querySelector('.home-secki-mobile-trigger');
+          const dot = mc.querySelector('.home-secki-arrow-dot');
+          if (acc) acc.classList.toggle('is-open', isOpen);
+          if (trig) trig.setAttribute('aria-expanded', String(isOpen));
+          if (dot) dot.textContent = isOpen ? '−' : '+';
+        });
+      } else {
+        renderHomeSecki();
+      }
+    };
+
+    renderHomeSecki();
+  })();
+</script>
+
 <!-- ── 5. ATELIER CRAFT & HAKKIMIZDA (MILES WAVE REVEAL + STORY) ── -->
 <section class="band-linen" id="hakkimizda" style="scroll-margin-top:96px;">
   <div class="hg-wrap">
@@ -1314,27 +1834,51 @@
   </div>
 </section>
 
-<!-- ── 5D2. DOĞAYI SEVİYORUZ (SADE & STATİK EDİTORYAL BÖLÜM) ── -->
+<!-- ── 5D2. DOĞAYI SEVİYORUZ (LACİVERT & YEŞİL KARIŞIK MİMARİ MANİFESTO) ── -->
 <section class="nature-lock-track" id="dogayiSeviyoruz" aria-label="Doğayı Seviyoruz ve Sürdürülebilir Üretim">
   <div class="nature-forest-bg" aria-hidden="true"></div>
   <div class="nature-sticky-stage">
     <div class="nature-frame-shell" id="natureFrameShell">
-      <div class="nature-kicker">Sürdürülebilir Üretim &amp; Yaşam Manifestosu</div>
+      <svg class="nature-botanical-wm" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+        <path d="M148 24C98 28 52 72 44 148C104 142 154 94 148 24Z" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M44 148C78 106 112 68 148 24M74 114L66 84M98 90L88 64M116 70L138 78M88 102L118 110" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+      <div class="nature-kicker-row">
+        <div class="nature-kicker">Sürdürülebilir Üretim &amp; Yaşam Manifestosu</div>
+      </div>
       <h2 class="nature-heading">Doğayı Seviyoruz,<br><em>Geleceği</em> İşliyoruz.</h2>
       <p class="nature-lead">
         Ürettiğimiz her kahve köşesi, dolap ve yatak odası tasarımında yalnızca zamansız çizgiyi değil, ekosistemin dengesini de koruyoruz. E1 sertifikalı çevre dostu gövdeler ve su bazlı cilalarla gelecek nesillere nefes alan yaşam alanları bırakıyoruz.
       </p>
 
+      <div class="nature-eco-ribbon" aria-label="Sürdürülebilirlik Standartları">
+        <span><i>✦</i> E1 Standartı · %100 Formaldehidsiz Gövde</span>
+        <span><i>✦</i> Su Bazlı · Sıfır Solvent Yüzey</span>
+        <span><i>✦</i> FSC Sertifikalı Orman Kaynağı</span>
+      </div>
+
       <div class="nature-pillars-grid">
         <div class="nature-pillar">
+          <div class="nature-pillar-top">
+            <span class="nature-pillar-idx">01</span>
+            <span class="nature-pillar-dot" aria-hidden="true"></span>
+          </div>
           <strong>E1 &amp; FSC Sertifikalı Gövde</strong>
           <p>Düşük emisyonlu, yönetilebilir orman kaynaklarından elde edilen 1. sınıf ahşap esaslı yapılar.</p>
         </div>
         <div class="nature-pillar">
+          <div class="nature-pillar-top">
+            <span class="nature-pillar-idx">02</span>
+            <span class="nature-pillar-dot" aria-hidden="true"></span>
+          </div>
           <strong>Su Bazlı Ekolojik Cila</strong>
           <p>Çözücü oranı minimize edilmiş, insan sağlığına ve doğaya saygılı uzun ömürlü mat kaplamalar.</p>
         </div>
         <div class="nature-pillar">
+          <div class="nature-pillar-top">
+            <span class="nature-pillar-idx">03</span>
+            <span class="nature-pillar-dot" aria-hidden="true"></span>
+          </div>
           <strong>Sıfır İsraf Kesim &amp; Paket</strong>
           <p>Akıllı CNC plaka optimizasyonu ile en düşük atık oranı ve geri dönüştürülebilir korumalı ambalaj.</p>
         </div>
@@ -1391,110 +1935,6 @@
   </div>
 </section>
 
-<!-- ── 6. SPECIAL SELECTION & INDEPENDENT PRODUCTS PRESENTATION CENTER ── -->
-<section class="band-dark">
-  <div class="hg-wrap">
-    <div class="section-head-split hg-reveal">
-      <div>
-        <div class="section-kicker">Özel Ürünler · Seçki</div>
-        <h2 class="section-heading">Özel Ürünler <em>Seçkisi</em></h2>
-      </div>
-      <p class="section-lead">Özel Ürünler Seçkimizi koleksiyon setlerinden bağımsız kahve köşeleri, tekil dolaplar, antre portmantoları ve şifonyerler için kürasyonlu bir sunum alanı olarak kurguladık.</p>
-    </div>
-
-    <div class="presentation-dual-grid">
-      <div class="pres-panel hg-reveal" data-delay="60">
-        <div>
-          <span class="section-kicker" style="margin-bottom:8px;">Bağımsız Seçki Vitrini</span>
-          <h3 style="font-family:var(--font-hg-serif);font-size:32px;font-weight:400;margin-bottom:8px;">Tekil Parçalar &amp; Özel Modüller</h3>
-          <p style="font-size:14px;line-height:1.65;color:rgba(247,245,240,0.72);">Koleksiyonlardan bağımsız olarak tek başına sipariş edilebilen tamamlayıcı mobilyalar burada sunulur.</p>
-        </div>
-
-        <div class="indep-preview-grid" id="homeIndepGrid">
-          <!-- Populated dynamically by loadHomeShowroom() -->
-        </div>
-
-        <div>
-          <a href="galeri.html" class="btn-hg-wipe">
-            <span class="btn-hg-wipe-inner">
-              <span class="btn-hg-wipe-row main">Seçkiye Git →</span>
-              <span class="btn-hg-wipe-row clone" aria-hidden="true">Seçkiye Git →</span>
-            </span>
-          </a>
-        </div>
-      </div>
-
-      <div class="pres-panel miles-wave-frame hg-reveal" data-delay="160" data-wave-delay="140" style="padding:0;overflow:hidden;position:relative;min-height:420px;">
-        <div class="miles-wave-inner" style="position:absolute;inset:0;">
-          <img src="resim/showroom/secki_ana_vitrin.jpg" alt="Özel Ürünler Seçkisi" style="width:100%;height:100%;object-fit:cover;">
-        </div>
-        <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(13,27,46,0.14) 20%, rgba(13,27,46,0.92) 100%);"></div>
-        <div style="position:relative;z-index:2;padding:34px;margin-top:auto;">
-          <span class="section-kicker" style="margin-bottom:8px;">Kürasyon &amp; Atmosfer</span>
-          <h3 style="font-family:var(--font-hg-serif);font-size:32px;font-weight:400;margin-bottom:10px;">4 Bağımsız Modül Ailesi</h3>
-          <p style="font-size:14px;line-height:1.65;color:rgba(247,245,240,0.78);margin-bottom:22px;">Kahve köşesi, dolap, portmanto ve şifonyer seçkilerini mekân atmosferleriyle özel sunum alanlarında keşfedin.</p>
-          <a href="galeri.html" class="btn-hg-ghost">Tüm Seçkiyi İncele →</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ── 7. CONCIERGE & CUSTOM QUOTE ── -->
-<section class="band-light" id="hizliTeklif">
-  <div class="hg-wrap">
-    <div class="concierge-card hg-reveal">
-      <div>
-        <div class="section-kicker">Mimari Danışmanlık</div>
-        <h2 class="section-heading">Eviniz İçin <em>Özel</em> Ölçü &amp; Teklif</h2>
-        <p style="margin-top:16px;font-size:15px;line-height:1.7;color:var(--ink-muted);">
-          Beğendiğiniz koleksiyonu evinizin duvar ölçüsüne göre uyarlamak veya bağımsız bir parça için üretici fiyatı almak isterseniz ölçü notunuzu bırakın; atölye ekibimiz aynı gün dönüş yapsın.
-        </p>
-        <div style="margin-top:28px;display:flex;gap:14px;flex-wrap:wrap;">
-          <a href="https://wa.me/905050151035?text=Merhaba%20Global%20Mobilya%2C%20%C3%B6zel%20%C3%B6l%C3%A7%C3%BC%20mobilya%20teklifi%20almak%20istiyorum." target="_blank" rel="noopener" class="btn-hg-wipe">
-            <span class="btn-hg-wipe-inner">
-              <span class="btn-hg-wipe-row main">WhatsApp ile Hızlı Sor →</span>
-              <span class="btn-hg-wipe-row clone" aria-hidden="true">WhatsApp ile Hızlı Sor →</span>
-            </span>
-          </a>
-          <a href="iletisim.html" style="display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:999px;border:1px solid rgba(42,41,37,0.2);color:var(--ink-primary);text-decoration:none;font-size:13px;font-weight:600;">Showroom Adres &amp; İletişim</a>
-        </div>
-      </div>
-
-      <div class="concierge-form-card">
-        <form onsubmit="handleQuickQuote(event)">
-          <label class="hg-field-label" for="hq_name">Adınız Soyadınız</label>
-          <input type="text" id="hq_name" class="hg-input" required placeholder="Örn. Selin Aksoy">
-
-          <label class="hg-field-label" for="hq_phone">Telefon / WhatsApp</label>
-          <input type="tel" id="hq_phone" class="hg-input" required placeholder="05XX XXX XX XX">
-
-          <label class="hg-field-label" for="hq_city">İl / İlçe</label>
-          <input type="text" id="hq_city" class="hg-input" placeholder="Örn. İstanbul / Kadıköy">
-
-          <label class="hg-field-label" for="hq_model">İlgilendiğiniz Koleksiyon veya Kategori</label>
-          <select id="hq_model" class="hg-input">
-            <option value="Genel Mobilya Teklifi">Seçim Yapın (Opsiyonel)</option>
-          </select>
-
-          <label class="hg-field-label" for="hq_notes">Mekân Ölçüsü &amp; Renk Notu</label>
-          <textarea id="hq_notes" rows="3" class="hg-input" style="resize:vertical;" placeholder="Örn. 165 cm genişlikte salon kahve köşesi veya ölçülü giyinme dolabı..."></textarea>
-
-          <button type="submit" id="btnHqSubmit" class="btn-hg-wipe" style="width:100%;height:48px;">
-            <span class="btn-hg-wipe-inner" style="width:100%;">
-              <span class="btn-hg-wipe-row main" style="width:100%;">✦ Atölyeden Teklif İste →</span>
-              <span class="btn-hg-wipe-row clone" style="width:100%;" aria-hidden="true">✦ Atölyeden Teklif İste →</span>
-            </span>
-          </button>
-
-          <div id="hqSuccess" style="display:none;margin-top:14px;padding:12px 16px;border-radius:12px;background:#EDF5FA;border:1px solid #A8CDE5;color:#183654;font-size:13.5px;text-align:center;">
-            ✦ Talebiniz atölye danışmanlarımıza ulaştı. En kısa sürede iletişime geçeceğiz.
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-</section>
 <script src="js/supabase-config.js"></script>
 <script src="js/header.js"></script>
 <script src="js/genel.js"></script>
@@ -1630,7 +2070,7 @@ function renderHomeCollections(category) {
         <p>${isBedroom
           ? 'Yatak Odası Koleksiyonları kategorisinde yeni dönem modellerimiz hazırlanıyor. Evinizin ölçüsüne göre özel başlık, komodin ve dolap tasarımı için talebinizi iletebilirsiniz.'
           : 'Bu kategoride şu an yayınlanan seri bulunmuyor. Özel ölçü talebiniz için danışmanlarımıza ulaşabilirsiniz.'}</p>
-        <a href="#hizliTeklif" class="btn-hg-wipe">
+        <a href="iletisim.html#iletisimForm" class="btn-hg-wipe">
           <span class="btn-hg-wipe-inner">
             <span class="btn-hg-wipe-row main">Özel Ölçü Teklifi Al →</span>
             <span class="btn-hg-wipe-row clone" aria-hidden="true">Özel Ölçü Teklifi Al →</span>
@@ -1755,47 +2195,6 @@ function hydrateCategoryDeckAndFilters(collections) {
       yatak: yatakUrl
     }));
   } catch (_) {}
-
-  // Hydrate Quick Quote Select strictly with live user collections + 3 categories
-  const select = document.getElementById('hq_model');
-  if (select) {
-    const colOpts = collections.map(c => `<option value="${esc(c.name)}">${esc(c.name)} (${esc(c.category)})</option>`).join('');
-    const catOpts = CATEGORY_LIST.map(cat => `<option value="${esc(cat)} - Özel Ölçü">${esc(cat)} — Özel Ölçü</option>`).join('');
-    select.innerHTML = `
-      <option value="Genel Mobilya Teklifi">Koleksiyon veya Kategori Seçin</option>
-      ${colOpts ? `<optgroup label="Canlı Koleksiyonlar (${collections.length})">${colOpts}</optgroup>` : ''}
-      <optgroup label="Kategori Bazlı Özel Ölçü">${catOpts}</optgroup>
-      <option value="Bağımsız Ürün Talebi">Bağımsız Ürün Sunum Merkezi Talebi</option>
-    `;
-  }
-}
-
-function renderIndepPreview(products) {
-  const wrap = document.getElementById('homeIndepGrid');
-  if (!wrap) return;
-
-  if (!products.length) {
-    wrap.style.gridTemplateColumns = '1fr';
-    wrap.innerHTML = `
-      <div style="padding:26px;border-radius:16px;border:1px dashed rgba(247,245,240,0.22);background:rgba(255,255,255,0.03);">
-        <div style="font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#DFC793;margin-bottom:8px;">Sunum Merkezi Hazır</div>
-        <div style="font-family:var(--font-hg-serif);font-size:24px;color:#fff;margin-bottom:6px;">Bağımsız Ürünler Yakında Yayında</div>
-        <p style="font-size:13.5px;line-height:1.6;color:rgba(247,245,240,0.72);">Tekil dresuar, konsol, vitrin ve tamamlayıcı parçalar eklendiğinde Galeri altındaki Bağımsız Ürünler Sunum Merkezi'nde listelenecektir.</p>
-      </div>
-    `;
-    return;
-  }
-
-  wrap.style.gridTemplateColumns = '';
-  wrap.innerHTML = products.slice(0, 4).map(p => `
-    <a href="/urun?id=${encodeURIComponent(p.slug)}" class="indep-card">
-      <img src="${esc(p.ana_resim || 'resim/showroom/warm_atelier.jpg')}" alt="${esc(p.title)}" loading="lazy" onerror="this.src='resim/showroom/warm_atelier.jpg'">
-      <div class="indep-card-body">
-        <div class="indep-card-title"><span class="miles-underline-link">${esc(p.title)}</span></div>
-        <div class="indep-card-meta">${esc(p.kategori || 'Bağımsız Ürün')}${p.olcu ? ' · ' + esc(p.olcu) : ''}</div>
-      </div>
-    </a>
-  `).join('');
 }
 
 async function syncHomeWithDatabaseSafe() {
@@ -2006,7 +2405,7 @@ async function syncHomeWithDatabaseSafe() {
       }
     }
 
-    // 9. Tedarikçiler, Bloglar, Galeri Tanıtım & Hızlı Teklif
+    // 9. Tedarikçiler & Bloglar
     if (a.partners_section) {
       const sec = document.getElementById('tedarikcilerimiz');
       if (sec) {
@@ -2037,65 +2436,6 @@ async function syncHomeWithDatabaseSafe() {
           if (bMain) bMain.textContent = a.blogs_section.cta_text;
           if (bClone) bClone.textContent = a.blogs_section.cta_text;
         }
-      }
-    }
-    if (a.gallery_promo) {
-      const sec = document.querySelector('section.band-dark');
-      if (sec) {
-        const sk = sec.querySelector('.section-head-split .section-kicker');
-        const sh = sec.querySelector('.section-head-split .section-heading');
-        const sl = sec.querySelector('.section-head-split .section-lead');
-        if (sk && a.gallery_promo.kicker) sk.textContent = a.gallery_promo.kicker;
-        if (sh && a.gallery_promo.title_highlight) {
-          sh.innerHTML = `${esc(a.gallery_promo.title_prefix || '')} <em>${esc(a.gallery_promo.title_highlight)}</em> ${esc(a.gallery_promo.title_suffix || '')}`;
-        }
-        if (sl && a.gallery_promo.lead) sl.textContent = a.gallery_promo.lead;
-        const panels = sec.querySelectorAll('.pres-panel');
-        if (panels[0]) {
-          const pk = panels[0].querySelector('.section-kicker');
-          const ph = panels[0].querySelector('h3');
-          const pp = panels[0].querySelector('p');
-          const bm = panels[0].querySelector('.btn-hg-wipe .main');
-          const bc = panels[0].querySelector('.btn-hg-wipe .clone');
-          if (pk && a.gallery_promo.left_kicker) pk.textContent = a.gallery_promo.left_kicker;
-          if (ph && a.gallery_promo.left_title) ph.textContent = a.gallery_promo.left_title;
-          if (pp && a.gallery_promo.left_desc) pp.textContent = a.gallery_promo.left_desc;
-          if (a.gallery_promo.left_btn) {
-            if (bm) bm.textContent = a.gallery_promo.left_btn;
-            if (bc) bc.textContent = a.gallery_promo.left_btn;
-          }
-        }
-        if (panels[1]) {
-          const im = panels[1].querySelector('.miles-wave-inner img');
-          const ph = panels[1].querySelector('h3');
-          const pp = panels[1].querySelector('p');
-          const gb = panels[1].querySelector('.btn-hg-ghost');
-          if (im && a.gallery_promo.right_image) im.src = norm(a.gallery_promo.right_image, im.src);
-          if (ph && a.gallery_promo.right_title) ph.textContent = a.gallery_promo.right_title;
-          if (pp && a.gallery_promo.right_desc) pp.textContent = a.gallery_promo.right_desc;
-          if (gb && a.gallery_promo.right_btn) gb.textContent = a.gallery_promo.right_btn;
-        }
-      }
-    }
-    if (a.quick_quote) {
-      const sec = document.getElementById('hizliTeklif');
-      if (sec) {
-        const sk = sec.querySelector('.section-kicker');
-        const sh = sec.querySelector('.section-heading');
-        const p = sec.querySelector('.concierge-card > div:first-child > p');
-        const wm = sec.querySelector('.concierge-card .btn-hg-wipe .main');
-        const wc = sec.querySelector('.concierge-card .btn-hg-wipe .clone');
-        const ct = sec.querySelector('a[href="iletisim.html"]');
-        if (sk && a.quick_quote.kicker) sk.textContent = a.quick_quote.kicker;
-        if (sh && a.quick_quote.title_highlight) {
-          sh.innerHTML = `${esc(a.quick_quote.title_prefix || '')} <em>${esc(a.quick_quote.title_highlight)}</em> ${esc(a.quick_quote.title_suffix || '')}`;
-        }
-        if (p && a.quick_quote.lead) p.textContent = a.quick_quote.lead;
-        if (a.quick_quote.wa_btn_text) {
-          if (wm) wm.textContent = a.quick_quote.wa_btn_text;
-          if (wc) wc.textContent = a.quick_quote.wa_btn_text;
-        }
-        if (ct && a.quick_quote.contact_btn_text) ct.textContent = a.quick_quote.contact_btn_text;
       }
     }
 
@@ -2198,60 +2538,18 @@ function renderPartnersMarquee(liveSuppliers) {
 
 async function loadHomeShowroom() {
   try {
-    const [cols, prods, sups] = await Promise.all([
+    const [cols, sups] = await Promise.all([
       window.GKM_SUPABASE ? window.GKM_SUPABASE.getCollections() : [],
-      window.GKM_SUPABASE ? window.GKM_SUPABASE.getProducts() : [],
       window.GKM_SUPABASE?.getSuppliers ? window.GKM_SUPABASE.getSuppliers().catch(() => []) : []
     ]);
     _liveCollections = cols || [];
     hydrateCategoryDeckAndFilters(_liveCollections);
     renderHomeCollections(_selectedHomeCategory);
-    renderIndepPreview(prods || []);
     renderPartnersMarquee(sups || []);
   } catch (err) {
     console.error('Showroom verisi yüklenemedi:', err);
     renderHomeCollections('ALL');
-    renderIndepPreview([]);
     renderPartnersMarquee([]);
-  }
-}
-
-async function handleQuickQuote(e) {
-  e.preventDefault();
-  const btn = document.getElementById('btnHqSubmit');
-  const originalHtml = btn.innerHTML;
-  btn.disabled = true;
-
-  const name = document.getElementById('hq_name').value.trim();
-  const phone = document.getElementById('hq_phone').value.trim();
-  const city = document.getElementById('hq_city')?.value?.trim() || '';
-  const model = document.getElementById('hq_model').value.trim();
-  const notes = document.getElementById('hq_notes').value.trim();
-
-  try {
-    let refCode = '';
-    if (window.GKM_SUPABASE && window.GKM_SUPABASE.createQuoteRequest) {
-      const res = await window.GKM_SUPABASE.createQuoteRequest({
-        name,
-        phone,
-        city,
-        collection_id: model || 'Genel Mobilya Teklifi',
-        notes: `Model: ${model} | Not: ${notes}`
-      });
-      refCode = res?.reference_code || '';
-    }
-    const box = document.getElementById('hqSuccess');
-    if (box) {
-      const trackHref = `/hesabim/tekliflerim?phone=${encodeURIComponent(phone)}&ref=${encodeURIComponent(refCode)}`;
-      box.innerHTML = `✦ Talebiniz alındı${refCode ? ` (<strong>${refCode}</strong>)` : ''}! Teklif durumunuzu dilediğiniz zaman bu telefon numarasıyla giriş yaparak takip edebilirsiniz.<div style="margin-top:10px;"><a href="${trackHref}" style="display:inline-block;padding:8px 16px;border-radius:999px;background:#254F78;color:#FAF8F4;font-size:12.5px;font-weight:700;text-decoration:none;">Hesabımı Oluştur / Takip Et →</a></div>`;
-      box.style.display = 'block';
-    }
-    e.target.reset();
-  } catch (err) {
-    alert('Hata: ' + err.message);
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = originalHtml;
   }
 }
 
