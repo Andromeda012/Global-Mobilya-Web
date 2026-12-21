@@ -47,7 +47,7 @@
       <h4>Kurumsal Menü</h4>
       <a href="/index.html">Ana Sayfa</a>
       <a href="/koleksiyon.html">Koleksiyonlar (Showroom)</a>
-      <a href="/galeri.html">Galeri &amp; Bağımsız Ürünler</a>
+      <a href="/galeri.html">Özel Ürünler / Seçki</a>
       <a href="/hakkimizda.html">Hakkımızda</a>
       <a href="/blog.html">Blog &amp; Mimari Rehber</a>
       <a href="/iletisim.html">İletişim</a>

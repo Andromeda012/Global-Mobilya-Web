@@ -70,8 +70,8 @@
               </div>
             </div>
             <div class="hg-nav-dropdown-wrap">
-              <a href="/galeri.html" ${navClass('galeri')} aria-haspopup="true">Galeri <span class="hg-caret" aria-hidden="true">▾</span></a>
-              <div class="hg-nav-dropdown" role="menu" aria-label="Galeri Kategorileri">
+              <a href="/galeri.html" ${navClass('galeri')} aria-haspopup="true">Özel Ürünler <span class="hg-caret" aria-hidden="true">▾</span></a>
+              <div class="hg-nav-dropdown" role="menu" aria-label="Özel Ürünler Seçkisi">
                 <div class="hg-nav-dropdown-panel">
                   <a href="/galeri.html?kategori=Kahve%20K%C3%B6%C5%9Feleri" class="hg-nav-drop-item" role="menuitem">
                     <span>Kahve Köşeleri</span>
@@ -114,11 +114,11 @@
               <li><a href="/koleksiyon.html?kategori=Kahve%20K%C3%B6%C5%9Fesi%20Koleksiyonlar%C4%B1">Kahve Köşesi Koleksiyonları <span class="arrow">→</span></a></li>
               <li><a href="/koleksiyon.html?kategori=Dolap%20Koleksiyonlar%C4%B1">Dolap Koleksiyonları <span class="arrow">→</span></a></li>
               <li><a href="/koleksiyon.html?kategori=Yatak%20Odas%C4%B1%20Koleksiyonlar%C4%B1">Yatak Odası Koleksiyonları <span class="arrow">→</span></a></li>
-              <li><a href="/galeri.html">Galeri — Tümü <span class="arrow">→</span></a></li>
-              <li><a href="/galeri.html?kategori=Kahve%20K%C3%B6%C5%9Feleri">Galeri · Kahve Köşeleri <span class="arrow">→</span></a></li>
-              <li><a href="/galeri.html?kategori=Dolaplar">Galeri · Dolaplar <span class="arrow">→</span></a></li>
-              <li><a href="/galeri.html?kategori=Portmantolar">Galeri · Portmantolar <span class="arrow">→</span></a></li>
-              <li><a href="/galeri.html?kategori=%C5%9Eifonyerler">Galeri · Şifonyerler <span class="arrow">→</span></a></li>
+              <li><a href="/galeri.html">Özel Ürünler / Seçki <span class="arrow">→</span></a></li>
+              <li><a href="/galeri.html?kategori=Kahve%20K%C3%B6%C5%9Feleri">Seçki · Kahve Köşeleri <span class="arrow">→</span></a></li>
+              <li><a href="/galeri.html?kategori=Dolaplar">Seçki · Dolaplar <span class="arrow">→</span></a></li>
+              <li><a href="/galeri.html?kategori=Portmantolar">Seçki · Portmantolar <span class="arrow">→</span></a></li>
+              <li><a href="/galeri.html?kategori=%C5%9Eifonyerler">Seçki · Şifonyerler <span class="arrow">→</span></a></li>
               <li><a href="/iletisim.html">İletişim &amp; Teklif <span class="arrow">→</span></a></li>
               <li><a href="/hesabim/tekliflerim">Tekliflerim (Müşteri Portalı) <span class="arrow">→</span></a></li>
               <li><a href="/kvkk-ve-gizlilik">KVKK &amp; Gizlilik <span class="arrow">→</span></a></li>
@@ -276,7 +276,7 @@
       { type: 'Kategori', title: 'Kahve Köşesi Koleksiyonları', img: '/resim/showroom/hero_marsilya.jpg', href: '/koleksiyon.html?kategori=Kahve+K%C3%B6%C5%9Fesi+Koleksiyonlar%C4%B1', keys: 'kahve kosesi espresso barista vitrin bufe bar kose cafe' },
       { type: 'Kategori', title: 'Dolap Koleksiyonları', img: '/resim/showroom/hero_dolap.jpg', href: '/koleksiyon.html?kategori=Dolap+Koleksiyonlar%C4%B1', keys: 'dolap gardirop kapakli giyinme elbise dolabi moduler' },
       { type: 'Kategori', title: 'Yatak Odası Koleksiyonları', img: '/resim/showroom/hero_portmanto.jpg', href: '/koleksiyon.html?kategori=Yatak+Odas%C4%B1+Koleksiyonlar%C4%B1', keys: 'yatak odasi karyola baslik komodin sifonyer takim uyku' },
-      { type: 'Vitrin', title: 'Galeri & Bağımsız Ürünler Merkezi', img: '/resim/showroom/hero_atolye.jpg', href: '/galeri.html#sectionBagimsiz', keys: 'galeri bagimsiz tekil portmanto sifonyer dresuar sehpa konsol' },
+      { type: 'Seçki', title: 'Özel Ürünler / Seçki Vitrini', img: '/resim/showroom/secki_ana_vitrin.jpg', href: '/galeri.html', keys: 'ozel urunler secki galeri bagimsiz tekil portmanto sifonyer kahve kosesi dolap' },
       { type: 'Hizmet', title: 'Özel Ölçü & Fiyat Teklifi Al', img: '/resim/logo.png', href: '/index.html#hizliTeklif', keys: 'teklif fiyat ucret maliyet ozel olcu siparis yaptir ne kadar' },
       { type: 'Portal', title: 'Tekliflerim & Sipariş Takibi', img: '/resim/logo.png', href: '/hesabim/tekliflerim', keys: 'siparis takip tekliflerim hesap durum kargo' },
       { type: 'İletişim', title: 'Showroom Adres, Telefon & WhatsApp', img: '/resim/logo.png', href: '/iletisim.html', keys: 'iletisim adres nerede yer telefon bagcilar istanbul showroom harita' },
@@ -288,7 +288,7 @@
       { test: /(kahve|barista|espresso|kupa|vitrin|bufe)/, boost: ['Kahve Köşesi', 'Vitrin'], route: SITE_ROUTES[1] },
       { test: /(dolap|gardirop|giyinme|kapili|kapakli|elbise|vestiyer)/, boost: ['Dolap', 'Gardırop', 'Kapılı'], route: SITE_ROUTES[2] },
       { test: /(yatak|karyola|komodin|sifonyer|uyku|baslik)/, boost: ['Yatak Odası', 'Komodin', 'Şifonyer'], route: SITE_ROUTES[3] },
-      { test: /(portmanto|antre|giris|dresuar|sehpa|konsol|tekil|bagimsiz|galeri)/, boost: ['Portmanto', 'Şifonyer', 'Galeri'], route: SITE_ROUTES[4] },
+      { test: /(portmanto|antre|giris|dresuar|sehpa|konsol|tekil|bagimsiz|galeri|secki|ozel)/, boost: ['Özel Ürünler', 'Portmanto', 'Şifonyer', 'Seçki'], route: SITE_ROUTES[4] },
       { test: /(fiyat|teklif|ucret|olcu|ozel|maliyet|taksit)/, boost: ['Teklif', 'Ölçü'], route: SITE_ROUTES[5] },
       { test: /(takip|siparis|hesap|giris|durum|kargo)/, boost: ['Sipariş', 'Tekliflerim'], route: SITE_ROUTES[6] },
       { test: /(adres|nerede|konum|iletisim|telefon|fabrika|bagcilar|istanbul)/, boost: ['İletişim', 'Showroom'], route: SITE_ROUTES[7] },

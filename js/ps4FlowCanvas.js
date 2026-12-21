@@ -53,6 +53,7 @@
     let targetC2 = [...c2];
     let targetC3 = [...c3];
     let lastPalettePoll = 0;
+    let flowMode = String(opts.mode || 'silk');
 
     const ribbons = [
       { yPct: 0.44, ampA: 0.068, ampB: 0.032, fA: 1.35, fB: 2.45, spd: 0.24, ph: 0.4,  fillA: 0.11, strokeA: 0.30, width: 1.25 },
@@ -120,6 +121,69 @@
       const segs = Math.max(18, Math.min(34, Math.ceil(w / 52)));
       const dx = w / segs;
 
+      if (flowMode === 'arch-waves') {
+        const archBands = [
+          { yStart: 0.86, yEnd: 0.16, ampA: 0.085, ampB: 0.042, fA: 1.15, fB: 2.35, spd: 0.28, ph: 0.3, fillA: 0.12, strokeA: 0.34, width: 1.4 },
+          { yStart: 0.94, yEnd: 0.30, ampA: 0.072, ampB: 0.036, fA: 1.45, fB: 2.75, spd: -0.22, ph: 1.9, fillA: 0.10, strokeA: 0.28, width: 1.2 },
+          { yStart: 0.72, yEnd: 0.08, ampA: 0.064, ampB: 0.030, fA: 0.95, fB: 2.15, spd: 0.18, ph: 3.6, fillA: 0.08, strokeA: 0.24, width: 1.05 },
+          { yStart: 0.56, yEnd: 0.82, ampA: 0.055, ampB: 0.024, fA: 1.30, fB: 2.60, spd: -0.16, ph: 5.0, fillA: 0.07, strokeA: 0.20, width: 0.95 },
+        ];
+        archBands.forEach((rb, idx) => {
+          const rgb = idx % 3 === 0 ? c1 : idx % 3 === 1 ? c2 : c3;
+          const r = Math.round(rgb[0]);
+          const g = Math.round(rgb[1]);
+          const b = Math.round(rgb[2]);
+          const driftPhase = t * rb.spd + rb.ph + ptrX * (idx + 1) * 0.09;
+          const pts = [];
+          for (let i = 0; i <= segs; i++) {
+            const x = i * dx;
+            const nx = x / w;
+            const archBase = h * (rb.yStart + (rb.yEnd - rb.yStart) * Math.pow(nx, 0.88)) + ptrY * (idx + 1) * 9;
+            const y =
+              archBase -
+              Math.sin(nx * Math.PI) * (h * 0.11) +
+              Math.sin(nx * Math.PI * rb.fA + driftPhase) * (h * rb.ampA) +
+              Math.cos(nx * Math.PI * rb.fB - driftPhase * 0.8 + idx) * (h * rb.ampB);
+            pts.push([x, y]);
+          }
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length - 1; i++) {
+            const cx = (pts[i][0] + pts[i + 1][0]) * 0.5;
+            const cy = (pts[i][1] + pts[i + 1][1]) * 0.5;
+            ctx.quadraticCurveTo(pts[i][0], pts[i][1], cx, cy);
+          }
+          ctx.lineTo(w, pts[pts.length - 1][1]);
+          ctx.lineTo(w, h + 10);
+          ctx.lineTo(0, h + 10);
+          ctx.closePath();
+          const fillGrad = ctx.createLinearGradient(0, 0, w, h);
+          fillGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${rb.fillA})`);
+          fillGrad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(rb.fillA * 0.34).toFixed(4)})`);
+          fillGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+          ctx.fillStyle = fillGrad;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length - 1; i++) {
+            const cx = (pts[i][0] + pts[i + 1][0]) * 0.5;
+            const cy = (pts[i][1] + pts[i + 1][1]) * 0.5;
+            ctx.quadraticCurveTo(pts[i][0], pts[i][1], cx, cy);
+          }
+          ctx.lineTo(w, pts[pts.length - 1][1]);
+          const strokeGrad = ctx.createLinearGradient(0, h, w, 0);
+          strokeGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0)`);
+          strokeGrad.addColorStop(0.32, `rgba(255, 250, 240, ${(rb.strokeA * 0.88).toFixed(3)})`);
+          strokeGrad.addColorStop(0.62, `rgba(${r}, ${g}, ${b}, ${rb.strokeA})`);
+          strokeGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+          ctx.strokeStyle = strokeGrad;
+          ctx.lineWidth = rb.width;
+          ctx.stroke();
+        });
+        return;
+      }
+
       ribbons.forEach((rb, idx) => {
         const rgb = idx % 3 === 0 ? c1 : idx % 3 === 1 ? c2 : c3;
         const r = Math.round(rgb[0]);
@@ -185,6 +249,9 @@
 
     return {
       refreshTargetPalette,
+      setMode(nextMode) {
+        flowMode = String(nextMode || 'silk');
+      },
       destroy() {
         cancelAnimationFrame(rafId);
         window.removeEventListener('resize', resize);
