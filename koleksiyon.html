@@ -1443,37 +1443,46 @@
     width: min(180px, 44vw);
   }
 
-  /* Tur Sırasında Kamera Geri Gelme (Zoom-Out) + Yazı/Görsel Giriş Animasyonları */
+  /* Tur Sırasında Kamera Geri Gelme (Zoom-Out) + Yavaş & Kesintisiz Yazı/Görsel Giriş Animasyonları */
   @keyframes gkmTourCameraPullback {
     from { transform: scale(1.075); }
     to   { transform: scale(1); }
   }
-  @keyframes gkmTourTextRise {
-    from { opacity: 0; transform: translateY(18px); filter: blur(4px); }
+  @keyframes gkmTourTextSlowWrite {
+    from { opacity: 0; transform: translateY(14px); filter: blur(5px); clip-path: inset(0 18% 0 0); }
+    to   { opacity: 1; transform: translateY(0); filter: blur(0); clip-path: inset(0 0 0 0); }
+  }
+  @keyframes gkmTourTextSlowRise {
+    from { opacity: 0; transform: translateY(16px); filter: blur(4px); }
     to   { opacity: 1; transform: translateY(0); filter: blur(0); }
   }
-  @keyframes gkmTourFrameReveal {
-    from { opacity: 0; transform: translateY(14px) scale(0.985); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
+  /* Ön hazırlık durumu: Karartı/iniş bitene kadar metinler gizli, görsel scale(1.075) hazır -> SIFIR çift yüklenme! */
+  .cam-col-slide.is-tour-prehide .scase-master-photo {
+    transform: scale(1.075);
+  }
+  .cam-col-slide.is-tour-prehide .stage-chapter,
+  .cam-col-slide.is-tour-prehide .stage-title,
+  .cam-col-slide.is-tour-prehide .stage-story,
+  .cam-col-slide.is-tour-prehide .stage-actions {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
   }
   .cam-col-slide.is-tour-cinema .scase-master-photo {
-    animation: gkmTourCameraPullback 7.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: gkmTourCameraPullback 8.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     will-change: transform;
   }
-  .cam-col-slide.is-tour-cinema .scase-stage-shell {
-    animation: gkmTourFrameReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
   .cam-col-slide.is-tour-cinema .stage-chapter {
-    animation: gkmTourTextRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+    animation: gkmTourTextSlowRise 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
   }
   .cam-col-slide.is-tour-cinema .stage-title {
-    animation: gkmTourTextRise 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+    animation: gkmTourTextSlowWrite 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both;
   }
   .cam-col-slide.is-tour-cinema .stage-story {
-    animation: gkmTourTextRise 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+    animation: gkmTourTextSlowRise 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.88s both;
   }
   .cam-col-slide.is-tour-cinema .stage-actions {
-    animation: gkmTourTextRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both;
+    animation: gkmTourTextSlowRise 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1.32s both;
   }
 
   @media (max-height: 860px) and (min-width: 641px) {
@@ -1895,8 +1904,8 @@ function syncAllStageWidths() {
 }
 window.GKM_SYNC_STAGE_WIDTH = syncAllStageWidths;
 
-/* ── OTOMATİK GEZİ TURU (?tur=1): 2.5sn açılış karartısı -> 7.6sn/koleksiyon -> 1.2sn karartı ile Özel Ürünlere geçiş ── */
-const GUIDED_TOUR_DWELL_MS = 7600;
+/* ── OTOMATİK GEZİ TURU (?tur=1): 2.8sn açılış karartısı -> 8.5sn/koleksiyon -> 2.2sn bölüm karartısı ── */
+const GUIDED_TOUR_DWELL_MS = 8500;
 const _guidedTour = {
   active: false,
   paused: false,
@@ -1906,10 +1915,14 @@ const _guidedTour = {
   stepStartedAt: 0,
 };
 
-function showTourCurtain({ eyebrow = 'GLOBAL MOBİLYA · VİTRİN TURU', titleHtml = 'Mimari <em>Koleksiyonlar</em>', sub = '', holdMs = 2400, keepDark = false } = {}) {
+function showTourCurtain({ eyebrow = 'GLOBAL MOBİLYA · VİTRİN TURU', titleHtml = 'Mimari <em>Koleksiyonlar</em>', sub = '', holdMs = 2700, keepDark = false, onDarkReady = null } = {}) {
   return new Promise((resolve) => {
     const el = document.getElementById('gkmTourCurtain');
-    if (!el) { resolve(); return; }
+    if (!el) {
+      if (typeof onDarkReady === 'function') onDarkReady();
+      resolve();
+      return;
+    }
     const eyEl = document.getElementById('gkmTourCurtainEyebrow');
     const tiEl = document.getElementById('gkmTourCurtainTitle');
     const suEl = document.getElementById('gkmTourCurtainSub');
@@ -1919,10 +1932,19 @@ function showTourCurtain({ eyebrow = 'GLOBAL MOBİLYA · VİTRİN TURU', titleHt
       suEl.textContent = sub || '';
       suEl.style.display = sub ? '' : 'none';
     }
-    el.classList.remove('is-revealed');
-    el.classList.add('is-visible');
-    void el.offsetWidth;
-    requestAnimationFrame(() => el.classList.add('is-revealed'));
+    const alreadyVisible = el.classList.contains('is-visible');
+    if (!alreadyVisible) {
+      el.classList.remove('is-revealed');
+      el.classList.add('is-visible');
+      void el.offsetWidth;
+      requestAnimationFrame(() => el.classList.add('is-revealed'));
+    } else {
+      el.classList.add('is-revealed');
+    }
+
+    if (typeof onDarkReady === 'function') {
+      setTimeout(() => onDarkReady(), alreadyVisible ? 50 : 620);
+    }
 
     if (_guidedTour.curtainTimer) clearTimeout(_guidedTour.curtainTimer);
     _guidedTour.curtainTimer = setTimeout(() => {
@@ -1944,12 +1966,25 @@ function hideTourCurtainImmediate() {
   if (el) el.classList.remove('is-visible', 'is-revealed', 'is-instant');
 }
 
+function prehideTourSlide(slideIdx) {
+  document.querySelectorAll('#cameraDeck .cam-col-slide').forEach(el => {
+    el.classList.remove('is-tour-cinema', 'is-tour-prehide');
+  });
+  if (!_guidedTour.active || _guidedTour.paused || slideIdx <= 0) return;
+  const slides = document.querySelectorAll('#cameraDeck .cam-slide');
+  const target = slides[slideIdx];
+  if (target && target.classList.contains('cam-col-slide')) {
+    target.classList.add('is-tour-prehide');
+  }
+}
+
 function triggerTourSlideCinema(slideIdx) {
   document.querySelectorAll('#cameraDeck .cam-col-slide.is-tour-cinema').forEach(el => el.classList.remove('is-tour-cinema'));
   if (!_guidedTour.active || _guidedTour.paused || slideIdx <= 0) return;
   const slides = document.querySelectorAll('#cameraDeck .cam-slide');
   const target = slides[slideIdx];
   if (!target || !target.classList.contains('cam-col-slide')) return;
+  target.classList.remove('is-tour-prehide');
   void target.offsetWidth;
   target.classList.add('is-tour-cinema');
 }
@@ -2033,7 +2068,7 @@ function advanceGuidedTourStep() {
     return;
   }
 
-  // Sonraki dolu kategoriye geç (kısa 1.1sn bölüm geçiş karartısıyla)
+  // Sonraki dolu kategoriye geç (2.2sn sakin bölüm geçiş karartısı — karanlıkken hazırla -> SIFIR çift yüklenme)
   const nonEmptyCats = getNonEmptyTourCategories();
   const curCatIdx = nonEmptyCats.indexOf(_activeCategory);
   if (curCatIdx >= 0 && curCatIdx + 1 < nonEmptyCats.length) {
@@ -2043,23 +2078,27 @@ function advanceGuidedTourStep() {
       eyebrow: 'SIRADAKİ BÖLÜM',
       titleHtml: `${escHtml(nextShort)} <em>Koleksiyonları</em>`,
       sub: 'Yeni seri vitrine hazırlanıyor',
-      holdMs: 1150,
-      keepDark: false
+      holdMs: 2250,
+      keepDark: false,
+      onDarkReady: () => {
+        if (!_guidedTour.active || _guidedTour.paused) return;
+        selectCategory(nextCat, 1, { fromTour: true, skipSchedule: true });
+        prehideTourSlide(1);
+      }
     }).then(() => {
       if (!_guidedTour.active || _guidedTour.paused) return;
-      selectCategory(nextCat, 1, { fromTour: true });
       triggerTourSlideCinema(1);
       scheduleNextGuidedTourStep();
     });
     return;
   }
 
-  // Tüm koleksiyonlar tamamlandı -> 1.2sn karartı köprüsü ile Özel Ürünler sayfasına geç
+  // Tüm koleksiyonlar tamamlandı -> karartı köprüsü ile Özel Ürünler sayfasına geç
   showTourCurtain({
     eyebrow: 'BÖLÜM 02 · SEÇKİ',
     titleHtml: 'Özel <em>Ürünler</em>',
     sub: 'Bağımsız tasarım parçalarına geçiliyor',
-    holdMs: 650,
+    holdMs: 850,
     keepDark: true
   }).then(() => {
     window.location.href = '/galeri.html?tur=1';
@@ -2075,17 +2114,18 @@ async function startGuidedTour() {
   _guidedTour.active = true;
   _guidedTour.paused = false;
 
-  // Arka planda ilk koleksiyonu hemen hazırla ki karartı açıldığında anında hazır olsun
-  selectCategory(nonEmptyCats[0], 1, { fromTour: true });
+  // Karartı tamamen kapalıyken 1. koleksiyonu prehide durumunda hazırla (asla çift yüklenme/flaş olmaz!)
+  selectCategory(nonEmptyCats[0], 1, { fromTour: true, skipSchedule: true });
+  prehideTourSlide(1);
   clearGuidedTourTimers();
   updateGuidedTourHud();
 
-  // 2.5 saniye zarif açılış karartısı + animasyonlu başlık
+  // 2.8 saniye zarif açılış karartısı + yavaş animasyonlu başlık
   await showTourCurtain({
     eyebrow: 'GLOBAL MOBİLYA · VİTRİN TURU',
     titleHtml: 'Mimari <em>Koleksiyonlar</em>',
     sub: 'Önce özel koleksiyon serileri, ardından seçkin bağımsız parçalar',
-    holdMs: 2450,
+    holdMs: 2800,
     keepDark: false
   });
 
@@ -2099,14 +2139,13 @@ function pauseGuidedTour() {
   _guidedTour.paused = true;
   clearGuidedTourTimers();
   hideTourCurtainImmediate();
-  document.querySelectorAll('#cameraDeck .cam-col-slide.is-tour-cinema').forEach(el => el.classList.remove('is-tour-cinema'));
+  document.querySelectorAll('#cameraDeck .cam-col-slide').forEach(el => el.classList.remove('is-tour-cinema', 'is-tour-prehide'));
   updateGuidedTourHud();
 }
 
 function resumeGuidedTour() {
   if (!_guidedTour.active) return;
   _guidedTour.paused = false;
-  triggerTourSlideCinema(_activeSlideIdx);
   scheduleNextGuidedTourStep();
 }
 
@@ -2121,7 +2160,7 @@ function stopGuidedTour(cleanUrl = false) {
   _guidedTour.paused = false;
   clearGuidedTourTimers();
   hideTourCurtainImmediate();
-  document.querySelectorAll('#cameraDeck .cam-col-slide.is-tour-cinema').forEach(el => el.classList.remove('is-tour-cinema'));
+  document.querySelectorAll('#cameraDeck .cam-col-slide').forEach(el => el.classList.remove('is-tour-cinema', 'is-tour-prehide'));
   updateGuidedTourHud();
   if (cleanUrl && window.history?.replaceState) {
     const url = new URL(window.location.href);
@@ -2265,7 +2304,7 @@ function flyCameraToSlide(targetIdx, instant = false, opts = {}) {
 
   if (instant || !prevEl || !window.GKM_SKY_ELEVATOR) {
     commitSlideVisuals(clamped, true);
-    if (opts?.fromTour && _guidedTour.active && !_guidedTour.paused) {
+    if (opts?.fromTour && !opts?.skipSchedule && _guidedTour.active && !_guidedTour.paused) {
       scheduleNextGuidedTourStep();
     }
     return;
@@ -2304,6 +2343,9 @@ function flyCameraToSlide(targetIdx, instant = false, opts = {}) {
     onSwapContent() {
       // Yükselişle birebir aynı hız ve ivme profiliyle (-100vh -> 0vh, 850ms) dimdik iniş
       commitSlideVisuals(clamped, false);
+      if (opts?.fromTour && _guidedTour.active && !_guidedTour.paused) {
+        prehideTourSlide(clamped);
+      }
       nextEl.classList.add('is-current', 'is-transitioning');
 
       const descendIn = nextEl.animate(
