@@ -138,6 +138,23 @@ img { max-width: 100%; height: auto; display: block; }
   object-fit: cover;
   transition: transform 0.8s var(--ease-hg);
 }
+.blog-img {
+  position: relative;
+}
+.blog-pdf-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(15, 37, 62, 0.9);
+  color: #E2C47F;
+  border: 1px solid rgba(226, 196, 127, 0.45);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(6px);
+}
 .blog-card:hover .blog-img img {
   transform: scale(1.05);
 }
@@ -351,10 +368,13 @@ async function loadBlogs() {
     container.innerHTML = `<div class="blog-list">${posts.map(p => {
       const tarih = p.tarih ? new Date(p.tarih).toLocaleDateString('tr-TR', { year: 'numeric', month: 'short', day: 'numeric' }) : 'Güncel';
       const cover = escBlogHtml(p.cover_image || p.kapak_resim || p.resim || 'resim/showroom/warm_atelier.jpg');
+      const isPdf = Boolean(p.pdf_url);
+      const pdfBadge = isPdf ? `<span class="blog-pdf-badge">📄 PDF Rehber${p.pdf_page_count ? ` · ${Number(p.pdf_page_count)} s.` : ''}</span>` : '';
       return `
         <a href="blog-yazi.html?id=${encodeURIComponent(p.id || p.slug)}" class="blog-card hg-reveal">
           <div class="blog-img">
             <img src="${cover}" alt="${escBlogHtml(p.title)}" loading="lazy" onerror="this.src='resim/showroom/warm_atelier.jpg'">
+            ${pdfBadge}
           </div>
           <div class="blog-body">
             <div class="blog-cat">${escBlogHtml(p.kategori || 'Mobilya Rehberi')}</div>
@@ -362,7 +382,7 @@ async function loadBlogs() {
             <p>${escBlogHtml(p.ozet || '')}</p>
             <div class="blog-meta">
               <span>${escBlogHtml(tarih)}</span>
-              <em>Yazıyı Oku →</em>
+              <em>${isPdf ? 'PDF Rehberi Aç →' : 'Yazıyı Oku →'}</em>
             </div>
           </div>
         </a>

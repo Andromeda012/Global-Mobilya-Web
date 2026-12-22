@@ -564,8 +564,10 @@ footer {
           <form id="gkmGqForm">
             <input type="text" id="gkmGqName" class="gkm-gq-input" required placeholder="Adınız Soyadınız *">
             <input type="tel" id="gkmGqPhone" class="gkm-gq-input" required placeholder="Telefon / WhatsApp (05XX...) *">
+            <input type="email" id="gkmGqEmail" class="gkm-gq-input" placeholder="E-posta Adresiniz (Teklif takibi için — Opsiyonel)">
             <input type="text" id="gkmGqModel" class="gkm-gq-input" placeholder="İlgilendiğiniz Koleksiyon / Ürün (Örn. Bergamo Kahve Köşesi)">
             <textarea id="gkmGqNotes" rows="3" class="gkm-gq-input" style="resize:vertical;" placeholder="Ölçü, renk veya talebinize dair notunuz..."></textarea>
+            <div class="gkm-turnstile-slot" data-theme="dark"></div>
             <button type="submit" id="gkmGqSubmit" class="gkm-gq-submit">✦ Teklif Talebini İlet →</button>
           </form>
         </div>
@@ -590,9 +592,11 @@ footer {
       const pre = window.GKM_SUPABASE?.getCustomerPrefill?.() || {};
       const nEl = document.getElementById('gkmGqName');
       const pEl = document.getElementById('gkmGqPhone');
+      const eEl = document.getElementById('gkmGqEmail');
       const mEl = document.getElementById('gkmGqModel');
       if (nEl && !nEl.value && pre.name) nEl.value = pre.name;
       if (pEl && !pEl.value && pre.phone) pEl.value = pre.phone;
+      if (eEl && !eEl.value && pre.email) eEl.value = pre.email;
       if (mEl) {
         if (typeof prefillTitle === 'string' && prefillTitle.trim()) {
           mEl.value = prefillTitle.trim();
@@ -604,6 +608,7 @@ footer {
       if (gqForm) gqForm.style.display = 'block';
       if (gqSuccess) gqSuccess.style.display = 'none';
       gqModal.classList.add('open');
+      window.GKM_TURNSTILE?.mountAll?.(gqModal);
     };
     window.GKM_OPEN_GLOBAL_QUOTE = openGlobalQuote;
     document.getElementById('gkmTourFabBtn')?.addEventListener('click', (ev) => {
@@ -628,11 +633,12 @@ footer {
       try {
         const name = document.getElementById('gkmGqName').value.trim();
         const phone = document.getElementById('gkmGqPhone').value.trim();
+        const email = document.getElementById('gkmGqEmail')?.value?.trim() || '';
         const model = document.getElementById('gkmGqModel').value.trim() || 'Genel Mobilya Teklifi';
         const notes = document.getElementById('gkmGqNotes').value.trim();
         let ref = '';
         if (window.GKM_SUPABASE?.createQuoteRequest) {
-          const res = await window.GKM_SUPABASE.createQuoteRequest({ name, phone, collection_id: model, notes });
+          const res = await window.GKM_SUPABASE.createQuoteRequest({ name, phone, email, collection_id: model, quote_purpose: model, formElement: gqForm, notes });
           ref = res?.reference_code || '';
         }
         document.getElementById('gkmGqRef').textContent = ref ? `Referans: ${ref}` : 'Talebiniz İletildi';

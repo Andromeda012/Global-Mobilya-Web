@@ -780,6 +780,8 @@
         <textarea id="cf_notes" rows="4" placeholder="İstediğiniz renk, genişlik/yükseklik ölçüsü veya sormak istediğiniz detayları belirtin..." required></textarea>
       </div>
 
+      <div class="gkm-turnstile-slot" data-theme="light"></div>
+
       <button type="submit" class="btn-hg-wipe" id="btnContactSubmit" style="width:100%;height:50px;">
         <span class="btn-hg-wipe-inner" style="width:100%;">
           <span class="btn-hg-wipe-row main" style="width:100%;">✦ Özel Teklif Talebini Gönder →</span>
@@ -924,6 +926,8 @@ async function submitMainContact(e) {
     email: document.getElementById('cf_email').value.trim() || null,
     city: document.getElementById('cf_city').value.trim() || null,
     collection_id: document.getElementById('cf_subject').value,
+    quote_purpose: document.getElementById('cf_subject').value,
+    formElement: document.getElementById('mainContactForm'),
     notes: document.getElementById('cf_notes').value.trim()
   };
 
@@ -1148,7 +1152,12 @@ async function syncContactInfo() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  syncContactInfo();
+  const pre = window.GKM_SUPABASE?.getCustomerPrefill?.() || {};
+  if (pre.name && !document.getElementById('cf_name').value) document.getElementById('cf_name').value = pre.name;
+  if (pre.phone && !document.getElementById('cf_phone').value) document.getElementById('cf_phone').value = pre.phone;
+  if (pre.email && !document.getElementById('cf_email').value) document.getElementById('cf_email').value = pre.email;
+  if (pre.city && !document.getElementById('cf_city').value) document.getElementById('cf_city').value = pre.city;
+  syncContactInfo().finally(() => window.GKM_TURNSTILE?.mountAll?.(document));
   hydrateContactCollections();
   window.GKM_MOTION?.initAll();
 });

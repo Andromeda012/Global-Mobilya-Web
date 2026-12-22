@@ -2240,7 +2240,8 @@ async function loadHomeBlogs() {
 
   grid.innerHTML = posts.slice(0, 3).map((p, idx) => {
     const href = p.id ? `blog-yazi.html?id=${encodeURIComponent(p.id)}` : 'blog.html';
-    const img = p.cover_image || p.resim || CURATED_HOME_BLOGS[idx % CURATED_HOME_BLOGS.length].cover_image;
+    const img = p.cover_image || p.kapak_resim || p.resim || CURATED_HOME_BLOGS[idx % CURATED_HOME_BLOGS.length].cover_image;
+    const isPdf = Boolean(p.pdf_url);
     const dateLabel = p.tarih
       ? new Date(p.tarih).toLocaleDateString('tr-TR', { year: 'numeric', month: 'long', day: 'numeric' })
       : 'Güncel Rehber';
@@ -2248,14 +2249,14 @@ async function loadHomeBlogs() {
       <a href="${href}" class="home-blog-card hg-reveal" data-delay="${idx * 90}">
         <div class="home-blog-thumb">
           <img src="${esc(img)}" alt="${esc(p.title)}" loading="lazy" onerror="this.src='resim/showroom/hero_atolye.jpg'">
-          <span class="home-blog-cat">${esc(p.kategori || 'Mobilya Rehberi')}</span>
+          <span class="home-blog-cat">${isPdf ? `📄 PDF${p.pdf_page_count ? ` · ${Number(p.pdf_page_count)} s.` : ''}` : esc(p.kategori || 'Mobilya Rehberi')}</span>
         </div>
         <div class="home-blog-body">
           <h3 class="home-blog-title"><span class="miles-underline-link">${esc(p.title)}</span></h3>
           <p class="home-blog-excerpt">${esc(p.ozet || '')}</p>
           <div class="home-blog-foot">
             <span>${esc(dateLabel)}</span>
-            <span>Yazıyı Oku →</span>
+            <span>${isPdf ? 'PDF Rehberi Aç →' : 'Yazıyı Oku →'}</span>
           </div>
         </div>
       </a>

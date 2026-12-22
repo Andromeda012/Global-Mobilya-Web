@@ -94,6 +94,7 @@
             if (json && json.ok) {
               cachedB2CPublicPayload = json;
               writeSessionCache(B2C_CACHE_KEY, json);
+              if (typeof syncTurnstileFromPayload === 'function') syncTurnstileFromPayload(json);
               return json;
             }
           }
@@ -111,11 +112,106 @@
     const stored = readSessionCache(B2C_CACHE_KEY, CACHE_HARD_TTL_MS);
     if (stored?.data) {
       cachedB2CPublicPayload = stored.data;
+      if (typeof syncTurnstileFromPayload === 'function') syncTurnstileFromPayload(stored.data);
       if (stored.isStale) fetchUnifiedFromNetwork().catch(() => {});
       return cachedB2CPublicPayload;
     }
     return fetchUnifiedFromNetwork();
   }
+
+  // Cloudflare Turnstile Bot Koruması Yöneticisi (Site Key tanımlandığında otomatik aktif olur)
+  let _turnstileSiteKey = String((typeof window !== 'undefined' && window.GKM_TURNSTILE_SITE_KEY) || '').trim();
+  let _turnstileScriptPromise = null;
+  const _turnstileWidgets = new Map();
+
+  function syncTurnstileFromPayload(payload) {
+    const key = String(
+      payload?.security?.turnstile_site_key ||
+      payload?.brand?.turnstile_site_key ||
+      payload?.cms?.genel?.guvenlik?.turnstile_site_key ||
+      ''
+    ).trim();
+    if (key && key !== _turnstileSiteKey) {
+      _turnstileSiteKey = key;
+      mountAllTurnstiles(document);
+    }
+  }
+
+  function ensureTurnstileScriptLoaded() {
+    if (typeof window === 'undefined' || !_turnstileSiteKey) return Promise.resolve(null);
+    if (window.turnstile && typeof window.turnstile.render === 'function') {
+      return Promise.resolve(window.turnstile);
+    }
+    if (_turnstileScriptPromise) return _turnstileScriptPromise;
+    _turnstileScriptPromise = new Promise((resolve) => {
+      window.__gkmOnTurnstileLoad = () => resolve(window.turnstile || null);
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__gkmOnTurnstileLoad';
+      s.async = true;
+      s.defer = true;
+      s.onerror = () => resolve(null);
+      document.head.appendChild(s);
+      setTimeout(() => resolve(window.turnstile || null), 6000);
+    });
+    return _turnstileScriptPromise;
+  }
+
+  async function mountAllTurnstiles(rootEl = document) {
+    if (!_turnstileSiteKey || typeof document === 'undefined') return;
+    const api = await ensureTurnstileScriptLoaded();
+    if (!api || typeof api.render !== 'function') return;
+    const slots = (rootEl || document).querySelectorAll('.gkm-turnstile-slot');
+    slots.forEach((slot) => {
+      if (_turnstileWidgets.has(slot)) return;
+      slot.style.display = 'flex';
+      slot.style.justifyContent = 'center';
+      slot.style.margin = '10px 0 12px';
+      const theme = slot.dataset.theme === 'light' ? 'light' : 'dark';
+      try {
+        const wid = api.render(slot, {
+          sitekey: _turnstileSiteKey,
+          theme,
+          language: 'tr',
+        });
+        _turnstileWidgets.set(slot, wid);
+      } catch (_) {}
+    });
+  }
+
+  function getTurnstileToken(formEl = null) {
+    if (!_turnstileSiteKey) return '';
+    if (formEl) {
+      const inp = formEl.querySelector('input[name="cf-turnstile-response"]');
+      if (inp && inp.value) return inp.value.trim();
+      const slot = formEl.querySelector('.gkm-turnstile-slot');
+      if (slot && _turnstileWidgets.has(slot) && window.turnstile?.getResponse) {
+        return String(window.turnstile.getResponse(_turnstileWidgets.get(slot)) || '').trim();
+      }
+    }
+    for (const [slot, wid] of _turnstileWidgets.entries()) {
+      if (!slot.isConnected) continue;
+      if (slot.offsetParent !== null || slot.closest('.open, dialog[open], main')) {
+        const tok = window.turnstile?.getResponse ? String(window.turnstile.getResponse(wid) || '').trim() : '';
+        if (tok) return tok;
+      }
+    }
+    const anyInp = document.querySelector('input[name="cf-turnstile-response"]');
+    return anyInp?.value?.trim() || '';
+  }
+
+  function resetAllTurnstiles() {
+    if (!window.turnstile?.reset) return;
+    for (const wid of _turnstileWidgets.values()) {
+      try { window.turnstile.reset(wid); } catch (_) {}
+    }
+  }
+
+  window.GKM_TURNSTILE = {
+    getSiteKey: () => _turnstileSiteKey,
+    mountAll: mountAllTurnstiles,
+    getToken: getTurnstileToken,
+    resetAll: resetAllTurnstiles,
+  };
 
   function normalizeMediaUrl(url, fallback = 'resim/logo.png') {
     if (!url || typeof url !== 'string') return fallback;
@@ -439,6 +535,8 @@
         city: quoteData.city || null,
         source: 'web',
         collection_name: collectionName,
+        quote_purpose: quoteData.quote_purpose || '',
+        turnstile_token: quoteData.turnstile_token || getTurnstileToken(quoteData.formElement || null),
         product_details: {
           modules: Array.isArray(quoteData.selected_pieces)
             ? quoteData.selected_pieces
@@ -447,6 +545,7 @@
             : [],
           dimensions: quoteData.dimensions || '',
           finish_color: quoteData.finish_color || '',
+          quote_purpose: quoteData.quote_purpose || '',
           notes: quoteData.notes || '',
           category: quoteData.category || '',
           page_url: window.location.pathname + window.location.search
@@ -475,35 +574,22 @@
             apiResult = json;
             break;
           }
+          if (r.status >= 400 && r.status < 500) {
+            resetAllTurnstiles();
+            throw new Error(json?.error || 'Lütfen form alanlarını ve güvenlik doğrulamasını kontrol ediniz.');
+          }
           if (json && json.error) lastError = json.error;
         } catch (err) {
+          if (err && err.message && /doğrulam|telefon|adınızı|kontrol ediniz/i.test(err.message)) {
+            throw err;
+          }
           lastError = err?.message || '';
         }
       }
 
       if (!apiResult) {
-        // Ağ veya CORS kesintisi durumunda klasik yedek tablo
-        const inserted = await restInsert('quote_requests', {
-          reference_code: fallbackRef,
-          customer_name: fullName || 'Müşteri',
-          customer_phone: phone,
-          customer_email: primaryEmail,
-          customer_city: quoteData.city || null,
-          collection_id: collectionName || null,
-          selected_pieces: bodyPayload.product_details.modules,
-          custom_dimensions_note: quoteData.notes || '',
-          status: 'new'
-        }).catch(() => null);
-        if (!inserted) {
-          throw new Error(lastError || 'Teklif talebi gönderilemedi. Lütfen tekrar deneyin.');
-        }
-        apiResult = {
-          ok: true,
-          reference_code: fallbackRef,
-          customer: { full_name: fullName, phone },
-          lead: { reference_code: fallbackRef, status: 'yeni_talep' },
-          message: 'Talebiniz alındı! Teklif durumunuzu dilediğiniz zaman bu telefon numarasıyla giriş yaparak takip edebilirsiniz.'
-        };
+        resetAllTurnstiles();
+        throw new Error(lastError || 'Teklif servisine şu an ulaşılamıyor. Lütfen tekrar deneyin veya WhatsApp üzerinden yazın.');
       }
 
       const finalRef = apiResult.reference_code || fallbackRef;
@@ -758,7 +844,10 @@
       return data.map(b => ({
         ...b,
         id: b.slug,
-        kapak_resim: normalizeMediaUrl(b.kapak_resim, 'resim/logo.png')
+        kapak_resim: normalizeMediaUrl(b.kapak_resim, 'resim/logo.png'),
+        pdf_url: b.pdf_url ? normalizeMediaUrl(b.pdf_url, '') : '',
+        pdf_page_count: Number(b.pdf_page_count || 0) || 0,
+        icerik_tipi: b.icerik_tipi || (b.pdf_url ? 'pdf' : 'yazi')
       }));
     },
 
@@ -770,7 +859,10 @@
       return {
         ...item,
         id: item.slug,
-        kapak_resim: normalizeMediaUrl(item.kapak_resim, 'resim/logo.png')
+        kapak_resim: normalizeMediaUrl(item.kapak_resim, 'resim/logo.png'),
+        pdf_url: item.pdf_url ? normalizeMediaUrl(item.pdf_url, '') : '',
+        pdf_page_count: Number(item.pdf_page_count || 0) || 0,
+        icerik_tipi: item.icerik_tipi || (item.pdf_url ? 'pdf' : 'yazi')
       };
     },
 
@@ -786,12 +878,14 @@
         cachedCmsPromise = (async () => {
           const stored = readSessionCache(CMS_CACHE_KEY, CACHE_HARD_TTL_MS);
           if (stored?.data) {
+            syncTurnstileFromPayload({ cms: stored.data });
             if (stored.isStale) fetchUnifiedFromNetwork().catch(() => {});
             return stored.data;
           }
           const pub = await fetchUnifiedB2CPublicCatalog().catch(() => null);
           if (pub?.cms && typeof pub.cms === 'object' && Object.keys(pub.cms).length) {
             writeSessionCache(CMS_CACHE_KEY, pub.cms);
+            syncTurnstileFromPayload(pub);
             return pub.cms;
           }
           const out = {};
@@ -803,7 +897,10 @@
               }
             }
           } catch (_) {}
-          if (Object.keys(out).length) writeSessionCache(CMS_CACHE_KEY, out);
+          if (Object.keys(out).length) {
+            writeSessionCache(CMS_CACHE_KEY, out);
+            syncTurnstileFromPayload({ cms: out });
+          }
           return out;
         })();
       }
@@ -1021,6 +1118,13 @@
     // Sayfada login varsa otomatik arka planda sahiplen (kullanıcıyı engellemeden)
     if (window.location.pathname.includes('/hesabim/')) {
       ensureClerkLoaded().catch(() => null);
+    }
+
+    // Turnstile güvenlik anahtarı varsa tüm görünür formlara bağla; yoksa arka planda CMS'ten öğren
+    if (_turnstileSiteKey) {
+      mountAllTurnstiles(document);
+    } else if (document.querySelector('.gkm-turnstile-slot')) {
+      window.GKM_SUPABASE?.getCmsBundle?.().then(() => mountAllTurnstiles(document)).catch(() => null);
     }
 
     // B2C Vitrin PostHog EU + Sentry EU Telemetri Modülünü Otomatik Yükle

@@ -1785,6 +1785,10 @@
           <input type="tel" id="q_phone" required placeholder="05XX XXX XX XX">
         </div>
         <div class="form-group">
+          <label for="q_email">E-posta Adresiniz (Teklif takibi için — Opsiyonel)</label>
+          <input type="email" id="q_email" placeholder="Örn. adiniz@eposta.com">
+        </div>
+        <div class="form-group">
           <label for="q_city">İl / İlçe</label>
           <input type="text" id="q_city" placeholder="Örn. İstanbul / Kadıköy">
         </div>
@@ -1792,6 +1796,7 @@
           <label for="q_notes">Ölçü ve Tasarım Notunuz</label>
           <textarea id="q_notes" rows="2" placeholder="Duvar genişliği, yükseklik ve ek taleplerinizi paylaşabilirsiniz..."></textarea>
         </div>
+        <div class="gkm-turnstile-slot" data-theme="dark"></div>
         <button type="submit" id="btnQuoteSubmit" class="btn-hg-wipe" style="width:100%;height:48px;">
           <span class="btn-hg-wipe-inner" style="width:100%;">
             <span class="btn-hg-wipe-row main" style="width:100%;">✦ Talebi Atölyeye İlet →</span>
@@ -2775,9 +2780,11 @@ function openQuoteForCollection(colName) {
   const prefill = window.GKM_SUPABASE?.getCustomerPrefill?.() || {};
   const nameInput = document.getElementById('q_name');
   const phoneInput = document.getElementById('q_phone');
+  const emailInput = document.getElementById('q_email');
   const cityInput = document.getElementById('q_city');
   if (nameInput && !nameInput.value && prefill.name) nameInput.value = prefill.name;
   if (phoneInput && !phoneInput.value && prefill.phone) phoneInput.value = prefill.phone;
+  if (emailInput && !emailInput.value && prefill.email) emailInput.value = prefill.email;
   if (cityInput && !cityInput.value && prefill.city) cityInput.value = prefill.city;
 
   if (window.NOVA_TELEMETRY?.trackEvent) {
@@ -2791,6 +2798,7 @@ function openQuoteForCollection(colName) {
   document.getElementById('quoteFormWrap').style.display = 'block';
   document.getElementById('quoteSuccess').style.display = 'none';
   modal.classList.add('open');
+  window.GKM_TURNSTILE?.mountAll?.(modal);
 }
 
 function closeQuoteModal() {
@@ -2824,6 +2832,7 @@ async function submitCollectionQuote(e) {
   const model = document.getElementById('q_model').value;
   const name = document.getElementById('q_name').value.trim();
   const phone = document.getElementById('q_phone').value.trim();
+  const email = document.getElementById('q_email')?.value?.trim() || '';
   const city = document.getElementById('q_city').value.trim();
   const notes = document.getElementById('q_notes').value.trim();
   const selectedMods = Array.from(document.querySelectorAll('#qmModuleChips .gkm-qm-chip.active'))
@@ -2834,12 +2843,14 @@ async function submitCollectionQuote(e) {
     let res = null;
     if (window.GKM_SUPABASE && window.GKM_SUPABASE.createQuoteRequest) {
       res = await window.GKM_SUPABASE.createQuoteRequest({
-        name, phone, city,
+        name, phone, email, city,
         collection_id: model,
         selected_pieces: selectedMods,
         dimensions: _colQmDims,
         finish_color: _colQmColor,
+        quote_purpose: _colQmDims,
         category: _colQmCategory,
+        formElement: document.getElementById('quoteForm'),
         notes: notes || `Koleksiyon: ${model}`
       });
     }

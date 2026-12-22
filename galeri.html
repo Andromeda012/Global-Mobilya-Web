@@ -1471,12 +1471,14 @@
         <button type="button" class="gkm-qm-chip" data-val="Doğal Ahşap Kaplama" onclick="selectGalQmChip('color', this)">Doğal Ahşap Kaplama</button>
       </div>
 
-      <form onsubmit="submitGalQuote(event)">
+      <form id="gqForm" onsubmit="submitGalQuote(event)">
         <input type="hidden" id="gq_item" value="Özel Ürünler Seçkisi Talebi">
         <input type="text" id="gq_name" class="gal-input" required placeholder="Adınız Soyadınız">
         <input type="tel" id="gq_phone" class="gal-input" required placeholder="Telefon / WhatsApp (05XX XXX XX XX)">
+        <input type="email" id="gq_email" class="gal-input" placeholder="E-posta Adresiniz (Teklif takibi için — Opsiyonel)">
         <input type="text" id="gq_city" class="gal-input" placeholder="İl / İlçe (Örn. İstanbul / Kadıköy)">
         <textarea id="gq_notes" rows="2" class="gal-input" placeholder="İstediğiniz ölçü, duvar genişliği ve özel tasarım detayları..."></textarea>
+        <div class="gkm-turnstile-slot" data-theme="dark"></div>
         <button type="submit" id="btnGqSubmit" class="btn-gal-primary" style="width:100%;border-radius:12px;">
           ✦ Talebi Atölyeye İlet →
         </button>
@@ -1974,9 +1976,11 @@ function openGalQuoteModal(itemName) {
   const prefill = window.GKM_SUPABASE?.getCustomerPrefill?.() || {};
   const nEl = document.getElementById('gq_name');
   const pEl = document.getElementById('gq_phone');
+  const eEl = document.getElementById('gq_email');
   const cEl = document.getElementById('gq_city');
   if (nEl && !nEl.value && prefill.name) nEl.value = prefill.name;
   if (pEl && !pEl.value && prefill.phone) pEl.value = prefill.phone;
+  if (eEl && !eEl.value && prefill.email) eEl.value = prefill.email;
   if (cEl && !cEl.value && prefill.city) cEl.value = prefill.city;
 
   if (window.NOVA_TELEMETRY?.trackEvent) {
@@ -1989,7 +1993,9 @@ function openGalQuoteModal(itemName) {
 
   document.getElementById('gqFormWrap').style.display = 'block';
   document.getElementById('gqSuccess').style.display = 'none';
-  document.getElementById('galQuoteModal').classList.add('open');
+  const modal = document.getElementById('galQuoteModal');
+  modal.classList.add('open');
+  window.GKM_TURNSTILE?.mountAll?.(modal);
 }
 
 function closeGalQuoteModal() {
@@ -2003,6 +2009,7 @@ async function submitGalQuote(e) {
   const item = document.getElementById('gq_item').value;
   const name = document.getElementById('gq_name').value.trim();
   const phone = document.getElementById('gq_phone').value.trim();
+  const email = document.getElementById('gq_email')?.value?.trim() || '';
   const city = document.getElementById('gq_city')?.value?.trim() || '';
   const notes = document.getElementById('gq_notes').value.trim();
 
@@ -2010,12 +2017,14 @@ async function submitGalQuote(e) {
     let refCode = '';
     if (window.GKM_SUPABASE?.createQuoteRequest) {
       const res = await window.GKM_SUPABASE.createQuoteRequest({
-        name, phone, city,
+        name, phone, email, city,
         collection_id: item,
         selected_pieces: [item],
         dimensions: _gqDims,
         finish_color: _gqColor,
+        quote_purpose: _gqDims,
         category: _gqCategory,
+        formElement: document.getElementById('gqForm'),
         notes: notes || `Özel Seçki Talebi: ${item}`
       });
       refCode = res?.reference_code || '';

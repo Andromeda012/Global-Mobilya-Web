@@ -111,6 +111,71 @@ img { max-width: 100%; height: auto; display: block; }
   color: var(--by-muted);
   border-radius: 0 10px 10px 0;
 }
+.art-pdf-wrap {
+  margin: 6px 0 28px;
+  border: 1px solid var(--by-border);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #102033;
+  box-shadow: 0 22px 54px -26px rgba(15, 37, 62, 0.36);
+}
+.art-pdf-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  background: #0F253E;
+  color: #FAF8F4;
+  border-bottom: 1px solid rgba(226, 196, 127, 0.25);
+}
+.art-pdf-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #DFC793;
+}
+.art-pdf-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.art-pdf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.art-pdf-btn:hover { transform: translateY(-1px); opacity: 0.94; }
+.art-pdf-btn.gold { background: linear-gradient(135deg, #DFC793, #C5A059); color: #16110D; }
+.art-pdf-btn.ghost { background: rgba(255,255,255,0.1); color: #FAF8F4; border: 1px solid rgba(255,255,255,0.22); }
+.art-pdf-frame {
+  width: 100%;
+  height: min(78vh, 840px);
+  border: 0;
+  display: block;
+  background: #1B2B41;
+}
+.art-text-heading {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 24px;
+  color: var(--by-ink);
+  margin: 26px 0 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--by-border);
+}
+@media (max-width: 720px) {
+  .art-pdf-frame { height: 520px; }
+}
 .by-state-box {
   background: #FFFFFF;
   border: 1px solid var(--by-border);
@@ -205,16 +270,34 @@ async function loadBlog() {
     if (!post) throw new Error('not found');
     document.title = `${post.title} | Global Mobilya`;
     bcBlog.textContent = post.title;
+    const escArt = (v) => String(v || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const tarih = post.tarih ? new Date(post.tarih).toLocaleDateString('tr-TR', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
     const coverImg = post.cover_image || post.kapak_resim || '';
+    const pdfUrl = post.pdf_url ? String(post.pdf_url).trim() : '';
+    const pdfPages = Number(post.pdf_page_count || 0) || 0;
+    const bodyHtml = post.body ? simpleMarkdown(post.body) : '';
     container.innerHTML = `
       <article class="article">
-        <span class="art-cat">${post.kategori || 'Mobilya Rehberi'}</span>
-        <h1>${post.title}</h1>
-        <div class="art-meta"><span>${tarih}</span><span>Global Mobilya</span></div>
-        ${coverImg ? `<div class="art-cover" style="background-image:url('${coverImg}');"></div>` : ''}
-        ${post.ozet ? `<p style="font-size:17px;color:var(--by-muted);font-style:italic;margin-bottom:24px;">${post.ozet}</p>` : ''}
-        <div class="art-body">${simpleMarkdown(post.body || '')}</div>
+        <span class="art-cat">${escArt(post.kategori || 'Mobilya Rehberi')}${pdfUrl ? ' · PDF REHBER' : ''}</span>
+        <h1>${escArt(post.title)}</h1>
+        <div class="art-meta"><span>${escArt(tarih)}</span><span>Global Mobilya</span>${pdfPages ? `<span>📄 ${pdfPages} Sayfa PDF</span>` : ''}</div>
+        ${(!pdfUrl && coverImg) ? `<div class="art-cover" style="background-image:url('${escArt(coverImg)}');"></div>` : ''}
+        ${post.ozet ? `<p style="font-size:17px;color:var(--by-muted);font-style:italic;margin-bottom:24px;">${escArt(post.ozet)}</p>` : ''}
+        ${pdfUrl ? `
+          <section class="art-pdf-wrap" aria-label="PDF Belge Görüntüleyici">
+            <div class="art-pdf-bar">
+              <div class="art-pdf-info">
+                <span>📄 Etkileşimli PDF Rehberi${pdfPages ? ` • ${pdfPages} Sayfa` : ''}</span>
+              </div>
+              <div class="art-pdf-actions">
+                <a href="${escArt(pdfUrl)}" target="_blank" rel="noopener" class="art-pdf-btn ghost">↗ Tam Ekran Aç</a>
+                <a href="${escArt(pdfUrl)}" download class="art-pdf-btn gold">📥 PDF İndir</a>
+              </div>
+            </div>
+            <iframe class="art-pdf-frame" src="${escArt(pdfUrl)}#view=FitH&toolbar=1&navpanes=0" title="${escArt(post.title)}" loading="lazy"></iframe>
+          </section>
+        ` : ''}
+        ${bodyHtml ? `${pdfUrl ? '<h2 class="art-text-heading">Rehber Özeti &amp; Metin İçeriği</h2>' : ''}<div class="art-body">${bodyHtml}</div>` : ''}
       </article>
     `;
   } catch (_) {

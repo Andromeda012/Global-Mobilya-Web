@@ -918,8 +918,12 @@ html.gkm-lb-scroll-lock {
         <input type="text" id="q_name" class="form-input" required placeholder="Adınız Soyadınız *">
         <input type="tel" id="q_phone" class="form-input" required placeholder="WhatsApp / Tel (05XX...) *">
       </div>
-      <input type="text" id="q_city" class="form-input" placeholder="Şehir / İlçe (Örn. İstanbul / Kadıköy)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <input type="email" id="q_email" class="form-input" placeholder="E-posta (Teklif takibi için — Opsiyonel)">
+        <input type="text" id="q_city" class="form-input" placeholder="Şehir / İlçe (Örn. İstanbul / Kadıköy)">
+      </div>
       <textarea id="q_notes" class="form-textarea" rows="2" placeholder="Eklemek istediğiniz mimari detay veya teslimat notu..."></textarea>
+      <div class="gkm-turnstile-slot" data-theme="dark"></div>
       <button type="submit" id="btnSubmitQuote" class="btn-prod-primary" style="width:100%; border-radius:12px;">
         ✦ Teklif Talebini Atölyeye İlet
       </button>
@@ -1610,11 +1614,14 @@ function openQuoteModal() {
   const pre = window.GKM_SUPABASE?.getCustomerPrefill ? window.GKM_SUPABASE.getCustomerPrefill() : {};
   if (pre.name && !document.getElementById('q_name').value) document.getElementById('q_name').value = pre.name;
   if (pre.phone && !document.getElementById('q_phone').value) document.getElementById('q_phone').value = pre.phone;
+  if (pre.email && document.getElementById('q_email') && !document.getElementById('q_email').value) document.getElementById('q_email').value = pre.email;
   if (pre.city && !document.getElementById('q_city').value) document.getElementById('q_city').value = pre.city;
 
   document.getElementById('quoteSuccess').style.display = 'none';
   document.getElementById('quoteForm').style.display = 'block';
-  document.getElementById('prodQuoteModal').classList.add('open');
+  const modal = document.getElementById('prodQuoteModal');
+  modal.classList.add('open');
+  window.GKM_TURNSTILE?.mountAll?.(modal);
 }
 
 function closeQuoteModal() {
@@ -1630,6 +1637,7 @@ async function submitQuote(e) {
   const model = document.getElementById('q_model').value;
   const name = document.getElementById('q_name').value.trim();
   const phone = document.getElementById('q_phone').value.trim();
+  const email = document.getElementById('q_email')?.value?.trim() || '';
   const city = document.getElementById('q_city').value.trim();
   const dims = document.getElementById('q_dimensions')?.value?.trim() || _qmSizeChoice;
   const finish = _qmFinishChoice || selectedSwatchName || 'Görseldeki Orijinal Ton';
@@ -1639,12 +1647,14 @@ async function submitQuote(e) {
     let res = null;
     if (window.GKM_SUPABASE && window.GKM_SUPABASE.createQuoteRequest) {
       res = await window.GKM_SUPABASE.createQuoteRequest({
-        name, phone, city,
+        name, phone, email, city,
         collection_id: model,
         selected_pieces: [currentProduct?.title || currentProduct?.baslik || model].filter(Boolean),
         dimensions: dims || _qmSizeChoice,
         finish_color: finish,
+        quote_purpose: _qmSizeChoice,
         category: currentProduct?.kategori || '',
+        formElement: document.getElementById('quoteForm'),
         notes: [notes, `Tercih: ${_qmSizeChoice}`].filter(Boolean).join(' | ')
       });
     }
