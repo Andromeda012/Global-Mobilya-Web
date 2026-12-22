@@ -6,6 +6,8 @@ Allow: /resim/
 Disallow: /admin/
 Disallow: /_data/
 Disallow: /hesabim/
+Disallow: /hay-mobilya
+Disallow: /hay-mobilya.html
 Disallow: /siparis-paneli
 Disallow: /siparis-paneli/
 Disallow: /siparis-paneli.html

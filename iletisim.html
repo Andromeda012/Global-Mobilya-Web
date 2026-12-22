@@ -780,6 +780,11 @@
         <textarea id="cf_notes" rows="4" placeholder="İstediğiniz renk, genişlik/yükseklik ölçüsü veya sormak istediğiniz detayları belirtin..." required></textarea>
       </div>
 
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#526275;margin-bottom:14px;cursor:pointer;line-height:1.45;">
+        <input type="checkbox" id="cf_marketing_consent" checked style="margin-top:3px;accent-color:#254F78;">
+        <span>Yeni ürünler, kampanyalar ve size özel fiyat teklifleri hakkında e-posta/SMS ile bilgilendirilmek istiyorum (<a href="/kvkk-ve-gizlilik" target="_blank" style="color:#254F78;font-weight:600;">KVKK</a>).</span>
+      </label>
+
       <div class="gkm-turnstile-slot" data-theme="light"></div>
 
       <button type="submit" class="btn-hg-wipe" id="btnContactSubmit" style="width:100%;height:50px;">
@@ -927,6 +932,7 @@ async function submitMainContact(e) {
     city: document.getElementById('cf_city').value.trim() || null,
     collection_id: document.getElementById('cf_subject').value,
     quote_purpose: document.getElementById('cf_subject').value,
+    marketing_consent: Boolean(document.getElementById('cf_marketing_consent')?.checked),
     formElement: document.getElementById('mainContactForm'),
     notes: document.getElementById('cf_notes').value.trim()
   };
@@ -940,8 +946,11 @@ async function submitMainContact(e) {
     const msgEl = document.getElementById('contactSuccessMsg');
     if (msgEl) {
       const trackHref = `/hesabim/tekliflerim?phone=${encodeURIComponent(payload.phone)}&ref=${encodeURIComponent(refCode)}`;
-      msgEl.innerHTML = `✦ Talebiniz alındı${refCode ? ` (<strong>${refCode}</strong>)` : ''}! Teklif durumunuzu dilediğiniz zaman bu telefon numarasıyla giriş yaparak takip edebilirsiniz.<div style="margin-top:12px;"><a href="${trackHref}" style="display:inline-block;padding:10px 20px;border-radius:999px;background:#047857;color:#fff;font-size:13px;font-weight:700;text-decoration:none;">Hesabımı Oluştur / Takip Et →</a></div>`;
+      msgEl.innerHTML = `✦ Talebiniz alındı${refCode ? ` (<strong>${refCode}</strong>)` : ''}! Teklif durumunuzu dilediğiniz zaman bu telefon numarasıyla giriş yaparak takip edebilirsiniz.<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;"><button type="button" id="cfClaimPopupBtn" style="border:none;cursor:pointer;padding:10px 18px;border-radius:999px;background:#047857;color:#fff;font-size:13px;font-weight:700;">🔐 Tek Tıkla Hesabıma Bağla</button><a href="${trackHref}" style="display:inline-block;padding:10px 20px;border-radius:999px;border:1px solid #047857;color:#047857;font-size:13px;font-weight:700;text-decoration:none;">Portalda Gör →</a></div>`;
       msgEl.style.display = 'block';
+      document.getElementById('cfClaimPopupBtn')?.addEventListener('click', () => {
+        window.GKM_CLERK_PORTAL?.openClaimPopup?.({ phone: payload.phone, ref: refCode });
+      });
     }
     document.getElementById('mainContactForm').style.display = 'none';
   } catch (err) {

@@ -1807,6 +1807,10 @@
           <label for="q_notes">Ölçü ve Tasarım Notunuz</label>
           <textarea id="q_notes" rows="2" placeholder="Duvar genişliği, yükseklik ve ek taleplerinizi paylaşabilirsiniz..."></textarea>
         </div>
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:11.5px;color:rgba(247,245,240,0.72);margin-bottom:12px;cursor:pointer;line-height:1.45;">
+          <input type="checkbox" id="q_marketing_consent" checked style="margin-top:2px;accent-color:#DFC793;">
+          <span>Yeni koleksiyonlar ve özel kampanyalar hakkında e-posta/SMS ile bilgilendirilmek istiyorum (<a href="/kvkk-ve-gizlilik" target="_blank" style="color:#DFC793;">KVKK</a>).</span>
+        </label>
         <div class="gkm-turnstile-slot" data-theme="dark"></div>
         <button type="submit" id="btnQuoteSubmit" class="btn-hg-wipe" style="width:100%;height:48px;">
           <span class="btn-hg-wipe-inner" style="width:100%;">
@@ -1831,12 +1835,13 @@
         <div class="gkm-qm-step">3. Resmî Teklif Panelde</div>
       </div>
       <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-        <a id="successTrackBtn" href="/hesabim/tekliflerim" class="btn-hg-wipe">
+        <button type="button" id="colClaimPopupBtn" class="btn-hg-wipe" style="border:none;cursor:pointer;">
           <span class="btn-hg-wipe-inner">
-            <span class="btn-hg-wipe-row main">Teklifimi Takip Et →</span>
-            <span class="btn-hg-wipe-row clone" aria-hidden="true">Teklifimi Takip Et →</span>
+            <span class="btn-hg-wipe-row main">🔐 Tek Tıkla Hesabıma Bağla</span>
+            <span class="btn-hg-wipe-row clone" aria-hidden="true">🔐 Tek Tıkla Hesabıma Bağla</span>
           </span>
-        </a>
+        </button>
+        <a id="successTrackBtn" href="/hesabim/tekliflerim" class="btn-stage-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">Portalda Gör →</a>
         <a id="successWaBtn" href="#" target="_blank" rel="noopener" class="btn-stage-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">WhatsApp ile Hızlandır</a>
         <button type="button" class="btn-stage-secondary" onclick="closeQuoteModal()">Kapat</button>
       </div>
@@ -2899,6 +2904,7 @@ async function submitCollectionQuote(e) {
         dimensions: _colQmDims,
         finish_color: _colQmColor,
         quote_purpose: _colQmDims,
+        marketing_consent: Boolean(document.getElementById('q_marketing_consent')?.checked),
         category: _colQmCategory,
         formElement: document.getElementById('quoteForm'),
         notes: notes || `Koleksiyon: ${model}`
@@ -2909,6 +2915,13 @@ async function submitCollectionQuote(e) {
     const trackBtn = document.getElementById('successTrackBtn');
     if (trackBtn) {
       trackBtn.href = `/hesabim/tekliflerim?phone=${encodeURIComponent(phone)}&ref=${encodeURIComponent(ref)}`;
+    }
+    const claimPopupBtn = document.getElementById('colClaimPopupBtn');
+    if (claimPopupBtn) {
+      claimPopupBtn.onclick = () => {
+        closeQuoteModal();
+        window.GKM_CLERK_PORTAL?.openClaimPopup?.({ phone, ref });
+      };
     }
     const modsSummary = selectedMods.length ? `Modüller: ${selectedMods.join(', ')} | ` : '';
     const waMsg = `Merhaba Global Mobilya, ${ref} referans kodu ile "${model}" koleksiyonu için teklif talebi bıraktım. ${modsSummary}Ölçü: ${_colQmDims} | Yüzey: ${_colQmColor}. Adım: ${name} (${phone}${city ? ' - ' + city : ''}).${notes ? ' Not: ' + notes : ''}`;

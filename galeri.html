@@ -1489,6 +1489,10 @@
         <input type="email" id="gq_email" class="gal-input" placeholder="E-posta Adresiniz (Teklif takibi için — Opsiyonel)">
         <input type="text" id="gq_city" class="gal-input" placeholder="İl / İlçe (Örn. İstanbul / Kadıköy)">
         <textarea id="gq_notes" rows="2" class="gal-input" placeholder="İstediğiniz ölçü, duvar genişliği ve özel tasarım detayları..."></textarea>
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:11.5px;color:rgba(247,245,240,0.72);margin-bottom:10px;cursor:pointer;text-align:left;line-height:1.45;">
+          <input type="checkbox" id="gq_marketing_consent" checked style="margin-top:2px;accent-color:#DFC793;">
+          <span>Yeni koleksiyonlar ve özel kampanyalar hakkında e-posta/SMS ile bilgilendirilmek istiyorum (<a href="/kvkk-ve-gizlilik" target="_blank" style="color:#DFC793;">KVKK</a>).</span>
+        </label>
         <div class="gkm-turnstile-slot" data-theme="dark"></div>
         <button type="submit" id="btnGqSubmit" class="btn-gal-primary" style="width:100%;border-radius:12px;">
           ✦ Talebi Atölyeye İlet →
@@ -1509,7 +1513,8 @@
         <div class="gkm-qm-step">3. Resmî Teklif Panelde</div>
       </div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <a id="gqTrackBtn" href="/hesabim/tekliflerim" class="gal-tab active" style="text-decoration:none;">Teklifimi Takip Et →</a>
+        <button type="button" id="gqClaimPopupBtn" class="gal-tab active" style="cursor:pointer;">🔐 Tek Tıkla Hesabıma Bağla</button>
+        <a id="gqTrackBtn" href="/hesabim/tekliflerim" class="gal-tab" style="text-decoration:none;">Portalda Gör →</a>
         <a id="gqWaBtn" href="https://wa.me/905050151035" target="_blank" rel="noopener" class="gal-tab" style="text-decoration:none;background:#25D366;border-color:#25D366;color:#fff;">WhatsApp ile Hızlandır</a>
         <button type="button" class="gal-tab" onclick="closeGalQuoteModal()">Tamam</button>
       </div>
@@ -2038,6 +2043,7 @@ async function submitGalQuote(e) {
         dimensions: _gqDims,
         finish_color: _gqColor,
         quote_purpose: _gqDims,
+        marketing_consent: Boolean(document.getElementById('gq_marketing_consent')?.checked),
         category: _gqCategory,
         formElement: document.getElementById('gqForm'),
         notes: notes || `Özel Seçki Talebi: ${item}`
@@ -2053,6 +2059,13 @@ async function submitGalQuote(e) {
     const trackBtn = document.getElementById('gqTrackBtn');
     if (trackBtn) {
       trackBtn.href = `/hesabim/tekliflerim?phone=${encodeURIComponent(phone)}&ref=${encodeURIComponent(refCode)}`;
+    }
+    const claimPopupBtn = document.getElementById('gqClaimPopupBtn');
+    if (claimPopupBtn) {
+      claimPopupBtn.onclick = () => {
+        closeGalQuoteModal();
+        window.GKM_CLERK_PORTAL?.openClaimPopup?.({ phone, ref: refCode });
+      };
     }
     const waBtn = document.getElementById('gqWaBtn');
     if (waBtn) {

@@ -711,6 +711,7 @@
           dimensions: quoteData.dimensions || '',
           finish_color: quoteData.finish_color || '',
           quote_purpose: quoteData.quote_purpose || '',
+          marketing_consent: Boolean(quoteData.marketing_consent),
           notes: quoteData.notes || '',
           category: quoteData.category || '',
           page_url: window.location.pathname + window.location.search
@@ -1268,6 +1269,16 @@
     ensureClerkLoaded,
     normalizeTurkishPhone,
     openCustomerAuthModal,
+    openClaimPopup({ phone = '', ref = '' } = {}) {
+      const targetUrl = `/hesabim/tekliflerim?phone=${encodeURIComponent(phone || '')}&ref=${encodeURIComponent(ref || '')}`;
+      return openCustomerAuthModal({
+        phone,
+        ref,
+        onAuthenticated: () => {
+          window.location.href = targetUrl;
+        }
+      });
+    },
     claimMyLeadsWithClerk,
     fetchMyLeads,
     respondToLeadPrice

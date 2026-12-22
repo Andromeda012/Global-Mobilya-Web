@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Tekliflerim &amp; Müşteri Portalı | Global Mobilya</title>
   <meta name="description" content="Global Mobilya teklif taleplerinizi görüntüleyin, verilen özel fiyatları inceleyin ve sipariş sürecini takip edin." />
   <link rel="icon" type="image/png" href="/resim/logo.png" />
@@ -281,8 +282,8 @@
         </div>
 
         <form id="portalClaimPhoneForm" class="claim-bar">
-          <span style="font-size:13px;color:var(--text-muted);">Farklı bir telefon numarasıyla verdiğiniz misafir teklifiniz varsa buradan hesabınıza bağlayın:</span>
-          <input type="tel" id="portalClaimPhoneInput" class="portal-input" placeholder="05XX XXX XX XX" />
+          <span style="font-size:13px;color:var(--text-muted);">Farklı bir telefon numarası veya referans koduyla (GM-2026-...) verdiğiniz misafir teklifiniz varsa hesabınıza bağlayın:</span>
+          <input type="text" id="portalClaimPhoneInput" class="portal-input" placeholder="05XX XXX XX XX veya GM-2026-XXXX" />
           <button type="submit" id="portalClaimBtn" class="portal-btn portal-btn-primary">Taleplerimi Bağla / Yenile</button>
         </form>
         <div id="portalClaimFeedback" style="display:none;margin-top:12px;font-size:13px;"></div>
@@ -531,14 +532,19 @@
 
       document.getElementById('portalClaimPhoneForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const phoneVal = claimInput?.value?.trim() || '';
+        const rawVal = claimInput?.value?.trim() || '';
+        const isRef = /^GM-/i.test(rawVal);
         const btn = document.getElementById('portalClaimBtn');
         if (btn) {
           btn.disabled = true;
           btn.textContent = 'Eşleştiriliyor...';
         }
         try {
-          const res = await window.GKM_CLERK_PORTAL.claimMyLeadsWithClerk({ phone: phoneVal, ref: effectiveRef });
+          const res = await window.GKM_CLERK_PORTAL.claimMyLeadsWithClerk(
+            isRef
+              ? { ref: rawVal.toUpperCase(), phone: effectivePhone }
+              : { phone: rawVal, ref: effectiveRef }
+          );
           if (claimFeedback) {
             claimFeedback.style.display = 'block';
             claimFeedback.style.color = '#6ee7b7';

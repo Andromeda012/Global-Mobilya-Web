@@ -559,14 +559,30 @@ footer {
             <div style="font-size:24px;color:#DFC793;margin-bottom:4px;">✦</div>
             <strong style="color:#6ee7b7;display:block;margin-bottom:6px;">Teklif Talebiniz Alındı</strong>
             <div id="gkmGqRef" style="font-size:15px;font-weight:800;color:#fff;margin-bottom:10px;"></div>
-            <a id="gkmGqTrackLink" href="/hesabim/tekliflerim" style="display:inline-block;padding:9px 18px;border-radius:999px;background:linear-gradient(135deg,#DFC793,#C5A059);color:#16110D;font-size:12.5px;font-weight:700;text-decoration:none;">Hesabımda Takip Et →</a>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" id="gkmGqClaimBtn" style="display:inline-block;padding:9px 16px;border-radius:999px;border:none;cursor:pointer;background:linear-gradient(135deg,#DFC793,#C5A059);color:#16110D;font-size:12.5px;font-weight:700;">🔐 Tek Tıkla Hesaba Bağla</button>
+              <a id="gkmGqTrackLink" href="/hesabim/tekliflerim" style="display:inline-block;padding:9px 16px;border-radius:999px;border:1px solid rgba(226,196,127,0.45);color:#FAF8F4;font-size:12.5px;font-weight:600;text-decoration:none;">Portalda Gör →</a>
+            </div>
           </div>
           <form id="gkmGqForm">
             <input type="text" id="gkmGqName" class="gkm-gq-input" required placeholder="Adınız Soyadınız *">
             <input type="tel" id="gkmGqPhone" class="gkm-gq-input" required placeholder="Telefon / WhatsApp (05XX...) *">
-            <input type="email" id="gkmGqEmail" class="gkm-gq-input" placeholder="E-posta Adresiniz (Teklif takibi için — Opsiyonel)">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <input type="email" id="gkmGqEmail" class="gkm-gq-input" placeholder="E-posta (Teklif & kampanya)">
+              <input type="text" id="gkmGqCity" class="gkm-gq-input" placeholder="İl / İlçe">
+            </div>
+            <select id="gkmGqPurpose" class="gkm-gq-input" style="cursor:pointer;">
+              <option value="Özel Ölçü & Mimari Keşif">Amaç: Özel Ölçü &amp; Mimari Keşif</option>
+              <option value="Standart Koleksiyon Teklifi">Amaç: Standart Koleksiyon Teklifi</option>
+              <option value="Proje / Toplu Alım">Amaç: Proje / Toplu Alım</option>
+              <option value="Malzeme & Renk Danışmanlığı">Amaç: Malzeme &amp; Renk Danışmanlığı</option>
+            </select>
             <input type="text" id="gkmGqModel" class="gkm-gq-input" placeholder="İlgilendiğiniz Koleksiyon / Ürün (Örn. Bergamo Kahve Köşesi)">
-            <textarea id="gkmGqNotes" rows="3" class="gkm-gq-input" style="resize:vertical;" placeholder="Ölçü, renk veya talebinize dair notunuz..."></textarea>
+            <textarea id="gkmGqNotes" rows="2" class="gkm-gq-input" style="resize:vertical;" placeholder="Ölçü, renk veya talebinize dair notunuz..."></textarea>
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:11.5px;color:rgba(247,245,240,0.72);margin-bottom:10px;cursor:pointer;text-align:left;line-height:1.45;">
+              <input type="checkbox" id="gkmGqConsent" checked style="margin-top:2px;accent-color:#DFC793;">
+              <span>Yeni koleksiyonlar, özel fiyatlar ve kampanyalar hakkında e-posta/SMS ile bilgilendirilmek istiyorum (<a href="/kvkk-ve-gizlilik" target="_blank" style="color:#DFC793;">KVKK</a>).</span>
+            </label>
             <div class="gkm-turnstile-slot" data-theme="dark"></div>
             <button type="submit" id="gkmGqSubmit" class="gkm-gq-submit">✦ Teklif Talebini İlet →</button>
           </form>
@@ -593,10 +609,12 @@ footer {
       const nEl = document.getElementById('gkmGqName');
       const pEl = document.getElementById('gkmGqPhone');
       const eEl = document.getElementById('gkmGqEmail');
+      const cEl = document.getElementById('gkmGqCity');
       const mEl = document.getElementById('gkmGqModel');
       if (nEl && !nEl.value && pre.name) nEl.value = pre.name;
       if (pEl && !pEl.value && pre.phone) pEl.value = pre.phone;
       if (eEl && !eEl.value && pre.email) eEl.value = pre.email;
+      if (cEl && !cEl.value && pre.city) cEl.value = pre.city;
       if (mEl) {
         if (typeof prefillTitle === 'string' && prefillTitle.trim()) {
           mEl.value = prefillTitle.trim();
@@ -634,15 +652,25 @@ footer {
         const name = document.getElementById('gkmGqName').value.trim();
         const phone = document.getElementById('gkmGqPhone').value.trim();
         const email = document.getElementById('gkmGqEmail')?.value?.trim() || '';
+        const city = document.getElementById('gkmGqCity')?.value?.trim() || '';
+        const purpose = document.getElementById('gkmGqPurpose')?.value || 'Özel Ölçü & Mimari Keşif';
+        const consent = Boolean(document.getElementById('gkmGqConsent')?.checked);
         const model = document.getElementById('gkmGqModel').value.trim() || 'Genel Mobilya Teklifi';
         const notes = document.getElementById('gkmGqNotes').value.trim();
         let ref = '';
         if (window.GKM_SUPABASE?.createQuoteRequest) {
-          const res = await window.GKM_SUPABASE.createQuoteRequest({ name, phone, email, collection_id: model, quote_purpose: model, formElement: gqForm, notes });
+          const res = await window.GKM_SUPABASE.createQuoteRequest({ name, phone, email, city, collection_id: model, quote_purpose: purpose, marketing_consent: consent, formElement: gqForm, notes });
           ref = res?.reference_code || '';
         }
         document.getElementById('gkmGqRef').textContent = ref ? `Referans: ${ref}` : 'Talebiniz İletildi';
         document.getElementById('gkmGqTrackLink').href = `/hesabim/tekliflerim?phone=${encodeURIComponent(phone)}&ref=${encodeURIComponent(ref)}`;
+        const claimBtn = document.getElementById('gkmGqClaimBtn');
+        if (claimBtn) {
+          claimBtn.onclick = () => {
+            gqModal?.classList.remove('open');
+            window.GKM_CLERK_PORTAL?.openClaimPopup?.({ phone, ref });
+          };
+        }
         if (gqForm) gqForm.style.display = 'none';
         if (gqSuccess) gqSuccess.style.display = 'block';
       } catch (err) {
