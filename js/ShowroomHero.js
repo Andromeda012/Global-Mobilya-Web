@@ -6,7 +6,7 @@
  * belirlenen ünite koordinatlarını piksel-duyarlı tıklanabilir hotspot alanlarına dönüştürür.
  */
 
-import React, { useState } from 'https://esm.sh/react@18.3.1';
+import React, { useEffect, useState } from 'https://esm.sh/react@18.3.1';
 import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client';
 import { AnimatePresence, MotionConfig, motion } from 'https://esm.sh/framer-motion@11.11.17?deps=react@18.3.1,react-dom@18.3.1';
 import { resolveCollectionSceneConfig, formatCanonicalPieceTitle } from './heroConfig.js';
@@ -109,6 +109,13 @@ function CollectionShowcaseStage({ scene, collection }) {
   const pieces = Array.isArray(collection?.pieces) ? collection.pieces : [];
   const colName = String(collection?.name || scene?.alt || '').trim();
 
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => window.GKM_SYNC_STAGE_WIDTH?.());
+    return () => cancelAnimationFrame(raf);
+  }, [scene?.heroSrc, hotspots.length, pieces.length]);
+
+  const isPriceLike = (s) => /(?:₺|\bTL\b|\bTRY\b|fiyat)/i.test(String(s || ''));
+
   // Alt seçici barda görünen parçaları yalnızca gerçek eşleşen hotspot ile ilişkilendir (görselde olmayan parçaya yanlış hotspot bağlama!)
   const dockEntries = pieces.length
     ? pieces.map((pc, idx) => {
@@ -118,7 +125,7 @@ function CollectionShowcaseStage({ scene, collection }) {
           key: pc.slug || `pc-${idx}`,
           hotspotId: matchedHotspot?.id || null,
           label: formatCanonicalPieceTitle(pc, colName),
-          dimensions: dims && dims !== '1' ? dims : '',
+          dimensions: dims && dims !== '1' && !isPriceLike(dims) ? dims : '',
           link: pc.slug ? `/urun?id=${encodeURIComponent(pc.slug)}` : '#',
           imageUrl: pc.image_url || scene.heroSrc || '',
         };
@@ -127,7 +134,7 @@ function CollectionShowcaseStage({ scene, collection }) {
         key: hp.id,
         hotspotId: hp.id,
         label: hp.label,
-        dimensions: hp.dimensions,
+        dimensions: hp.dimensions && !isPriceLike(hp.dimensions) ? hp.dimensions : '',
         link: hp.link,
         imageUrl: hp.pieceImageUrl || scene.heroSrc || '',
       }));
@@ -153,6 +160,9 @@ function CollectionShowcaseStage({ scene, collection }) {
             alt: scene.alt || colName,
             className: 'scase-master-photo',
             draggable: false,
+            onLoad: () => {
+              requestAnimationFrame(() => window.GKM_SYNC_STAGE_WIDTH?.());
+            },
             onError: (e) => {
               if (!e.currentTarget.dataset.fbApplied) {
                 e.currentTarget.dataset.fbApplied = '1';

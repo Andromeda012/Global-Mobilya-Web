@@ -272,12 +272,12 @@
       .trim();
 
     const SITE_ROUTES = [
-      { type: 'Sanal Tur', title: 'Sanal Mağaza Gezisi — Showroom Turu', img: '/resim/showroom/hero_marsilya.jpg', href: '/showroom-turu.html', keys: 'sanal tur gezi showroom magaza dolas gezme basla mimari kat plani' },
+      { type: 'Vitrin Turu', title: 'Gezmeye Başla — Otomatik Showroom Turu', img: '/resim/showroom/hero_marsilya.jpg', href: '/koleksiyon.html?tur=1', keys: 'sanal tur gezi showroom magaza dolas gezme basla sergi vitrin' },
       { type: 'Kategori', title: 'Kahve Köşesi Koleksiyonları', img: '/resim/showroom/hero_marsilya.jpg', href: '/koleksiyon.html?kategori=Kahve+K%C3%B6%C5%9Fesi+Koleksiyonlar%C4%B1', keys: 'kahve kosesi espresso barista vitrin bufe bar kose cafe' },
       { type: 'Kategori', title: 'Dolap Koleksiyonları', img: '/resim/showroom/hero_dolap.jpg', href: '/koleksiyon.html?kategori=Dolap+Koleksiyonlar%C4%B1', keys: 'dolap gardirop kapakli giyinme elbise dolabi moduler' },
       { type: 'Kategori', title: 'Yatak Odası Koleksiyonları', img: '/resim/showroom/hero_portmanto.jpg', href: '/koleksiyon.html?kategori=Yatak+Odas%C4%B1+Koleksiyonlar%C4%B1', keys: 'yatak odasi karyola baslik komodin sifonyer takim uyku' },
       { type: 'Seçki', title: 'Özel Ürünler / Seçki Vitrini', img: '/resim/showroom/secki_ana_vitrin.jpg', href: '/galeri.html', keys: 'ozel urunler secki galeri bagimsiz tekil portmanto sifonyer kahve kosesi dolap' },
-      { type: 'Hizmet', title: 'Özel Ölçü & Fiyat Teklifi Al', img: '/resim/logo.png', href: '/iletisim.html#iletisimForm', keys: 'teklif fiyat ucret maliyet ozel olcu siparis yaptir ne kadar' },
+      { type: 'Hizmet', title: 'Özel Ölçü & Proje Teklifi Al', img: '/resim/logo.png', href: '/iletisim.html#iletisimForm', keys: 'teklif fiyat ucret maliyet ozel olcu siparis yaptir ne kadar' },
       { type: 'Portal', title: 'Tekliflerim & Sipariş Takibi', img: '/resim/logo.png', href: '/hesabim/tekliflerim', keys: 'siparis takip tekliflerim hesap durum kargo' },
       { type: 'İletişim', title: 'Showroom Adres, Telefon & WhatsApp', img: '/resim/logo.png', href: '/iletisim.html', keys: 'iletisim adres nerede yer telefon bagcilar istanbul showroom harita' },
       { type: 'Rehber', title: 'Blog & Mimari Tasarım Rehberi', img: '/resim/showroom/warm_atelier.jpg', href: '/blog.html', keys: 'blog rehber yazi bakim dekorasyon bilgi oneriler' }

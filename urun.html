@@ -737,7 +737,7 @@ html.gkm-lb-scroll-lock {
 <div class="breadcrumb">
   <a href="index.html">Ana Sayfa</a>
   <span class="sep">›</span>
-  <a href="galeri.html" id="bcParentLink">Galeri &amp; Bağımsız Ürünler</a>
+  <a href="galeri.html" id="bcParentLink">Özel Ürünler</a>
   <span class="sep">›</span>
   <strong id="bcProductTitle">Ürün</strong>
 </div>
@@ -814,7 +814,7 @@ html.gkm-lb-scroll-lock {
     <!-- EYLEM BUTONLARI -->
     <div class="action-buttons">
       <button class="btn-prod-primary" onclick="openQuoteModal()">
-        ✦ Özel Ölçü &amp; Fiyat Teklifi Al
+        ✦ Özel Ölçü &amp; Proje Teklifi Al
       </button>
       <a id="prodWaBtn" href="#" target="_blank" class="btn-prod-wa">
         WhatsApp ile Danış →
@@ -845,12 +845,12 @@ html.gkm-lb-scroll-lock {
 <!-- FULLSCREEN GÖRSEL İNCELEYİCİ -->
 <div class="prod-lightbox" id="prodLightbox" onclick="if(event.target===this) closeProdLightbox()">
   <button type="button" class="modal-close" style="position:fixed;top:22px;right:26px;width:42px;height:42px;font-size:20px;z-index:2;" onclick="closeProdLightbox()" aria-label="Kapat">✕</button>
-  <button type="button" class="gallery-arrow-btn prev" id="lbPrevBtn" style="position:fixed;left:24px;display:none;z-index:2;" onclick="event.stopPropagation(); stepGalleryPhoto(-1); syncLightboxImg(true, -1);" aria-label="Önceki">←</button>
+  <button type="button" class="gallery-arrow-btn prev" id="lbPrevBtn" style="position:fixed;left:24px;display:none;z-index:2;" onclick="event.stopPropagation(); stepLightboxPhoto(-1);" aria-label="Önceki">←</button>
   <div class="prod-lightbox-stage" id="prodLightboxStage">
     <img id="prodLightboxImg" src="" alt="" onclick="toggleLightboxZoom(event)">
   </div>
   <div class="prod-lightbox-hint" id="lbZoomHint">Yakınlaştırmak için görsele tıklayın</div>
-  <button type="button" class="gallery-arrow-btn next" id="lbNextBtn" style="position:fixed;right:24px;display:none;z-index:2;" onclick="event.stopPropagation(); stepGalleryPhoto(1); syncLightboxImg(true, 1);" aria-label="Sonraki">→</button>
+  <button type="button" class="gallery-arrow-btn next" id="lbNextBtn" style="position:fixed;right:24px;display:none;z-index:2;" onclick="event.stopPropagation(); stepLightboxPhoto(1);" aria-label="Sonraki">→</button>
 </div>
 
 <!-- TEKLİF FORMU MODALI -->
@@ -858,9 +858,9 @@ html.gkm-lb-scroll-lock {
   <div class="modal-box" style="margin:auto;">
     <button class="modal-close" onclick="closeQuoteModal()">✕</button>
     <span style="font-size:10.5px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:var(--prod-accent);">Mimari Atölye Konsiyerj</span>
-    <h3 style="font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:600; color:#FFFFFF; margin:4px 0 8px;">Özel Ölçü &amp; Fiyat Talebi</h3>
+    <h3 style="font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:600; color:#FFFFFF; margin:4px 0 8px;">Özel Ölçü &amp; Proje Teklifi</h3>
     <p style="font-size:12.5px; color:var(--prod-muted); margin-bottom:14px;">
-      İstediğiniz ölçü ve yüzey tonunu seçin; atölye uzmanımız size özel net fiyatı hazırlasın.
+      İstediğiniz ölçü ve yüzey tonunu seçin; atölye uzmanımız size özel proje teklifinizi hazırlasın.
     </p>
 
     <div id="quoteSuccess" style="display:none; background:rgba(16, 185, 129, 0.12); border:1px solid rgba(52, 211, 153, 0.45); padding:20px; border-radius:16px; text-align:center; margin-bottom:8px;">
@@ -873,10 +873,10 @@ html.gkm-lb-scroll-lock {
       <div class="gkm-qm-steps">
         <div class="gkm-qm-step done">1. Talep Alındı ✓</div>
         <div class="gkm-qm-step">2. Mimari İnceleme</div>
-        <div class="gkm-qm-step">3. Fiyat Teklifi</div>
+        <div class="gkm-qm-step">3. Özel Teklif</div>
       </div>
       <p style="font-size:12.5px; color:var(--prod-ivory); margin-bottom:16px; line-height:1.5;">
-        Üyelik gerekmeden kaydınız oluşturuldu. Aşağıdan tek tıkla hesabınızı bağlayıp fiyatı online onaylayabilirsiniz.
+        Üyelik gerekmeden kaydınız oluşturuldu. Aşağıdan tek tıkla hesabınızı bağlayıp teklifinizi online inceleyip onaylayabilirsiniz.
       </p>
       <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
         <a id="successTrackBtn" href="/hesabim/tekliflerim" style="display:inline-flex;align-items:center;padding:10px 18px;border-radius:999px;background:linear-gradient(135deg,#DFC793,#C5A059);color:#16110D;font-size:12.5px;font-weight:700;text-decoration:none;">
@@ -984,11 +984,17 @@ function updateGalleryControls() {
   });
 }
 
-function stepGalleryPhoto(delta) {
+function stepGalleryPhoto(delta, opts = {}) {
   if (currentPhotos.length <= 1) return;
   currentPhotoIdx = (currentPhotoIdx + delta + currentPhotos.length) % currentPhotos.length;
   const thumbs = document.querySelectorAll('#thumbsRow .thumb-item');
-  changePhoto(currentPhotos[currentPhotoIdx], thumbs[currentPhotoIdx] || null, currentPhotoIdx);
+  changePhoto(currentPhotos[currentPhotoIdx], thumbs[currentPhotoIdx] || null, currentPhotoIdx, opts);
+}
+
+function stepLightboxPhoto(delta) {
+  if (currentPhotos.length <= 1) return;
+  stepGalleryPhoto(delta, { silent: true });
+  syncLightboxImg(true, delta);
 }
 
 function handleMainPhotoStageClick(ev) {
@@ -1093,7 +1099,47 @@ function openProdLightbox() {
 }
 
 let _photoSwapToken = 0;
+let _photoFadeTimer = null;
+let _photoFallbackTimer = null;
 let _lbSwapToken = 0;
+let _lbFadeTimer = null;
+let _lbFallbackTimer = null;
+let _lbCleanupTimer = null;
+
+function clearLightboxTimers() {
+  if (_lbFadeTimer) { clearTimeout(_lbFadeTimer); _lbFadeTimer = null; }
+  if (_lbFallbackTimer) { clearTimeout(_lbFallbackTimer); _lbFallbackTimer = null; }
+  if (_lbCleanupTimer) { clearTimeout(_lbCleanupTimer); _lbCleanupTimer = null; }
+}
+
+function preloadAndDecode(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().then(done).catch(done);
+      } else {
+        done();
+      }
+    };
+    img.onerror = done;
+    img.src = src;
+    if (img.complete) {
+      if (typeof img.decode === 'function') {
+        img.decode().then(done).catch(done);
+      } else {
+        done();
+      }
+    }
+  });
+}
 
 function syncLightboxImg(animated = true, dir = 1) {
   const src = currentPhotos[currentPhotoIdx] || document.getElementById('mainPhoto')?.src;
@@ -1101,6 +1147,9 @@ function syncLightboxImg(animated = true, dir = 1) {
   resetLightboxZoom();
   if (!src || !lbImg) return;
   const direction = dir < 0 ? -1 : 1;
+
+  clearLightboxTimers();
+  const token = ++_lbSwapToken;
 
   if (!animated || lbImg.getAttribute('src') === src) {
     lbImg.style.transition = '';
@@ -1111,47 +1160,63 @@ function syncLightboxImg(animated = true, dir = 1) {
     return;
   }
 
-  const token = ++_lbSwapToken;
-  lbImg.classList.add('is-switching');
-  lbImg.style.transition = 'transform 0.16s cubic-bezier(0.4, 0, 1, 1), opacity 0.15s ease';
-  lbImg.style.opacity = '0';
-  lbImg.style.transform = `translate3d(${direction > 0 ? -34 : 34}px, 0, 0) scale(0.96)`;
-
   let imageReady = false;
   let fadeReady = false;
+  let committed = false;
 
   const finish = () => {
-    if (token !== _lbSwapToken || !imageReady || !fadeReady) return;
+    if (committed || token !== _lbSwapToken || !imageReady || !fadeReady) return;
+    committed = true;
+    clearLightboxTimers();
+
     lbImg.style.transition = 'none';
     lbImg.style.opacity = '0';
-    lbImg.style.transform = `translate3d(${direction > 0 ? 34 : -34}px, 0, 0) scale(0.96)`;
+    lbImg.style.transform = `translate3d(${direction > 0 ? 28 : -28}px, 0, 0) scale(0.97)`;
     lbImg.src = src;
     void lbImg.offsetWidth;
+
     requestAnimationFrame(() => {
       if (token !== _lbSwapToken) return;
-      lbImg.style.transition = 'transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+      lbImg.style.transition = 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1)';
       lbImg.style.opacity = '';
       lbImg.style.transform = '';
       lbImg.classList.remove('is-switching');
-      setTimeout(() => {
+      _lbCleanupTimer = setTimeout(() => {
         if (token === _lbSwapToken && !_lbZoomActive) {
           lbImg.style.transition = '';
         }
-      }, 360);
+      }, 330);
     });
   };
 
-  const preload = new Image();
-  preload.onload = () => { imageReady = true; finish(); };
-  preload.onerror = () => { imageReady = true; finish(); };
-  preload.src = src;
-  if (preload.complete) imageReady = true;
+  lbImg.classList.add('is-switching');
+  lbImg.style.transition = 'transform 0.14s cubic-bezier(0.4, 0, 1, 1), opacity 0.14s ease';
+  lbImg.style.opacity = '0';
+  lbImg.style.transform = `translate3d(${direction > 0 ? -28 : 28}px, 0, 0) scale(0.97)`;
 
-  setTimeout(() => { fadeReady = true; finish(); }, 155);
-  setTimeout(() => { imageReady = true; fadeReady = true; finish(); }, 950);
+  preloadAndDecode(src).then(() => {
+    if (token !== _lbSwapToken) return;
+    imageReady = true;
+    finish();
+  });
+
+  _lbFadeTimer = setTimeout(() => {
+    if (token !== _lbSwapToken) return;
+    fadeReady = true;
+    finish();
+  }, 145);
+
+  _lbFallbackTimer = setTimeout(() => {
+    if (token !== _lbSwapToken || committed) return;
+    imageReady = true;
+    fadeReady = true;
+    finish();
+  }, 2200);
 }
 
 function closeProdLightbox() {
+  ++_lbSwapToken;
+  clearLightboxTimers();
   resetLightboxZoom();
   setLightboxScrollLock(false);
   document.getElementById('prodLightbox').classList.remove('open');
@@ -1202,11 +1267,12 @@ function renderProduct(p) {
     detailsBox.style.display = 'none';
   }
 
+  const isPriceLike = (s) => /(?:₺|\bTL\b|\bTRY\b|fiyat)/i.test(String(s || ''));
   const bodyStr = String(p.body || '').trim();
-  const bodyLooksLikeDim = bodyStr.length > 0 && bodyStr.length <= 42 && /\d/.test(bodyStr);
-  const resolvedDims = p.dimensions || p.olculer || (bodyLooksLikeDim ? bodyStr : '');
-  if (resolvedDims) {
-    document.getElementById('specDimensions').textContent = resolvedDims.includes('cm') ? resolvedDims : `${resolvedDims} cm`;
+  const bodyLooksLikeDim = bodyStr.length > 0 && bodyStr.length <= 42 && /\d/.test(bodyStr) && !isPriceLike(bodyStr);
+  const rawDims = [p.dimensions, p.olculer, bodyLooksLikeDim ? bodyStr : ''].find((d) => d && !isPriceLike(d)) || '';
+  if (rawDims) {
+    document.getElementById('specDimensions').textContent = rawDims.includes('cm') ? rawDims : `${rawDims} cm`;
   }
   if (p.malzeme || p.material) {
     document.getElementById('specMaterial').textContent = p.malzeme || p.material;
@@ -1398,7 +1464,7 @@ function renderProduct(p) {
     }
   }
 
-  const waMsg = encodeURIComponent(`Merhaba Global Mobilya, "${title}" modeli${selectedSwatchName ? ` (${selectedSwatchName})` : ''} hakkında detaylı bilgi ve özel ölçü fiyatı almak istiyorum.`);
+  const waMsg = encodeURIComponent(`Merhaba Global Mobilya, "${title}" modeli${selectedSwatchName ? ` (${selectedSwatchName})` : ''} hakkında detaylı bilgi ve özel ölçü teklifi almak istiyorum.`);
   const waUrl = `https://wa.me/905050151035?text=${waMsg}`;
   const prodWa = document.getElementById('prodWaBtn');
   if (prodWa) prodWa.href = waUrl;
@@ -1411,12 +1477,12 @@ function selectSwatchChip(colorName, el) {
   document.querySelectorAll('#swatchesGrid .swatch-chip').forEach(ch => ch.classList.remove('active'));
   if (el) el.classList.add('active');
   const title = document.getElementById('prodTitle')?.textContent || 'Mobilya';
-  const waMsg = encodeURIComponent(`Merhaba Global Mobilya, "${title}" modeli (${selectedSwatchName}) hakkında detaylı bilgi ve özel ölçü fiyatı almak istiyorum.`);
+  const waMsg = encodeURIComponent(`Merhaba Global Mobilya, "${title}" modeli (${selectedSwatchName}) hakkında detaylı bilgi ve özel ölçü teklifi almak istiyorum.`);
   const prodWa = document.getElementById('prodWaBtn');
   if (prodWa) prodWa.href = `https://wa.me/905050151035?text=${waMsg}`;
 }
 
-function changePhoto(url, el, idx = null) {
+function changePhoto(url, el, idx = null, opts = {}) {
   const mainImg = document.getElementById('mainPhoto');
   const mainBlurBg = document.getElementById('mainPhotoBlurBg');
   if (!mainImg || !url) return;
@@ -1432,8 +1498,12 @@ function changePhoto(url, el, idx = null) {
   });
   updateGalleryControls();
 
+  if (_photoFadeTimer) { clearTimeout(_photoFadeTimer); _photoFadeTimer = null; }
+  if (_photoFallbackTimer) { clearTimeout(_photoFallbackTimer); _photoFallbackTimer = null; }
+  const token = ++_photoSwapToken;
+
   const currentSrc = mainImg.getAttribute('src') || '';
-  if (!currentSrc || currentSrc.startsWith('data:image/gif') || currentSrc === url) {
+  if (opts?.silent || !currentSrc || currentSrc.startsWith('data:image/gif') || currentSrc === url) {
     mainImg.classList.remove('is-switching');
     mainImg.src = url;
     if (mainBlurBg) {
@@ -1443,14 +1513,19 @@ function changePhoto(url, el, idx = null) {
     return;
   }
 
-  const token = ++_photoSwapToken;
   mainImg.classList.add('is-switching');
   if (mainBlurBg) mainBlurBg.classList.add('is-switching');
 
   let imageReady = false;
   let fadeReady = false;
+  let committed = false;
+
   const commitSwap = () => {
-    if (token !== _photoSwapToken || !imageReady || !fadeReady) return;
+    if (committed || token !== _photoSwapToken || !imageReady || !fadeReady) return;
+    committed = true;
+    if (_photoFadeTimer) { clearTimeout(_photoFadeTimer); _photoFadeTimer = null; }
+    if (_photoFallbackTimer) { clearTimeout(_photoFallbackTimer); _photoFallbackTimer = null; }
+
     mainImg.src = url;
     if (mainBlurBg) mainBlurBg.src = url;
     requestAnimationFrame(() => {
@@ -1463,15 +1538,24 @@ function changePhoto(url, el, idx = null) {
     });
   };
 
-  const pre = new Image();
-  pre.onload = () => { imageReady = true; commitSwap(); };
-  pre.onerror = () => { imageReady = true; commitSwap(); };
-  pre.src = url;
-  if (pre.complete) imageReady = true;
+  preloadAndDecode(url).then(() => {
+    if (token !== _photoSwapToken) return;
+    imageReady = true;
+    commitSwap();
+  });
 
-  setTimeout(() => { fadeReady = true; commitSwap(); }, 165);
-  // Ağ yavaşsa asılı kalmasın
-  setTimeout(() => { imageReady = true; fadeReady = true; commitSwap(); }, 950);
+  _photoFadeTimer = setTimeout(() => {
+    if (token !== _photoSwapToken) return;
+    fadeReady = true;
+    commitSwap();
+  }, 155);
+
+  _photoFallbackTimer = setTimeout(() => {
+    if (token !== _photoSwapToken || committed) return;
+    imageReady = true;
+    fadeReady = true;
+    commitSwap();
+  }, 2200);
 }
 
 let _qmSizeChoice = 'Standart Katalog Ölçüsü';
@@ -1590,8 +1674,8 @@ document.addEventListener('keydown', (e) => {
     closeProdLightbox();
     closeQuoteModal();
   } else if (currentPhotos.length > 1 && document.getElementById('prodLightbox').classList.contains('open')) {
-    if (e.key === 'ArrowRight') { stepGalleryPhoto(1); syncLightboxImg(true, 1); }
-    else if (e.key === 'ArrowLeft') { stepGalleryPhoto(-1); syncLightboxImg(true, -1); }
+    if (e.key === 'ArrowRight') { stepLightboxPhoto(1); }
+    else if (e.key === 'ArrowLeft') { stepLightboxPhoto(-1); }
   }
 });
 

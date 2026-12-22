@@ -241,7 +241,10 @@ export const COLLECTION_SCENES = {
 };
 
 const isLegacyKapak = (v) =>
-  typeof v === 'string' && /membran|vakum\s*pres|mdf|viyana|siena|porto|milano|verona/i.test(v);
+  typeof v === 'string' && /membran|vakum\s*pres|\bmdf\b/i.test(v);
+
+const isPriceLikeText = (v) =>
+  typeof v === 'string' && /(?:₺|\bTL\b|\bTRY\b|fiyat)/i.test(v);
 
 export function formatCanonicalPieceTitle(p, collectionName = '') {
   const rawName = String(p?.name || p?.title || '').replace(/\s+/g, ' ').trim();
@@ -339,8 +342,9 @@ function enrichModulesFromPieces(modules, collection) {
     return {
       ...baseMod,
       label: validName,
-      dimensions: dims && !isLegacyKapak(dims) ? dims : baseMod.dimensions,
+      dimensions: dims && !isLegacyKapak(dims) && !isPriceLikeText(dims) ? dims : baseMod.dimensions,
       link: matched.slug ? `/urun?id=${encodeURIComponent(matched.slug)}` : baseMod.link,
+      pieceSlug: matched.slug || '',
       pieceImageUrl: matched.image_url || collection.hero_image_url || '',
     };
   });
@@ -356,12 +360,29 @@ export function resolveCollectionSceneConfig(collection) {
     collection.hero_image_url || collection.hero_image || pieces[0]?.image_url || '/resim/showroom/hero_bergamo.jpg'
   );
 
-  // Önce Supabase ai_focal_plan.units (Gemini konum verisi); yoksa legacy scene_config hotspot kutuları
-  const rawFocalUnits = Array.isArray(collection.ai_focal_plan?.units) && collection.ai_focal_plan.units.length
-    ? collection.ai_focal_plan.units
+  // Önce doğrulanmış/gerçek Gemini ai_focal_plan.units; sentetik fallback_heuristic kutuları asla sahneye basma
+  const focalPlan = collection.ai_focal_plan && typeof collection.ai_focal_plan === 'object' ? collection.ai_focal_plan : null;
+  const isUnverifiedFallbackPlan = focalPlan?.source === 'fallback_heuristic' && !focalPlan?.manual_verified;
+  const rawFocalUnits = !isUnverifiedFallbackPlan && Array.isArray(focalPlan?.units) && focalPlan.units.length
+    ? focalPlan.units.filter((u) => u && u.present_in_hero !== false && u.is_fallback !== true)
     : null;
 
-  const normalizePieceForMatch = (p) => String(`${p?.slug || ''} ${p?.name || p?.title || ''} ${p?.role_in_collection || ''}`).toLowerCase();
+  const normalizeTr = (txt) => String(txt || '')
+    .toLocaleLowerCase('tr-TR')
+    .replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u')
+    .replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+  const GENERIC_TOKENS = new Set([
+    'kahve', 'kosesi', 'kose', 'dolap', 'dolabi', 'modul', 'modulu',
+    'unite', 'unitesi', 'seri', 'serisi', 'koleksiyon', 'koleksiyonu',
+    'mobilya', 'yatak', 'odasi', 'boy', 'parca', 'sol', 'sag', 'orta', 'ana', 'set'
+  ]);
+  const extractSpecificTokens = (txt) =>
+    normalizeTr(txt).split(/\s+/).filter((t) => t.length >= 3 && !GENERIC_TOKENS.has(t));
+
+  const normalizePieceForMatch = (p) => normalizeTr(`${p?.slug || ''} ${p?.name || p?.title || ''} ${p?.role_in_collection || ''}`);
 
   const pickPieceForUnit = (unit, idx, totalUnits, usedSlugs) => {
     if (!pieces.length) return null;
@@ -371,9 +392,9 @@ export function resolveCollectionSceneConfig(collection) {
       const exactBySlug = pieces.find(p => String(p.slug || '') === String(unit.piece_slug));
       if (exactBySlug) return exactBySlug;
     }
-    if (unit?.piece_index !== null && unit?.piece_index !== undefined && Number.isInteger(Number(unit.piece_index))) {
+    if (unit?.piece_index !== null && unit?.piece_index !== undefined && unit?.piece_index !== '' && Number.isInteger(Number(unit.piece_index))) {
       const byIdx = pieces[Number(unit.piece_index)];
-      if (byIdx) return byIdx;
+      if (byIdx && (!usedSlugs.has(byIdx.slug) || focalPlan?.manual_verified)) return byIdx;
     }
     if (unit?.piece_role) {
       const byRole = pieces.find(p => String(p.role_in_collection || p.piece_role || '') === String(unit.piece_role) && !usedSlugs.has(p.slug))
@@ -381,7 +402,7 @@ export function resolveCollectionSceneConfig(collection) {
       if (byRole) return byRole;
     }
 
-    const lbl = String(unit?.label || '').toLowerCase();
+    const lbl = String(unit?.custom_label || unit?.label || '').toLowerCase();
 
     // 1. Özel bilinen çoklu kahve köşesi sırası (Bergamo)
     if (colSlug.includes('bergamo') && totalUnits >= 3) {
@@ -391,30 +412,31 @@ export function resolveCollectionSceneConfig(collection) {
       if (byHint) return byHint;
     }
 
-    // 2. Kapak adedi eşleşmesi (6 kapaklı / 5 kapaklı / 4 kapaklı / 3 kapaklı / üç kapaklı)
+    // 2. Kapak adedi eşleşmesi (6 kapaklı / 5 kapaklı / 4 kapaklı / 3 kapaklı / 2 kapaklı)
     const doorDigitMap = [
-      { re: /(?:6|alt[ıi])\s*kap/i, key: '6-kapili' },
-      { re: /(?:5|be[şs])\s*kap/i, key: '5-kapili' },
-      { re: /(?:4|d[öo]rt)\s*kap/i, key: '4-kapili' },
-      { re: /(?:3|[üu][çc])\s*kap/i, key: '3-kapili' }
+      { re: /(?:6|alt[ıi])\s*kap/i, key: '6 kapili' },
+      { re: /(?:5|be[şs])\s*kap/i, key: '5 kapili' },
+      { re: /(?:4|d[öo]rt)\s*kap/i, key: '4 kapili' },
+      { re: /(?:3|[üu][çc])\s*kap/i, key: '3 kapili' },
+      { re: /(?:2|iki)\s*kap/i, key: '2 kapili' }
     ];
     for (const rule of doorDigitMap) {
       if (rule.re.test(lbl)) {
         const hit = pieces.find(p => normalizePieceForMatch(p).includes(rule.key) && !usedSlugs.has(p.slug))
           || pieces.find(p => normalizePieceForMatch(p).includes(rule.key));
-        if (hit) return hit;
+        return hit || null;
       }
     }
 
-    // 3. Yatak odası & kahve köşesi parça rolü eşleşmesi (alakasız alt ürüne ASLA çapraz bağlama!)
+    // 3. Yatak odası & kahve köşesi parça rolü eşleşmesi (hepsi strict: olmayan alt ürüne ASLA çapraz bağlama!)
     const roleHints = [
       { re: /komodin/i, keys: ['komodin'], strict: true },
       { re: /[şs]ifonyer|makyaj/i, keys: ['sifonyer', 'makyaj'], strict: true },
       { re: /karyola|yatak|ba[şs]l[ıi]k/i, keys: ['karyola', 'baslik', 'yatak'], strict: true },
-      { re: /gard[ıi]?rop|gardrop|dolap/i, keys: ['6-kapili-dolap', '5-kapili-dolap', '4-kapili-dolap', '3-kapili-dolap', 'moduler-dolap', 'dolap'], strict: true },
-      { re: /k[üu][çc][üu]k|tek\s*vitrin|kompakt/i, keys: ['kucuk-kahve', 'orta-kahve'], strict: false },
-      { re: /orta|tezgah|yan\s*b[üu]fe|b[üu]fe/i, keys: ['orta-kahve', 'kucuk-kahve', 'buyuk-kahve'], strict: false },
-      { re: /b[üu]y[üu]k|[çc]ift\s*vitrin/i, keys: ['buyuk-kahve', 'orta-kahve'], strict: false }
+      { re: /gard[ıi]?rop|gardrop|dolap/i, keys: ['6 kapili dolap', '5 kapili dolap', '4 kapili dolap', '3 kapili dolap', 'moduler dolap', 'dolap'], strict: true },
+      { re: /k[üu][çc][üu]k|tek\s*vitrin|kompakt/i, keys: ['kucuk kahve', 'kucuk'], strict: true },
+      { re: /orta\s*boy|orta\s*kahve|tezgah|yan\s*b[üu]fe|b[üu]fe/i, keys: ['orta kahve', 'orta'], strict: true },
+      { re: /b[üu]y[üu]k|[çc]ift\s*vitrin/i, keys: ['buyuk kahve', 'buyuk'], strict: true }
     ];
     for (const rule of roleHints) {
       if (rule.re.test(lbl)) {
@@ -423,23 +445,37 @@ export function resolveCollectionSceneConfig(collection) {
             || pieces.find(p => normalizePieceForMatch(p).includes(k));
           if (hit) return hit;
         }
-        // Karyola / Komodin / Şifonyer gibi açıkça belirtilen bir ünite listede yoksa başka ürüne atlama
         if (rule.strict) return null;
       }
     }
 
-    // 4. Yalnızca genel isimli ("Sol Ünite", "Kahve Köşesi Modül") durumlarda sıradaki kahve/dolap parçasına düş
-    if (/^(sol|orta|sa[ğg]|1\.|2\.|3\.)?\s*([üu]nite|mod[üu]l|b[öo]l[üu]m)/i.test(lbl) || lbl.includes('kahve') || lbl.includes('dolap')) {
-      const unused = pieces.find(p => !usedSlugs.has(p.slug));
-      return unused || null;
+    // 4. Özgün token örtüşmesi (jenerik kelimeler hariç)
+    const unitTokens = extractSpecificTokens(lbl);
+    if (unitTokens.length) {
+      let best = null;
+      let bestScore = 0;
+      for (const p of pieces) {
+        if (usedSlugs.has(p.slug)) continue;
+        const pTokens = new Set(extractSpecificTokens(`${p.name || p.title || ''} ${p.slug || ''}`));
+        const score = unitTokens.filter((t) => pTokens.has(t)).length;
+        if (score > bestScore) {
+          bestScore = score;
+          best = p;
+        }
+      }
+      if (best && bestScore > 0) return best;
+    }
+
+    // 5. Yalnızca genel konumsal isim ("Sol Ünite" vb.) ve birebir adet uyumu varsa sıradaki boş parçaya bağla
+    if (totalUnits === pieces.length && /^(sol|orta|sa[ğg]|1\.|2\.|3\.)?\s*([üu]nite|mod[üu]l|b[öo]l[üu]m)$/i.test(lbl.trim())) {
+      return pieces.find(p => !usedSlugs.has(p.slug)) || null;
     }
     return null;
   };
 
   let hotspots = [];
-  if (rawFocalUnits) {
+  if (rawFocalUnits && rawFocalUnits.length) {
     const sortedUnits = [...rawFocalUnits]
-      .filter(u => u && u.present_in_hero !== false)
       .sort((a, b) => Number(a.x1 || 0) - Number(b.x1 || 0));
     const usedSlugs = new Set();
     hotspots = sortedUnits.map((u, idx) => {
@@ -451,12 +487,15 @@ export function resolveCollectionSceneConfig(collection) {
       const y1 = Math.max(0.02, Math.min(0.90, Number(u.y1 ?? 0.16)));
       const y2 = Math.max(y1 + 0.08, Math.min(0.98, Number(u.y2 ?? 0.90)));
 
+      const customLabel = String(u.custom_label || '').trim();
       const canonicalPieceLabel = matched ? formatCanonicalPieceTitle(matched, colName) : '';
-      const displayLabel = (canonicalPieceLabel && !isLegacyKapak(canonicalPieceLabel))
-        ? canonicalPieceLabel
-        : cleanGeminiUnitFallbackLabel(u.label, colName, idx);
+      const displayLabel = customLabel
+        ? customLabel
+        : (canonicalPieceLabel && !isLegacyKapak(canonicalPieceLabel))
+          ? canonicalPieceLabel
+          : cleanGeminiUnitFallbackLabel(u.label, colName, idx);
       const dims = String(matched?.dimensions || matched?.olcu || '').trim();
-      const validDim = dims && dims !== '1' && !isLegacyKapak(dims) ? dims : '';
+      const validDim = dims && dims !== '1' && !isLegacyKapak(dims) && !isPriceLikeText(dims) ? dims : '';
 
       return {
         id: `${colSlug}-unit-${idx}`,
@@ -487,30 +526,12 @@ export function resolveCollectionSceneConfig(collection) {
         label: m.label || `${colName} Modül ${idx + 1}`,
         dimensions: m.dimensions || '',
         link: m.link || '#',
+        pieceSlug: m.pieceSlug || '',
         pieceImageUrl: m.pieceImageUrl || heroSrc,
       }));
-    } else if (pieces.length) {
-      // Son emniyet: parça sayısı kadar eşit yatay etkileşim bölgesi oluştur
-      const count = Math.min(3, pieces.length);
-      const sliceW = 76 / count;
-      hotspots = pieces.slice(0, count).map((pc, idx) => {
-        const cleanName = String(pc.name || pc.title || `Modül ${idx + 1}`).trim();
-        const dims = String(pc.dimensions || '').trim();
-        return {
-          id: `${colSlug}-fb-${idx}`,
-          leftPct: Number((12 + idx * sliceW).toFixed(2)),
-          topPct: 18,
-          widthPct: Number((sliceW - 2).toFixed(2)),
-          heightPct: 68,
-          eyebrow: collection.category || 'Koleksiyon Modülü',
-          label: cleanName,
-          dimensions: dims && dims !== '1' ? dims : '',
-          link: pc.slug ? `/urun?id=${encodeURIComponent(pc.slug)}` : '#',
-          pieceSlug: pc.slug || '',
-          pieceImageUrl: normalizeSceneAsset(pc.image_url || heroSrc),
-        };
-      });
     }
+    // Not: Gerçek / doğrulanmış hotspot haritası yoksa uydurma eşit kutu üretmiyoruz;
+    // alttaki Modüller çubuğu (dock bar) tüm alt ürünleri hatasız biçimde erişilebilir tutar.
   }
 
   return {

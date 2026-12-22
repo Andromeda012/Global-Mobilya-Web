@@ -370,6 +370,7 @@ footer {
   background: linear-gradient(135deg, #162840 0%, #0B1626 100%);
   color: #E2C47F !important;
   box-shadow: 0 12px 30px rgba(7, 15, 28, 0.45);
+  text-decoration: none;
   cursor: pointer;
   border: 1px solid rgba(226, 196, 127, 0.56);
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.25s ease;
@@ -532,24 +533,11 @@ footer {
   }
 
   if (!document.querySelector('.wa-concierge-float') && !document.querySelector('.whatsapp-float')) {
-    if (!document.querySelector('link[href*="curated-tour.css"]')) {
-      const tCss = document.createElement('link');
-      tCss.rel = 'stylesheet';
-      tCss.href = '/css/curated-tour.css';
-      document.head.appendChild(tCss);
-    }
-    if (!document.querySelector('script[src*="curated-tour.js"]')) {
-      const tJs = document.createElement('script');
-      tJs.src = '/js/curated-tour.js';
-      tJs.defer = true;
-      document.head.appendChild(tJs);
-    }
-
     const floatHTML = `
-      <button type="button" class="exhibit-concierge-float" id="gkmTourFabBtn" aria-label="Sergiyi Gez" title="Sergiyi Gez">
-        <span class="fab-float-tooltip">Sergi</span>
-        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 21h10M12 18v3"/><path d="M7 13l3-3 3 3 4-4"/></svg>
-      </button>
+      <a href="/koleksiyon.html?tur=1" class="exhibit-concierge-float" id="gkmTourFabBtn" aria-label="Gezmeye Başla" title="Otomatik Showroom Turu">
+        <span class="fab-float-tooltip">Gezmeye Başla</span>
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </a>
       <button type="button" class="quote-concierge-float" id="gkmQuoteFabBtn" aria-label="Hızlı Teklif Al" title="Özel Ölçü Teklifi Al">
         <span class="fab-float-tooltip">Özel Ölçü Teklifi Al</span>
         <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
@@ -618,16 +606,6 @@ footer {
       gqModal.classList.add('open');
     };
     window.GKM_OPEN_GLOBAL_QUOTE = openGlobalQuote;
-    document.getElementById('gkmTourFabBtn')?.addEventListener('click', () => {
-      if (window.GKM_CURATED_TOUR?.open) {
-        window.GKM_CURATED_TOUR.open();
-      } else {
-        const sc = document.createElement('script');
-        sc.src = '/js/curated-tour.js';
-        sc.onload = () => window.GKM_CURATED_TOUR?.open?.();
-        document.body.appendChild(sc);
-      }
-    });
     document.getElementById('gkmQuoteFabBtn')?.addEventListener('click', () => openGlobalQuote());
     document.getElementById('gkmGqClose')?.addEventListener('click', () => gqModal?.classList.remove('open'));
     gqModal?.addEventListener('click', (e) => { if (e.target === gqModal) gqModal.classList.remove('open'); });

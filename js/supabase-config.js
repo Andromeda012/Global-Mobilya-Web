@@ -207,6 +207,19 @@
   // Sahte örnek koleksiyonlar tamamen kaldırıldı — yalnızca Modül 7 / Supabase üzerindeki gerçek koleksiyonlar gösterilir.
   const FALLBACK_COLLECTIONS = [];
 
+  function stripPublicPriceFields(obj) {
+    if (!obj || typeof obj !== 'object') return obj;
+    const clean = { ...obj };
+    delete clean.price;
+    delete clean.fiyat;
+    delete clean.base_price;
+    delete clean.sale_price;
+    delete clean.quoted_price;
+    delete clean.base_m2_price;
+    delete clean.unit_price;
+    return clean;
+  }
+
   function stripHashtags(raw) {
     return String(raw || '')
       .replace(/(^|\s)#[\p{L}\p{N}_-]+/gu, ' ')
@@ -287,7 +300,7 @@
                 : (Array.isArray(pc.galeri) ? pc.galeri : []);
               const primaryUrl = normalizeMediaUrl(pc.image_url, 'resim/logo.png');
               const galleryUrls = [primaryUrl, ...rawGallery.map(g => normalizeMediaUrl(g, '')).filter(Boolean)];
-              return {
+              return stripPublicPriceFields({
                 ...pc,
                 description: pickRichDescription([pc.description, pc.kisa_aciklama, c.design_story], pc.name || pc.title),
                 features: parseFeaturesList(pc.features || pc.ozellikler || c.features || []),
@@ -295,7 +308,7 @@
                 image_url: primaryUrl,
                 gallery_images: [...new Set(galleryUrls)],
                 model_3d_url: pc.model_3d_url ? normalizeMediaUrl(pc.model_3d_url, '') : null
-              };
+              });
             })
           };
         });
@@ -569,7 +582,7 @@
       if (unified && Array.isArray(unified.products)) {
         return unified.products
           .filter(p => p && !PIECE_SLUG_REGEX.test(p.slug) && !PIECE_SKU_REGEX.test(p.sku || '') && p.web_gorunur !== false)
-          .map(p => ({
+          .map(p => stripPublicPriceFields({
             ...p,
             id: p.slug,
             title: p.title || p.baslik || p.slug,
@@ -608,7 +621,7 @@
         return !isPiece && !isCollection && isVisible;
       });
 
-      return independentOnly.map(p => ({
+      return independentOnly.map(p => stripPublicPriceFields({
         ...p,
         id: p.slug,
         title: p.title || p.baslik || p.slug,
@@ -704,7 +717,7 @@
         parentCol?.design_story
       ], resolvedTitle);
 
-      return {
+      return stripPublicPriceFields({
         ...item,
         id: item.slug || slug,
         title: resolvedTitle,
@@ -717,7 +730,7 @@
         model_3d_url: item.model_3d_url || extraMeta?.model_3d_url || null,
         model_usdz_url: item.model_usdz_url || extraMeta?.model_usdz_url || null,
         parent_collection: parentCol
-      };
+      });
     },
 
     async getSuppliers() {

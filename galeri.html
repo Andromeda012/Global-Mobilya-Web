@@ -235,10 +235,35 @@
   }
   .treat-panel:not(.is-open):hover .treat-circle { transform: rotate(90deg); }
 
-  .treat-panel--photo { background: #19100B; color: #FFFFFF; }
-  .treat-panel--stone { background: #EFECE5; color: var(--gal-ink); }
-  .treat-panel--mist  { background: #DCEAF2; color: var(--gal-ink); }
-  .treat-panel--navy  { background: #131B17; color: #FAF8F4; }
+  /* Ana sayfadaki Özel Ürünler 4'lü blok renkleri ile %100 birebir palet, parıltı ve kenarlık */
+  .treat-panel--photo {
+    background:
+      radial-gradient(circle at 22% 24%, rgba(245, 158, 11, 0.24), transparent 62%),
+      linear-gradient(140deg, #19100B 0%, #2C1A10 100%);
+    color: #FAF8F4;
+    border: 1px solid rgba(246, 200, 110, 0.28);
+  }
+  .treat-panel--stone {
+    background:
+      radial-gradient(circle at 24% 26%, rgba(56, 189, 248, 0.22), transparent 62%),
+      linear-gradient(140deg, #0A1924 0%, #102B3D 100%);
+    color: #FAF8F4;
+    border: 1px solid rgba(147, 210, 242, 0.28);
+  }
+  .treat-panel--mist {
+    background:
+      radial-gradient(circle at 24% 26%, rgba(99, 102, 241, 0.24), transparent 62%),
+      linear-gradient(140deg, #0E1320 0%, #182136 100%);
+    color: #FAF8F4;
+    border: 1px solid rgba(165, 243, 252, 0.28);
+  }
+  .treat-panel--navy {
+    background:
+      radial-gradient(circle at 24% 26%, rgba(74, 120, 98, 0.28), transparent 62%),
+      linear-gradient(140deg, #131B17 0%, #1D2A23 100%);
+    color: #FAF8F4;
+    border: 1px solid rgba(232, 213, 181, 0.28);
+  }
 
   .treat-img {
     position: absolute;
@@ -249,8 +274,8 @@
     z-index: 0;
     transition: transform 1.4s var(--ease-olea), opacity 0.6s ease;
   }
-  .treat-panel.is-open .treat-img { transform: scale(1); }
-  .treat-panel:not(.is-open) .treat-img { transform: scale(1.12); opacity: 0.82; }
+  .treat-panel.is-open .treat-img { transform: scale(1); opacity: 1; }
+  .treat-panel:not(.is-open) .treat-img { transform: scale(1.06); opacity: 0.36; }
 
   .treat-scrim {
     position: absolute;
@@ -259,21 +284,17 @@
     transition: background 0.6s ease;
     pointer-events: none;
   }
-  .treat-panel--photo .treat-scrim { background: rgba(25, 16, 11, 0.56); }
-  .treat-panel--photo.is-open .treat-scrim {
-    background: linear-gradient(125deg, rgba(25, 16, 11, 0.88) 0%, rgba(25, 16, 11, 0.58) 48%, rgba(25, 16, 11, 0.22) 100%);
+  .treat-panel--photo .treat-scrim {
+    background: linear-gradient(105deg, rgba(25, 16, 11, 0.92) 0%, rgba(25, 16, 11, 0.66) 46%, rgba(25, 16, 11, 0.16) 100%);
   }
-  .treat-panel--stone .treat-scrim { background: rgba(239, 236, 229, 0.58); }
-  .treat-panel--stone.is-open .treat-scrim {
-    background: linear-gradient(125deg, rgba(239, 236, 229, 0.90) 0%, rgba(239, 236, 229, 0.72) 48%, rgba(239, 236, 229, 0.34) 100%);
+  .treat-panel--stone .treat-scrim {
+    background: linear-gradient(105deg, rgba(10, 25, 36, 0.92) 0%, rgba(10, 25, 36, 0.66) 46%, rgba(10, 25, 36, 0.16) 100%);
   }
-  .treat-panel--mist .treat-scrim { background: rgba(220, 234, 242, 0.58); }
-  .treat-panel--mist.is-open .treat-scrim {
-    background: linear-gradient(125deg, rgba(220, 234, 242, 0.90) 0%, rgba(220, 234, 242, 0.72) 48%, rgba(220, 234, 242, 0.34) 100%);
+  .treat-panel--mist .treat-scrim {
+    background: linear-gradient(105deg, rgba(14, 19, 32, 0.92) 0%, rgba(14, 19, 32, 0.66) 46%, rgba(14, 19, 32, 0.16) 100%);
   }
-  .treat-panel--navy .treat-scrim { background: rgba(19, 27, 23, 0.62); }
-  .treat-panel--navy.is-open .treat-scrim {
-    background: linear-gradient(125deg, rgba(19, 27, 23, 0.90) 0%, rgba(19, 27, 23, 0.64) 50%, rgba(19, 27, 23, 0.28) 100%);
+  .treat-panel--navy .treat-scrim {
+    background: linear-gradient(105deg, rgba(19, 27, 23, 0.92) 0%, rgba(19, 27, 23, 0.66) 46%, rgba(19, 27, 23, 0.16) 100%);
   }
 
   .treat-closed {
@@ -465,11 +486,103 @@
   .treat-btn--light .treat-btn__icon { background: #0D1B2E; color: #FAF8F4; }
   .treat-btn--light:hover .treat-btn__label { color: #FAF8F4; }
   .treat-btn--light:hover .treat-btn__icon { background: #FAF8F4; color: #0D1B2E; }
+
+  /* Kategori tonuna uyumlu CTA buton renkleri (Ana sayfa ile %100 uyumlu) */
+  .treat-panel--photo .treat-btn { background: #F6C86E; color: #19100B; }
+  .treat-panel--photo .treat-btn .treat-btn__icon { background: #19100B; color: #F6C86E; }
+  .treat-panel--photo .treat-btn .treat-btn__fill { background: #FAF8F4; }
+  .treat-panel--photo .treat-btn:hover .treat-btn__label { color: #19100B; }
+  .treat-panel--photo .treat-btn:hover .treat-btn__icon { background: #19100B; color: #FAF8F4; }
+
+  .treat-panel--stone .treat-btn { background: #93D2F2; color: #0A1924; }
+  .treat-panel--stone .treat-btn .treat-btn__icon { background: #0A1924; color: #93D2F2; }
+  .treat-panel--stone .treat-btn .treat-btn__fill { background: #FAF8F4; }
+  .treat-panel--stone .treat-btn:hover .treat-btn__label { color: #0A1924; }
+  .treat-panel--stone .treat-btn:hover .treat-btn__icon { background: #0A1924; color: #FAF8F4; }
+
+  .treat-panel--mist .treat-btn { background: #A5F3FC; color: #0E1320; }
+  .treat-panel--mist .treat-btn .treat-btn__icon { background: #0E1320; color: #A5F3FC; }
+  .treat-panel--mist .treat-btn .treat-btn__fill { background: #FAF8F4; }
+  .treat-panel--mist .treat-btn:hover .treat-btn__label { color: #0E1320; }
+  .treat-panel--mist .treat-btn:hover .treat-btn__icon { background: #0E1320; color: #FAF8F4; }
+
+  .treat-panel--navy .treat-btn { background: #E8D5B5; color: #131B17; }
+  .treat-panel--navy .treat-btn .treat-btn__icon { background: #131B17; color: #E8D5B5; }
+  .treat-panel--navy .treat-btn .treat-btn__fill { background: #FAF8F4; }
+  .treat-panel--navy .treat-btn:hover .treat-btn__label { color: #131B17; }
+  .treat-panel--navy .treat-btn:hover .treat-btn__icon { background: #131B17; color: #FAF8F4; }
+
   .treat-btn--dark { background: #0D1B2E; color: #FAF8F4; }
   .treat-btn--dark .treat-btn__fill { background: #2B6294; }
   .treat-btn--dark .treat-btn__icon { background: #FAF8F4; color: #0D1B2E; }
   .treat-btn--dark:hover .treat-btn__label { color: #FAF8F4; }
   .treat-btn--dark:hover .treat-btn__icon { background: var(--stage-accent); color: #0D1B2E; }
+
+  /* Otomatik Gezi Turu Kontrol Çubuğu (?tur=1) */
+  .gkm-gal-tour-hud {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 950;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px 9px 16px;
+    border-radius: 999px;
+    background: rgba(11, 20, 34, 0.90);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(223, 199, 147, 0.45);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.58);
+    color: #FAF8F4;
+    font-family: var(--font-hg-sans);
+    font-size: 12.5px;
+    max-width: calc(100vw - 28px);
+  }
+  .gkm-gal-tour-hud[hidden] { display: none !important; }
+  .gkm-gal-tour-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #DFC793;
+    box-shadow: 0 0 10px rgba(223, 199, 147, 0.9);
+    flex-shrink: 0;
+    animation: galTourPulse 1.6s ease-in-out infinite;
+  }
+  .gkm-gal-tour-hud.is-paused .gkm-gal-tour-dot { animation: none; opacity: 0.45; }
+  @keyframes galTourPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.55; }
+  }
+  .gkm-gal-tour-label {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gkm-gal-tour-btn {
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+  .gkm-gal-tour-btn:hover {
+    background: rgba(223, 199, 147, 0.22);
+    border-color: #DFC793;
+  }
+  .gkm-gal-tour-btn.exit {
+    background: transparent;
+    color: rgba(247, 245, 240, 0.72);
+    padding: 4px 9px;
+  }
 
   /* Mobile Vertical Accordion */
   .treat-mobile-list { display: none; flex-direction: column; gap: 12px; width: 100%; }
@@ -903,6 +1016,14 @@
 </main>
 <div class="gal-footer-blend" aria-hidden="true"></div>
 
+<div class="gkm-gal-tour-hud" id="gkmGalTourHud" hidden role="region" aria-label="Otomatik Özel Ürünler Turu">
+  <span class="gkm-gal-tour-dot" aria-hidden="true"></span>
+  <span class="gkm-gal-tour-label" id="gkmGalTourLabel">Otomatik Tur · Özel Ürünler</span>
+  <button type="button" class="gkm-gal-tour-btn" id="gkmGalTourToggleBtn" onclick="toggleGalleryTourPause()">Duraklat</button>
+  <a href="/koleksiyon.html?tur=1" class="gkm-gal-tour-btn" id="gkmGalTourRestartBtn" style="display:none;">Baştan Başla</a>
+  <button type="button" class="gkm-gal-tour-btn exit" onclick="stopGalleryTour(true)" aria-label="Turdan Çık">✕</button>
+</div>
+
 <!-- Lightbox -->
 <div class="lightbox" id="lightboxModal" onclick="if(event.target===this) closeLightbox()">
   <button type="button" class="lb-close" onclick="closeLightbox()" aria-label="Görseli Kapat">✕</button>
@@ -1143,6 +1264,12 @@ function setActiveTreatmentPanel(idx) {
     card.querySelector('.treat-mobile-trigger')?.setAttribute('aria-expanded', String(isOpen));
     card.querySelector('.treat-acc')?.classList.toggle('is-open', isOpen);
   });
+  // Aktif kutunun renk atmosferini arka plan aurora paletiyle senkronize et
+  if (_galViewMode === 'landing') {
+    const entries = Object.values(GAL_CATEGORY_SHOWCASES);
+    const activeSc = entries[_galActivePanelIdx];
+    if (activeSc?.aurora) applyAuroraPalette(activeSc.aurora);
+  }
 }
 
 function renderTreatmentsLanding() {
@@ -1157,8 +1284,6 @@ function renderTreatmentsLanding() {
       ${entries.map(([catKey, sc], idx) => {
         const isOpen = idx === _galActivePanelIdx;
         const vClass = `treat-panel--${sc.variant || 'stone'}`;
-        const isDarkSurface = sc.variant === 'photo' || sc.variant === 'navy';
-        const btnClass = isDarkSurface ? 'treat-btn--light' : 'treat-btn--dark';
         return `
           <div class="treat-slot ${isOpen ? 'is-open' : ''}">
             <div class="treat-panel ${vClass} ${isOpen ? 'is-open' : ''}" role="button" tabindex="0"
@@ -1173,23 +1298,17 @@ function renderTreatmentsLanding() {
                 <span class="treat-circle" aria-hidden="true">${plusSvg}</span>
               </div>
               <div class="treat-open">
-                ${!isDarkSurface ? `<span class="treat-watermark" aria-hidden="true">${esc(sc.chapter)}</span>` : ''}
                 <div><span class="treat-num">${esc(sc.chapter)}</span></div>
-                <div class="treat-open-main ${isDarkSurface ? 'treat-open-main--full' : ''}">
+                <div class="treat-open-main treat-open-main--full">
                   <div class="treat-open-copy">
                     <h3>${esc(sc.title)}</h3>
                     <p class="treat-open-desc">${esc(sc.shortDesc)}</p>
-                    <button type="button" class="treat-btn ${btnClass}" onclick="event.stopPropagation();openCategoryStage('${esc(catKey)}')">
+                    <button type="button" class="treat-btn treat-btn--light" onclick="event.stopPropagation();openCategoryStage('${esc(catKey)}')">
                       <span class="treat-btn__fill"></span>
                       <span class="treat-btn__label"><span data-t="Ürünleri Gör">Ürünleri Gör</span></span>
                       <span class="treat-btn__icon">${arrowSvg}</span>
                     </button>
                   </div>
-                  ${!isDarkSurface ? `
-                    <div class="treat-inset-frame">
-                      <img src="${esc(sc.img)}" alt="${esc(sc.title)} Görseli" loading="lazy">
-                    </div>
-                  ` : ''}
                 </div>
               </div>
             </div>
@@ -1204,11 +1323,9 @@ function renderTreatmentsLanding() {
       ${entries.map(([catKey, sc], idx) => {
         const isOpen = idx === _galActivePanelIdx;
         const vClass = `treat-panel--${sc.variant || 'stone'}`;
-        const isDarkSurface = sc.variant === 'photo' || sc.variant === 'navy';
-        const btnClass = isDarkSurface ? 'treat-btn--light' : 'treat-btn--dark';
         return `
           <div class="treat-mobile-card ${vClass} ${isOpen ? 'is-open' : ''}">
-            <img class="treat-img" src="${esc(sc.img)}" alt="${esc(sc.title)}" style="${isDarkSurface ? 'opacity:0.45;' : 'opacity:0.35;'}" loading="lazy"><div class="treat-scrim"></div>
+            <img class="treat-img" src="${esc(sc.img)}" alt="${esc(sc.title)}" style="opacity:0.42;" loading="lazy"><div class="treat-scrim"></div>
             <button type="button" class="treat-mobile-trigger" aria-expanded="${isOpen}" onclick="setActiveTreatmentPanel(${idx})">
               <span class="treat-num">${esc(sc.chapter)}</span>
               <span class="treat-mobile-trigger-title">${esc(sc.title)}</span>
@@ -1221,7 +1338,7 @@ function renderTreatmentsLanding() {
                     <img src="${esc(sc.img)}" alt="${esc(sc.title)}" loading="lazy">
                   </div>
                   <p class="treat-open-desc">${esc(sc.shortDesc)}</p>
-                  <button type="button" class="treat-btn ${btnClass}" style="align-self:flex-start;" onclick="openCategoryStage('${esc(catKey)}')">
+                  <button type="button" class="treat-btn treat-btn--light" style="align-self:flex-start;" onclick="openCategoryStage('${esc(catKey)}')">
                     <span class="treat-btn__fill"></span>
                     <span class="treat-btn__label"><span data-t="Ürünleri Gör">Ürünleri Gör</span></span>
                     <span class="treat-btn__icon">${arrowSvg}</span>
@@ -1384,6 +1501,7 @@ function renderCategoryShowcaseBands() {
 /* ── LIGHTBOX & QUOTE MODAL ── */
 
 function openLightbox(src, caption) {
+  pauseGalleryTour();
   const imgEl = document.getElementById('lbImg');
   if (imgEl) {
     imgEl.classList.remove('is-zoomed');
@@ -1413,6 +1531,7 @@ function selectGalQmChip(kind, btn) {
 }
 
 function openGalQuoteModal(itemName) {
+  pauseGalleryTour();
   _gqDims = 'Standart Ölçü';
   _gqColor = 'Görseldeki Tasarım';
   const prod = (_galProducts || []).find(p => p.title === itemName || (p.title && itemName.includes(p.title))) || null;
@@ -1515,13 +1634,176 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+/* ── OTOMATİK ÖZEL ÜRÜNLER AKIŞ TURU (?tur=1): Ekran yumuşakça aşağı kayar, kategoriler arası geçer ── */
+const _galTour = {
+  active: false,
+  paused: false,
+  completed: false,
+  catQueue: [],
+  catIdx: 0,
+  rafId: 0,
+  switchTimer: null,
+  lastTs: 0,
+  prevScrollBehavior: '',
+  listenersBound: false,
+};
+
+function updateGalleryTourHud() {
+  const hud = document.getElementById('gkmGalTourHud');
+  const label = document.getElementById('gkmGalTourLabel');
+  const toggleBtn = document.getElementById('gkmGalTourToggleBtn');
+  const restartBtn = document.getElementById('gkmGalTourRestartBtn');
+  if (!hud) return;
+  hud.hidden = !_galTour.active;
+  if (!_galTour.active) return;
+
+  hud.classList.toggle('is-paused', _galTour.paused || _galTour.completed);
+  if (toggleBtn) {
+    toggleBtn.style.display = _galTour.completed ? 'none' : '';
+    toggleBtn.textContent = _galTour.paused ? 'Devam Et' : 'Duraklat';
+  }
+  if (restartBtn) {
+    restartBtn.style.display = _galTour.completed ? '' : 'none';
+  }
+  const catName = _galTour.catQueue[_galTour.catIdx] || _galIndepFilter || 'Özel Ürünler';
+  if (label) {
+    if (_galTour.completed) {
+      label.textContent = 'Vitrin Turu Tamamlandı ✓';
+    } else if (_galTour.paused) {
+      label.textContent = `Tur Duraklatıldı · ${catName}`;
+    } else {
+      label.textContent = `Otomatik Tur · ${catName} (${_galTour.catIdx + 1}/${Math.max(1, _galTour.catQueue.length)})`;
+    }
+  }
+}
+
+function stopGalleryScrollLoop() {
+  if (_galTour.rafId) {
+    cancelAnimationFrame(_galTour.rafId);
+    _galTour.rafId = 0;
+  }
+  if (_galTour.switchTimer) {
+    clearTimeout(_galTour.switchTimer);
+    _galTour.switchTimer = null;
+  }
+  document.documentElement.style.scrollBehavior = _galTour.prevScrollBehavior || '';
+}
+
+function runGalleryAutoScrollLoop() {
+  stopGalleryScrollLoop();
+  if (!_galTour.active || _galTour.paused || _galTour.completed) return;
+
+  _galTour.prevScrollBehavior = document.documentElement.style.scrollBehavior;
+  document.documentElement.style.scrollBehavior = 'auto';
+  _galTour.lastTs = performance.now();
+  const PX_PER_SEC = 68;
+
+  const step = (now) => {
+    if (!_galTour.active || _galTour.paused || _galTour.completed) {
+      stopGalleryScrollLoop();
+      return;
+    }
+    const dt = Math.min(0.08, Math.max(0, (now - _galTour.lastTs) / 1000));
+    _galTour.lastTs = now;
+
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    if (window.scrollY < maxY - 4) {
+      window.scrollBy(0, PX_PER_SEC * dt);
+      _galTour.rafId = requestAnimationFrame(step);
+      return;
+    }
+
+    // Sayfanın altına ulaşıldı: kısa duraklama sonrası sıradaki kategoriye geç
+    stopGalleryScrollLoop();
+    _galTour.switchTimer = setTimeout(() => {
+      if (!_galTour.active || _galTour.paused) return;
+      if (_galTour.catIdx + 1 < _galTour.catQueue.length) {
+        _galTour.catIdx += 1;
+        openCategoryStage(_galTour.catQueue[_galTour.catIdx], false);
+        updateGalleryTourHud();
+        _galTour.switchTimer = setTimeout(runGalleryAutoScrollLoop, 1100);
+      } else {
+        _galTour.completed = true;
+        updateGalleryTourHud();
+      }
+    }, 1600);
+  };
+
+  _galTour.rafId = requestAnimationFrame(step);
+}
+
+function bindGalleryTourInterruptListeners() {
+  if (_galTour.listenersBound) return;
+  _galTour.listenersBound = true;
+  const onUserInteract = (ev) => {
+    if (!_galTour.active || _galTour.paused || _galTour.completed) return;
+    if (ev?.target?.closest?.('#gkmGalTourHud')) return;
+    pauseGalleryTour();
+  };
+  window.addEventListener('wheel', onUserInteract, { passive: true });
+  window.addEventListener('touchstart', onUserInteract, { passive: true });
+  window.addEventListener('pointerdown', onUserInteract, { passive: true });
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) {
+      onUserInteract(e);
+    }
+  });
+}
+
+function startGalleryAutoScrollTour() {
+  const allCats = Object.keys(GAL_CATEGORY_SHOWCASES);
+  const nonEmpty = allCats.filter((cat) => _galProducts.some((p) => matchIndepCategory(p.kategori, cat)));
+  _galTour.catQueue = nonEmpty.length ? nonEmpty : allCats;
+  _galTour.catIdx = 0;
+  _galTour.active = true;
+  _galTour.paused = false;
+  _galTour.completed = false;
+  bindGalleryTourInterruptListeners();
+  openCategoryStage(_galTour.catQueue[0], false);
+  updateGalleryTourHud();
+  _galTour.switchTimer = setTimeout(runGalleryAutoScrollLoop, 1100);
+}
+
+function pauseGalleryTour() {
+  if (!_galTour.active || _galTour.paused || _galTour.completed) return;
+  _galTour.paused = true;
+  stopGalleryScrollLoop();
+  updateGalleryTourHud();
+}
+
+function toggleGalleryTourPause() {
+  if (!_galTour.active || _galTour.completed) return;
+  if (_galTour.paused) {
+    _galTour.paused = false;
+    updateGalleryTourHud();
+    runGalleryAutoScrollLoop();
+  } else {
+    pauseGalleryTour();
+  }
+}
+
+function stopGalleryTour(cleanUrl = false) {
+  _galTour.active = false;
+  _galTour.paused = false;
+  _galTour.completed = false;
+  stopGalleryScrollLoop();
+  updateGalleryTourHud();
+  if (cleanUrl && window.history?.replaceState) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('tur');
+    window.history.replaceState({}, '', url.pathname + (url.search || '') + (url.hash || ''));
+  }
+}
+
 async function initGalleryPage() {
   const flowEl = document.getElementById('seckiPs4Canvas');
   if (flowEl && window.GKM_PS4_FLOW?.mount) {
     _ps4Handle = window.GKM_PS4_FLOW.mount(flowEl, { mode: 'silk' });
   }
 
-  const urlCat = new URLSearchParams(window.location.search).get('kategori') || '';
+  const params = new URLSearchParams(window.location.search);
+  const urlCat = params.get('kategori') || '';
+  const isGuidedTour = params.get('tur') === '1';
   let initialCat = null;
   if (/kahve/i.test(urlCat)) initialCat = 'Kahve Köşeleri';
   else if (/dolap/i.test(urlCat)) initialCat = 'Dolaplar';
@@ -1530,7 +1812,7 @@ async function initGalleryPage() {
 
   if (initialCat) {
     openCategoryStage(initialCat, false);
-  } else {
+  } else if (!isGuidedTour) {
     syncStageAtmosphere('landing', null);
     renderTreatmentsLanding();
   }
@@ -1568,7 +1850,9 @@ async function initGalleryPage() {
     _galProducts = [];
   }
 
-  if (_galViewMode === 'category') {
+  if (isGuidedTour) {
+    startGalleryAutoScrollTour();
+  } else if (_galViewMode === 'category') {
     renderCategoryShowcaseBands();
   } else {
     syncStageAtmosphere('landing', null);

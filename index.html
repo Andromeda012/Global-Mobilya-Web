@@ -50,7 +50,6 @@
 
 <link rel="stylesheet" href="css/luxury-atelier.css">
 <link rel="stylesheet" href="css/showroom-motion.css">
-<link rel="stylesheet" href="css/curated-tour.css">
 
 <style>
   :root {
@@ -1140,15 +1139,15 @@
       Kahve köşesi koleksiyonlarından modüler dolap sistemlerine, portmanto ve şifonyerlere kadar her parçayı mekânınızın oranlarına göre üretiyoruz.
     </p>
     <div class="hg-hero-cta-row hg-reveal" data-delay="320">
-      <button type="button" class="btn-hg-wipe" id="heroStartExploreBtn" onclick="window.GKM_CURATED_TOUR?.open?.()">
+      <a href="/koleksiyon.html?tur=1" class="btn-hg-wipe" id="heroStartExploreBtn">
         <span class="btn-hg-wipe-inner">
-          <span class="btn-hg-wipe-row main">Sergiyi Gez →</span>
-          <span class="btn-hg-wipe-row clone" aria-hidden="true">Sergiyi Gez →</span>
+          <span class="btn-hg-wipe-row main">Gezmeye Başla →</span>
+          <span class="btn-hg-wipe-row clone" aria-hidden="true">Gezmeye Başla →</span>
         </span>
-      </button>
+      </a>
     </div>
     <p class="hg-hero-curiosity hg-reveal" id="domHeroCuriosity" data-delay="380">
-      Önce ana koleksiyon serileri, ardından seçkin özel ürünler sahne sahne vitrinde.
+      Önce ana koleksiyon serileri, ardından seçkin özel ürünler otomatik akışla vitrinde.
     </p>
   </div>
 
@@ -1829,7 +1828,7 @@
           </div>
           <div class="craft-pillar hg-reveal" data-delay="340">
             <h4>Doğrudan Üretici Güvencesi</h4>
-            <p>Aracısız, İstanbul Bağcılar atölyemizden şeffaf fiyat ve montaj koordinasyonu.</p>
+            <p>Aracısız, İstanbul Bağcılar atölyemizden doğrudan üretici desteği ve montaj koordinasyonu.</p>
           </div>
         </div>
       </div>
@@ -1860,6 +1859,54 @@
     </div>
   </div>
 </section>
+
+<!-- ── 5B-VIDEO. ATÖLYE TANITIM VİDEOSU (SAYISAL VERİLERİN HEMEN ALTINDA — MODÜL 1 KONTROLLÜ) ── -->
+<style>
+  .home-video-band {
+    background: linear-gradient(180deg, #0E1D31 0%, #132742 52%, #FAF8F4 100%);
+    padding: clamp(56px, 6.5vw, 88px) 0 clamp(64px, 7vw, 96px);
+    position: relative;
+    overflow: hidden;
+  }
+  .home-video-head {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 32px;
+  }
+  .home-video-head .section-kicker {
+    color: #DFC793;
+  }
+  .home-video-head .section-heading {
+    color: #FAF8F4;
+    margin: 10px 0 12px;
+  }
+  .home-video-head .section-lead {
+    color: rgba(247, 245, 240, 0.78);
+    margin: 0 auto;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .home-video-frame {
+    max-width: 1060px;
+    margin: 0 auto;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid rgba(223, 199, 147, 0.34);
+    background: #08111E;
+    box-shadow: 0 32px 80px -20px rgba(6, 14, 26, 0.72);
+    aspect-ratio: 16 / 9;
+    position: relative;
+  }
+  .home-video-frame video,
+  .home-video-frame iframe {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border: 0;
+    object-fit: cover;
+  }
+</style>
+<section class="home-video-band" id="homeCmsVideoBand" style="display:none;" aria-label="Atölye Tanıtım Videosu"></section>
 
 <!-- ── 5C. ÇALIŞMA VE ZANAAT İLKELERİMİZ (MILES RADIAL ORBIT ANIMATION) ── -->
 <section class="band-linen" id="ilkelerimiz">
@@ -2073,7 +2120,6 @@
 <script src="js/genel.js"></script>
 <script src="js/footer.js"></script>
 <script src="js/showroom-motion.js"></script>
-<script src="js/curated-tour.js" defer></script>
 
 <script>
 const CATEGORY_LIST = [
@@ -2564,19 +2610,53 @@ async function syncHomeWithDatabaseSafe() {
       }
     }
 
-    const vidSrc = norm(a.video?.video_url || a.video?.harici_url || '');
-    const existingVidBand = document.getElementById('homeCmsVideoBand');
-    if (a.video?.aktif && vidSrc) {
-      const anchorSec = document.getElementById('atolye') || document.querySelector('main > section');
-      const vidBand = existingVidBand || document.createElement('section');
-      vidBand.id = 'homeCmsVideoBand';
-      vidBand.className = 'band band-cream';
-      vidBand.innerHTML = `<div class="hg-container" style="max-width:1100px;margin:0 auto;"><div class="section-kicker" style="text-align:center;">Atölye Tanıtım Filmi</div><h2 class="section-heading" style="text-align:center;margin:8px 0 12px;">${esc(a.video.baslik || 'Üretim & Atölye Hikayemiz')}</h2><p class="section-lead" style="text-align:center;margin:0 auto 28px;max-width:680px;">${esc(a.video.aciklama || '')}</p><div style="border-radius:18px;overflow:hidden;border:1px solid var(--border);background:#120E0B;box-shadow:0 24px 60px rgba(0,0,0,0.16);"><video src="${esc(vidSrc)}" controls playsinline ${a.video.otomatik_oynat ? 'autoplay muted loop' : ''} style="width:100%;max-height:540px;display:block;object-fit:cover;"></video></div></div>`;
-      if (!existingVidBand && anchorSec && anchorSec.parentNode) {
-        anchorSec.parentNode.insertBefore(vidBand, anchorSec.nextSibling);
-      }
-    } else if (existingVidBand) {
-      existingVidBand.remove();
+    const rawVidUrl = String(a.video?.video_url || a.video?.harici_url || '').trim();
+    const vidSrc = norm(rawVidUrl);
+    const vidBand = document.getElementById('homeCmsVideoBand');
+    const buildEmbedUrl = (urlStr) => {
+      try {
+        const u = new URL(urlStr, window.location.origin);
+        const host = u.hostname.replace(/^www\./, '').toLowerCase();
+        if (host === 'youtu.be') {
+          const id = u.pathname.replace(/^\/+/, '').split('/')[0];
+          return id ? `https://www.youtube.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1` : '';
+        }
+        if (host.endsWith('youtube.com')) {
+          let id = u.searchParams.get('v') || '';
+          if (!id && u.pathname.startsWith('/shorts/')) id = u.pathname.split('/')[2] || '';
+          if (!id && u.pathname.startsWith('/embed/')) id = u.pathname.split('/')[2] || '';
+          return id ? `https://www.youtube.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1` : '';
+        }
+        if (host.endsWith('vimeo.com')) {
+          const parts = u.pathname.split('/').filter(Boolean);
+          const id = parts[parts.length - 1];
+          return id && /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : '';
+        }
+      } catch (_) {}
+      return '';
+    };
+    const isSafeMediaSrc = (u) => /^(https?:\/\/|\/|resim\/)/i.test(String(u || '').trim());
+
+    if (vidBand && a.video?.aktif && vidSrc && isSafeMediaSrc(vidSrc)) {
+      const embedUrl = buildEmbedUrl(vidSrc);
+      const autoplayAttrs = a.video.otomatik_oynat ? 'autoplay muted loop' : '';
+      const playerHtml = embedUrl
+        ? `<iframe src="${esc(embedUrl)}" title="${esc(a.video.baslik || 'Atölye Tanıtım Filmi')}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+        : `<video src="${esc(vidSrc)}" controls playsinline preload="metadata" ${autoplayAttrs}></video>`;
+      vidBand.innerHTML = `
+        <div class="hg-wrap">
+          <div class="home-video-head">
+            <div class="section-kicker">${esc(a.video.etiket || 'Atölye Tanıtım Filmi')}</div>
+            <h2 class="section-heading">${esc(a.video.baslik || 'Üretim & Atölye Hikayemiz')}</h2>
+            ${a.video.aciklama ? `<p class="section-lead">${esc(a.video.aciklama)}</p>` : ''}
+          </div>
+          <div class="home-video-frame">${playerHtml}</div>
+        </div>
+      `;
+      vidBand.style.display = 'block';
+    } else if (vidBand) {
+      vidBand.style.display = 'none';
+      vidBand.innerHTML = '';
     }
 
     window.GKM_MOTION?.initAll();
