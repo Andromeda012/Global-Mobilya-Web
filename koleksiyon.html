@@ -1358,7 +1358,58 @@
     transition: width 0.1s linear;
   }
 
-  /* Vitrin Turu Açılış & Bölüm Geçiş Karartı Perdesi (2.5sn giriş / 1.2sn geçiş) */
+  .gkm-tour-top-exit {
+    position: fixed;
+    top: clamp(16px, 2.4vh, 24px);
+    right: clamp(16px, 2.6vw, 30px);
+    z-index: 9920;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: rgba(11, 20, 34, 0.90);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(223, 199, 147, 0.62);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    color: #FAF8F4;
+    font-family: var(--font-hg-sans);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+  }
+  .gkm-tour-top-exit[hidden] { display: none !important; }
+  .gkm-tour-top-exit:hover {
+    background: rgba(223, 199, 147, 0.22);
+    border-color: #DFC793;
+    transform: translateY(-1px);
+  }
+  .gkm-tour-top-exit span {
+    color: #DFC793;
+    font-size: 13px;
+    line-height: 1;
+  }
+  @media (max-width: 1540px) {
+    body.gkm-tour-mode .cam-top-nav {
+      padding-right: 148px;
+    }
+  }
+  @media (max-width: 640px) {
+    body.gkm-tour-mode .cam-top-nav {
+      padding-right: 124px;
+    }
+    .gkm-tour-top-exit {
+      top: 10px;
+      right: 12px;
+      padding: 7px 13px;
+      font-size: 11px;
+    }
+  }
+
+  /* Vitrin Turu Açılış & Bölüm Geçiş Karartı Perdesi */
   .gkm-tour-curtain {
     position: fixed;
     inset: 0;
@@ -1372,6 +1423,8 @@
     padding: 28px;
     opacity: 0;
     pointer-events: none;
+    will-change: opacity;
+    transform: translateZ(0);
     transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .gkm-tour-curtain.is-visible {
@@ -1390,8 +1443,9 @@
     color: rgba(223, 199, 147, 0.88);
     margin-bottom: 14px;
     opacity: 0;
-    transform: translateY(12px);
-    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.12s, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+    transform: translate3d(0, 10px, 0);
+    backface-visibility: hidden;
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
   }
   .gkm-tour-curtain-title {
     font-family: var(--font-hg-serif);
@@ -1400,12 +1454,11 @@
     line-height: 1.08;
     color: #FAF8F4;
     margin: 0;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.015em;
     opacity: 0;
-    filter: blur(8px);
-    clip-path: inset(-12% 100% -14% -4%);
-    transform: translateY(14px) scale(0.985);
-    transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.24s, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.24s, filter 0.95s ease 0.24s, clip-path 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.24s, letter-spacing 1.4s ease 0.24s;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+    backface-visibility: hidden;
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.22s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.22s;
   }
   .gkm-tour-curtain-title em {
     font-style: italic;
@@ -1416,7 +1469,7 @@
     height: 1px;
     background: linear-gradient(90deg, transparent, #DFC793, transparent);
     margin: 20px auto 16px;
-    transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.44s;
+    transition: width 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.38s;
   }
   .gkm-tour-curtain-sub {
     font-family: var(--font-hg-sans);
@@ -1426,65 +1479,71 @@
     line-height: 1.55;
     margin: 0;
     opacity: 0;
-    transform: translateY(10px);
-    transition: opacity 0.85s ease 0.66s, transform 0.85s ease 0.66s;
+    transform: translate3d(0, 8px, 0);
+    backface-visibility: hidden;
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.52s, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.52s;
   }
   .gkm-tour-curtain.is-revealed .gkm-tour-curtain-eyebrow,
   .gkm-tour-curtain.is-revealed .gkm-tour-curtain-sub {
     opacity: 1;
-    transform: none;
+    transform: translate3d(0, 0, 0);
   }
   .gkm-tour-curtain.is-revealed .gkm-tour-curtain-title {
     opacity: 1;
-    filter: blur(0);
-    clip-path: inset(-12% -4% -14% -4%);
-    transform: none;
-    letter-spacing: 0.01em;
+    transform: translate3d(0, 0, 0) scale(1);
   }
   .gkm-tour-curtain.is-revealed .gkm-tour-curtain-line {
     width: min(180px, 44vw);
   }
 
-  /* Tur Sırasında Kamera Geri Gelme (Zoom-Out) + Yavaş & Kesintisiz Yazı/Görsel Giriş Animasyonları */
+  /* Tur Sırasında Kamera Geri Gelme (Zoom-Out) + Saf GPU 60fps Akıcı Yazı/Görsel Animasyonları */
   @keyframes gkmTourCameraPullback {
-    from { transform: scale(1.075); }
-    to   { transform: scale(1); }
+    from { transform: scale3d(1.075, 1.075, 1); }
+    to   { transform: scale3d(1, 1, 1); }
   }
   @keyframes gkmTourTextSlowWrite {
-    from { opacity: 0; transform: translateY(14px); filter: blur(5px); clip-path: inset(0 18% 0 0); }
-    to   { opacity: 1; transform: translateY(0); filter: blur(0); clip-path: inset(0 0 0 0); }
+    from { opacity: 0; transform: translate3d(0, 14px, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
   }
   @keyframes gkmTourTextSlowRise {
-    from { opacity: 0; transform: translateY(16px); filter: blur(4px); }
-    to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+    from { opacity: 0; transform: translate3d(0, 12px, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
   }
   /* Ön hazırlık durumu: Karartı/iniş bitene kadar metinler gizli, görsel scale(1.075) hazır -> SIFIR çift yüklenme! */
   .cam-col-slide.is-tour-prehide .scase-master-photo {
-    transform: scale(1.075);
+    transform: scale3d(1.075, 1.075, 1);
   }
   .cam-col-slide.is-tour-prehide .stage-chapter,
   .cam-col-slide.is-tour-prehide .stage-title,
   .cam-col-slide.is-tour-prehide .stage-story,
   .cam-col-slide.is-tour-prehide .stage-actions {
     opacity: 0;
-    transform: translateY(14px);
-    filter: blur(4px);
+    transform: translate3d(0, 14px, 0);
   }
   .cam-col-slide.is-tour-cinema .scase-master-photo {
     animation: gkmTourCameraPullback 8.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     will-change: transform;
+    backface-visibility: hidden;
   }
   .cam-col-slide.is-tour-cinema .stage-chapter {
-    animation: gkmTourTextSlowRise 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+    animation: gkmTourTextSlowRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
   }
   .cam-col-slide.is-tour-cinema .stage-title {
-    animation: gkmTourTextSlowWrite 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both;
+    animation: gkmTourTextSlowWrite 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
   }
   .cam-col-slide.is-tour-cinema .stage-story {
-    animation: gkmTourTextSlowRise 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.88s both;
+    animation: gkmTourTextSlowRise 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.68s both;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
   }
   .cam-col-slide.is-tour-cinema .stage-actions {
-    animation: gkmTourTextSlowRise 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1.32s both;
+    animation: gkmTourTextSlowRise 1.05s cubic-bezier(0.22, 1, 0.36, 1) 1.02s both;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
   }
 
   @media (max-height: 860px) and (min-width: 641px) {
@@ -1663,11 +1722,13 @@
   }
 </script>
 
+<button type="button" class="gkm-tour-top-exit" id="gkmTourTopExitBtn" hidden onclick="stopGuidedTour(true)" aria-label="Sergiden Çık"><span>✕</span> Sergiden Çık</button>
+
 <div class="gkm-tour-hud" id="gkmGuidedTourHud" hidden role="region" aria-label="Otomatik Gezi Turu">
   <span class="gkm-tour-dot" aria-hidden="true"></span>
   <span class="gkm-tour-status" id="gkmTourStatusText">Otomatik Tur</span>
   <button type="button" class="gkm-tour-btn" id="gkmTourToggleBtn" onclick="toggleGuidedTourPause()">Duraklat</button>
-  <button type="button" class="gkm-tour-btn exit" onclick="stopGuidedTour(true)" aria-label="Turdan Çık">✕</button>
+  <button type="button" class="gkm-tour-btn exit" onclick="stopGuidedTour(true)" aria-label="Turdan Çık">Çıkış</button>
   <div class="gkm-tour-bar"><div class="gkm-tour-bar-fill" id="gkmTourBarFill"></div></div>
 </div>
 
@@ -1931,10 +1992,12 @@ function bindGuidedTourInterruptListeners() {
   if (_guidedTour.listenersBound) return;
   _guidedTour.listenersBound = true;
   document.addEventListener('click', (e) => {
-    if (!_guidedTour.active || _guidedTour.paused) return;
+    if (!_guidedTour.active) return;
     const t = e.target;
-    if (t && t.closest && t.closest('#gkmGuidedTourHud, #quoteModal, #col3dModal, #colLightbox')) return;
-    pauseGuidedTour();
+    if (t && t.closest && t.closest('#gkmTourTopExitBtn, #gkmGuidedTourHud, .col-index-nav, .cam-side-arrow, .cam-top-nav, .cam-series-chip, .scase-hotspot-zone, .scase-dock-pill, #quoteModal, #col3dModal, #colLightbox, a[href], button, input, textarea, select')) {
+      return;
+    }
+    toggleGuidedTourPause();
   }, { capture: true });
 }
 
@@ -1995,7 +2058,7 @@ function showTourCurtain({ eyebrow = 'GLOBAL MOBİLYA · VİTRİN TURU', titleHt
         const res = _guidedTour.curtainResolve;
         _guidedTour.curtainResolve = null;
         if (res) res();
-      }, 620);
+      }, 680);
     }, holdMs);
   });
 }
@@ -2047,9 +2110,12 @@ function getNonEmptyTourCategories() {
 
 function updateGuidedTourHud() {
   const hud = document.getElementById('gkmGuidedTourHud');
+  const topExitBtn = document.getElementById('gkmTourTopExitBtn');
   const statusEl = document.getElementById('gkmTourStatusText');
   const toggleBtn = document.getElementById('gkmTourToggleBtn');
   const fillEl = document.getElementById('gkmTourBarFill');
+  if (topExitBtn) topExitBtn.hidden = !_guidedTour.active;
+  document.body.classList.toggle('gkm-tour-mode', Boolean(_guidedTour.active));
   if (!hud) return;
   hud.hidden = !_guidedTour.active;
   if (!_guidedTour.active) return;
@@ -2062,7 +2128,7 @@ function updateGuidedTourHud() {
   const totalInCat = Math.max(1, _visibleList.length);
   if (statusEl) {
     statusEl.textContent = _guidedTour.paused
-      ? `Tur Duraklatıldı · ${shortCat}`
+      ? `Duraklatıldı · Devam için tıklayın`
       : `Otomatik Tur · ${shortCat} (${curSlide}/${totalInCat})`;
   }
   if (_guidedTour.paused && fillEl) {
@@ -2306,8 +2372,10 @@ function setTransitionLock(locked) {
  * Dikey Gökyüzü ve Bulut Asansörü (0.0s yükseliş -> bulut denizi -> 1.38s veri değişimi + iniş)
  */
 function flyCameraToSlide(targetIdx, instant = false, opts = {}) {
-  if (!opts?.fromTour && _guidedTour.active && !_guidedTour.paused) {
-    pauseGuidedTour();
+  const isTourActiveUnpaused = Boolean(_guidedTour.active && !_guidedTour.paused);
+  const preserveTourFlow = Boolean(opts?.fromTour || isTourActiveUnpaused);
+  if (isTourActiveUnpaused && !instant) {
+    clearGuidedTourTimers();
   }
   if (_isTransitioning && !instant) return;
 
@@ -2357,8 +2425,10 @@ function flyCameraToSlide(targetIdx, instant = false, opts = {}) {
 
   if (instant || !prevEl || !window.GKM_SKY_ELEVATOR) {
     commitSlideVisuals(clamped, true);
-    if (opts?.fromTour && !opts?.skipSchedule && _guidedTour.active && !_guidedTour.paused) {
+    if (preserveTourFlow && !opts?.skipSchedule && _guidedTour.active && !_guidedTour.paused) {
       scheduleNextGuidedTourStep();
+    } else if (_guidedTour.active) {
+      updateGuidedTourHud();
     }
     return;
   }
@@ -2396,7 +2466,7 @@ function flyCameraToSlide(targetIdx, instant = false, opts = {}) {
     onSwapContent() {
       // Yükselişle birebir aynı hız ve ivme profiliyle (-100vh -> 0vh, 850ms) dimdik iniş
       commitSlideVisuals(clamped, false);
-      if (opts?.fromTour && _guidedTour.active && !_guidedTour.paused) {
+      if (preserveTourFlow && _guidedTour.active && !_guidedTour.paused) {
         prehideTourSlide(clamped);
       }
       nextEl.classList.add('is-current', 'is-transitioning');
@@ -2442,9 +2512,11 @@ function flyCameraToSlide(targetIdx, instant = false, opts = {}) {
       });
       setTransitionLock(false);
       syncAllStageWidths();
-      if (opts?.fromTour && _guidedTour.active && !_guidedTour.paused) {
+      if (preserveTourFlow && _guidedTour.active && !_guidedTour.paused) {
         triggerTourSlideCinema(clamped);
-        scheduleNextGuidedTourStep();
+        if (!opts?.skipSchedule) scheduleNextGuidedTourStep();
+      } else if (_guidedTour.active) {
+        updateGuidedTourHud();
       }
     },
   });
@@ -2452,9 +2524,11 @@ function flyCameraToSlide(targetIdx, instant = false, opts = {}) {
   if (!started) {
     commitSlideVisuals(clamped, true);
     setTransitionLock(false);
-    if (opts?.fromTour && _guidedTour.active && !_guidedTour.paused) {
+    if (preserveTourFlow && _guidedTour.active && !_guidedTour.paused) {
       triggerTourSlideCinema(clamped);
-      scheduleNextGuidedTourStep();
+      if (!opts?.skipSchedule) scheduleNextGuidedTourStep();
+    } else if (_guidedTour.active) {
+      updateGuidedTourHud();
     }
   }
 }
@@ -2463,9 +2537,6 @@ window.glideToSlide = flyCameraToSlide;
 
 function selectCategory(cat, initialSlideIdx = 0, opts = {}) {
   if (_isTransitioning) return;
-  if (!opts?.fromTour && _guidedTour.active && !_guidedTour.paused) {
-    pauseGuidedTour();
-  }
   const normalized = window.GKM_SUPABASE?.normalizeCollectionCategory
     ? window.GKM_SUPABASE.normalizeCollectionCategory(cat, '')
     : cat;
