@@ -1139,7 +1139,7 @@
       Kahve köşesi koleksiyonlarından modüler dolap sistemlerine, portmanto ve şifonyerlere kadar her parçayı mekânınızın oranlarına göre üretiyoruz.
     </p>
     <div class="hg-hero-cta-row hg-reveal" data-delay="320">
-      <a href="/koleksiyon.html?tur=1" class="btn-hg-wipe" id="heroStartExploreBtn">
+      <a href="/koleksiyon.html?tur=1" class="btn-hg-wipe" id="heroStartExploreBtn" onclick="return launchGuidedTourTransition(event, this.href)">
         <span class="btn-hg-wipe-inner">
           <span class="btn-hg-wipe-row main">Gezmeye Başla →</span>
           <span class="btn-hg-wipe-row clone" aria-hidden="true">Gezmeye Başla →</span>
@@ -2132,6 +2132,20 @@ let _liveCollections = [];
 let _selectedHomeCategory = 'ALL';
 let _heroIdx = 0;
 let _heroTimer = 0;
+
+function launchGuidedTourTransition(ev, href) {
+  if (ev && (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey)) return true;
+  if (ev) ev.preventDefault();
+  const target = href || '/koleksiyon.html?tur=1';
+  if (document.getElementById('gkmLaunchCurtain')) return false;
+  const curtain = document.createElement('div');
+  curtain.id = 'gkmLaunchCurtain';
+  curtain.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#050A12;opacity:0;transition:opacity 0.42s cubic-bezier(0.22,1,0.36,1);pointer-events:all;';
+  document.body.appendChild(curtain);
+  requestAnimationFrame(() => { curtain.style.opacity = '1'; });
+  setTimeout(() => { window.location.href = target; }, 420);
+  return false;
+}
 
 function goHeroSlide(idx) {
   const bgs = document.querySelectorAll('#heroStage .hg-hero-bg');

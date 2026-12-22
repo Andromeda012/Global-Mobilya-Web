@@ -606,6 +606,17 @@ footer {
       gqModal.classList.add('open');
     };
     window.GKM_OPEN_GLOBAL_QUOTE = openGlobalQuote;
+    document.getElementById('gkmTourFabBtn')?.addEventListener('click', (ev) => {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      ev.preventDefault();
+      if (document.getElementById('gkmLaunchCurtain')) return;
+      const curtain = document.createElement('div');
+      curtain.id = 'gkmLaunchCurtain';
+      curtain.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#050A12;opacity:0;transition:opacity 0.42s cubic-bezier(0.22,1,0.36,1);pointer-events:all;';
+      document.body.appendChild(curtain);
+      requestAnimationFrame(() => { curtain.style.opacity = '1'; });
+      setTimeout(() => { window.location.href = '/koleksiyon.html?tur=1'; }, 420);
+    });
     document.getElementById('gkmQuoteFabBtn')?.addEventListener('click', () => openGlobalQuote());
     document.getElementById('gkmGqClose')?.addEventListener('click', () => gqModal?.classList.remove('open'));
     gqModal?.addEventListener('click', (e) => { if (e.target === gqModal) gqModal.classList.remove('open'); });
