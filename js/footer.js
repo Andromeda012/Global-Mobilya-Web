@@ -22,7 +22,7 @@
   <div class="footer-grid">
     <div class="footer-brand">
       <div class="f-logo-wrap">
-        <img src="/resim/logo.png" alt="Global Mobilya" style="height:76px;width:auto;background:#FFFFFF;padding:8px 12px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);">
+        <img src="/resim/logo.png" alt="Global Mobilya Logo" nopin="nopin" loading="lazy" decoding="async" style="height:76px;width:auto;background:#FFFFFF;padding:8px 12px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.25);">
       </div>
       <div class="f-brand-name">Global Mobilya</div>
       <p>Yüksek işçilik standartları, E1 sertifikalı ahşap gövdeler ve modern mimari tasarım anlayışıyla mekanlarınıza zamansız estetik katıyoruz.</p>
@@ -69,7 +69,7 @@
     </div>
   </div>
   <div class="footer-bottom">
-    <p>© 2026 Global Mobilya — Tüm hakları saklıdır. | <a href="/kvkk-ve-gizlilik" style="color:#DFC793;text-decoration:none;font-weight:600;">KVKK ve Gizlilik</a></p>
+    <p>© 2026 Global Mobilya — Tüm hakları saklıdır. | <a href="/kvkk-ve-gizlilik" style="color:#DFC793;text-decoration:none;font-weight:600;">KVKK ve Gizlilik</a> | <button type="button" onclick="window.GKM_CONSENT?.openPreferences?.()" style="background:none;border:none;padding:0;color:#DFC793;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;">🍪 Çerez Tercihleri</button></p>
     <div class="f-craft-note">İstanbul Fabrika İmalatı • %100 Yerli & Doğa Dostu Üretim</div>
     <div class="socials" style="display:none"></div>
   </div>

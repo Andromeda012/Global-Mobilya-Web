@@ -135,7 +135,139 @@
       _turnstileSiteKey = key;
       mountAllTurnstiles(document);
     }
+    const mkt = payload?.marketing || payload?.cms?.genel?.pazarlama;
+    if (mkt && typeof mkt === 'object') {
+      window.GKM_MARKETING_CONFIG = mkt;
+      if (typeof window.GKM_CONSENT?.refreshMarketingConfig === 'function') {
+        window.GKM_CONSENT.refreshMarketingConfig(mkt);
+      } else {
+        window.dispatchEvent(new CustomEvent('gkm:cms-marketing-ready', { detail: mkt }));
+      }
+      if (mkt.pinterest_domain_verify && typeof window.GKM_SEO?.setMeta === 'function') {
+        window.GKM_SEO.setMeta('name', 'p:domain_verify', String(mkt.pinterest_domain_verify).trim());
+      }
+    }
   }
+
+  // Google Görsel Arama, Schema.org Yapısal Veri & Pinterest Rich Pin Yöneticisi
+  const SITE_PUBLIC_ORIGIN = 'https://globalkapakmobilya.com';
+  const ANGLE_LABELS_TR = [
+    'Ön Görünüm',
+    'Mekân Yerleşim Açısı',
+    'Yan Perspektif',
+    'Detay & Yüzey Dokusu',
+    'İç Tasarım & İşçilik'
+  ];
+
+  function toAbsolutePublicUrl(rawUrl) {
+    const raw = normalizeMediaUrl(rawUrl, '');
+    if (!raw) return `${SITE_PUBLIC_ORIGIN}/resim/showroom/warm_atelier.jpg`;
+    if (/^https?:\/\//i.test(raw)) return raw;
+    return `${SITE_PUBLIC_ORIGIN}/${raw.replace(/^\/+/, '')}`;
+  }
+
+  function setHeadMeta(attrName, attrVal, content) {
+    if (typeof document === 'undefined' || !content) return;
+    let el = document.head.querySelector(`meta[${attrName}="${attrVal}"]`);
+    if (!el) {
+      el = document.createElement('meta');
+      el.setAttribute(attrName, attrVal);
+      document.head.appendChild(el);
+    }
+    el.setAttribute('content', String(content));
+  }
+
+  function buildImageAlt({ title = 'Özel Üretim Mobilya', category = '', role = '', dimensions = '', index = 0 } = {}) {
+    const cleanTitle = String(title || 'Özel Üretim Mobilya').trim();
+    const parts = [cleanTitle];
+    if (role && !cleanTitle.toLowerCase().includes(role.toLowerCase())) parts.push(role);
+    if (dimensions && !/\b1\b/.test(dimensions)) parts.push(`(${dimensions})`);
+    const catClean = String(category || '').trim();
+    const angle = Number(index) > 0 ? (ANGLE_LABELS_TR[Number(index)] || `Görünüm ${Number(index) + 1}`) : '';
+    const suffix = [catClean, angle, 'Global Mobilya'].filter(Boolean).join(' · ');
+    return `${parts.join(' ')} — ${suffix}`;
+  }
+
+  function applyPageSeo({
+    title,
+    description,
+    canonicalUrl,
+    imageUrl,
+    imageAlt,
+    ogType = 'website',
+    jsonLd = null
+  } = {}) {
+    if (typeof document === 'undefined') return;
+    if (title) {
+      document.title = title;
+      setHeadMeta('property', 'og:title', title);
+      setHeadMeta('name', 'twitter:title', title);
+    }
+    if (description) {
+      setHeadMeta('name', 'description', description);
+      setHeadMeta('property', 'og:description', description);
+      setHeadMeta('name', 'twitter:description', description);
+    }
+    if (canonicalUrl) {
+      let can = document.head.querySelector('link[rel="canonical"]');
+      if (!can) {
+        can = document.createElement('link');
+        can.setAttribute('rel', 'canonical');
+        document.head.appendChild(can);
+      }
+      can.setAttribute('href', canonicalUrl);
+      setHeadMeta('property', 'og:url', canonicalUrl);
+    }
+    if (imageUrl) {
+      const absImg = toAbsolutePublicUrl(imageUrl);
+      setHeadMeta('property', 'og:image', absImg);
+      setHeadMeta('name', 'twitter:image', absImg);
+    }
+    if (imageAlt) {
+      setHeadMeta('property', 'og:image:alt', imageAlt);
+    }
+    setHeadMeta('property', 'og:type', ogType);
+    setHeadMeta('property', 'og:locale', 'tr_TR');
+    setHeadMeta('property', 'og:site_name', 'Global Mobilya');
+    setHeadMeta('name', 'twitter:card', 'summary_large_image');
+    setHeadMeta('name', 'robots', 'index, follow, max-image-preview:large');
+    if (ogType === 'product') {
+      setHeadMeta('name', 'pinterest-rich-pin', 'true');
+      setHeadMeta('property', 'product:brand', 'Global Mobilya');
+      setHeadMeta('property', 'product:availability', 'in stock');
+      setHeadMeta('property', 'product:condition', 'new');
+    }
+
+    if (jsonLd) {
+      let ldEl = document.getElementById('gkmDynamicJsonLd');
+      if (!ldEl) {
+        ldEl = document.createElement('script');
+        ldEl.id = 'gkmDynamicJsonLd';
+        ldEl.type = 'application/ld+json';
+        document.head.appendChild(ldEl);
+      }
+      ldEl.textContent = JSON.stringify(jsonLd);
+    }
+  }
+
+  function openPinterestSave({ url, media, description } = {}) {
+    const targetUrl = url || window.location.href;
+    const mediaAbs = toAbsolutePublicUrl(media);
+    const descClean = String(description || document.title || 'Global Mobilya Özel Tasarım').trim();
+    const pinHref = `https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent(targetUrl)}&media=${encodeURIComponent(mediaAbs)}&description=${encodeURIComponent(descClean)}`;
+    try {
+      window.NOVA_TELEMETRY?.trackEvent?.('pinterest_pin_clicked', { url: targetUrl, media: mediaAbs });
+    } catch (_) {}
+    window.open(pinHref, '_blank', 'noopener,noreferrer,width=780,height=640');
+  }
+
+  window.GKM_SEO = {
+    setMeta: setHeadMeta,
+    buildImageAlt,
+    toAbsolutePublicUrl,
+    applyPageSeo,
+    openPinterestSave
+  };
 
   function ensureTurnstileScriptLoaded() {
     if (typeof window === 'undefined' || !_turnstileSiteKey) return Promise.resolve(null);

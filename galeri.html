@@ -5,7 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Özel Ürünler Seçkisi | Global Mobilya</title>
 <meta name="description" content="Global Mobilya Özel Ürünler Seçkisi: Bağımsız kahve köşeleri, dolaplar, portmantolar ve şifonyerler.">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://globalkapakmobilya.com/galeri.html">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:site_name" content="Global Mobilya">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Özel Ürünler Seçkisi | Global Mobilya">
+<meta property="og:description" content="Bağımsız kahve köşeleri, modüler dolaplar, antre portmantolar ve şifonyer tasarımları.">
+<meta property="og:url" content="https://globalkapakmobilya.com/galeri.html">
+<meta property="og:image" content="https://globalkapakmobilya.com/resim/showroom/secki_ana_vitrin.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="pinterest-rich-pin" content="true">
 <link rel="icon" type="image/png" href="resim/logo.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1347,8 +1358,8 @@
 
 <!-- ── KOLEKSİYONLAR İLE AYNI BULANIK FOTOĞRAF + AURORA + PS4 AKIŞ ARKA PLANI ── -->
 <div id="seckiCanvas" aria-hidden="true">
-  <img id="ambientBgImgA" class="ambient-photo-layer active" src="resim/showroom/secki_ana_vitrin.jpg" alt="">
-  <img id="ambientBgImgB" class="ambient-photo-layer" src="resim/showroom/secki_ana_vitrin.jpg" alt="">
+  <img id="ambientBgImgA" class="ambient-photo-layer active" src="resim/showroom/secki_ana_vitrin.jpg" alt="" nopin="nopin">
+  <img id="ambientBgImgB" class="ambient-photo-layer" src="resim/showroom/secki_ana_vitrin.jpg" alt="" nopin="nopin">
   <div class="ambient-tint-wash"></div>
   <div class="chroma-orb chroma-orb-1"></div>
   <div class="chroma-orb chroma-orb-2"></div>
@@ -1450,7 +1461,7 @@
       <h3 id="gqTitle" style="font-family:var(--font-hg-serif);font-size:30px;font-weight:400;margin:6px 0 14px;color:#fff;">Özel Parça Teklifi İste</h3>
 
       <div class="gkm-qm-summary" id="gqSummary">
-        <img id="gqThumb" class="gkm-qm-thumb" src="resim/showroom/secki_ana_vitrin.jpg" alt="" style="display:none;">
+        <img id="gqThumb" class="gkm-qm-thumb" src="resim/showroom/secki_ana_vitrin.jpg" alt="Seçilen Tasarım Önizlemesi" nopin="nopin" style="display:none;">
         <div>
           <strong id="gqItemName" style="display:block;font-size:15px;color:#fff;">Özel Üretim Mobilya</strong>
           <span id="gqItemMeta" style="font-size:12px;color:rgba(247,245,240,0.68);">Özel ölçü &amp; atölye imalatı</span>
@@ -1878,11 +1889,14 @@ function renderCategoryShowcaseBands() {
 
   mount.innerHTML = displayList.map((item, idx) => {
     const dirClass = idx % 2 === 0 ? 'fade-left' : 'fade-right';
+    const altText = window.GKM_SEO?.buildImageAlt
+      ? window.GKM_SEO.buildImageAlt({ title: item.title, category: sc.title, dimensions: item.badge || '', index: 0 })
+      : `${item.title} — ${sc.title} | Global Mobilya`;
     return `
       <article class="hg-col-showcase-band secki-band ${dirClass}">
         <div class="hg-col-band-media" onclick="openLightbox('${esc(item.img)}', '${esc(item.title)}')" title="Tam Boy İncele">
-          <img class="secki-band-blur" src="${esc(item.img)}" alt="" aria-hidden="true">
-          <img src="${esc(item.img)}" alt="${esc(item.title)}" class="hg-col-band-bg" onload="syncSeckiMediaFit(this)" onerror="this.src='${esc(sc.img)}'">
+          <img class="secki-band-blur" src="${esc(item.img)}" alt="" aria-hidden="true" nopin="nopin" loading="lazy" decoding="async">
+          <img src="${esc(item.img)}" alt="${esc(altText)}" class="hg-col-band-bg" loading="lazy" decoding="async" onload="syncSeckiMediaFit(this)" onerror="this.src='${esc(sc.img)}'">
           <div class="hg-col-band-scrim" aria-hidden="true"></div>
         </div>
         <div class="hg-col-band-inner">
@@ -1904,6 +1918,7 @@ function renderCategoryShowcaseBands() {
                 : `<button type="button" class="secki-btn-solid" onclick="openGalQuoteModal('${esc(sc.title)} · ${esc(item.title)}')">Bu Ölçüde Teklif Al →</button>`
               }
               <button type="button" class="secki-btn-ghost" onclick="openGalQuoteModal('${esc(item.title)}')">✦ Özel Ölçü Teklifi</button>
+              <button type="button" class="secki-btn-ghost" onclick="window.GKM_SEO?.openPinterestSave?.({ url: '${item.isLive ? `https://globalkapakmobilya.com/urun.html?id=${encodeURIComponent(item.slug)}` : 'https://globalkapakmobilya.com/galeri.html'}', media: '${esc(item.img)}', description: '${esc(altText)}' })" title="Pinterest'e Kaydet">📌</button>
             </div>
           </div>
         </div>

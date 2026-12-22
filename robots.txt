@@ -1,24 +1,24 @@
-# Global Kapak Mobilya - Arama Motoru Kuralları
+# Global Mobilya — Arama Motoru & Görsel İndeksleme Kuralları
 User-agent: *
 Allow: /
+Allow: /hero/
+Allow: /resim/
 Disallow: /admin/
 Disallow: /_data/
-Disallow: /siparis-paneli
-Disallow: /siparis-paneli/
-Disallow: /siparis-paneli.html
-
-User-agent: Googlebot
-Allow: /
-Disallow: /admin/
-Disallow: /_data/
+Disallow: /hesabim/
 Disallow: /siparis-paneli
 Disallow: /siparis-paneli/
 Disallow: /siparis-paneli.html
 
 User-agent: Googlebot-Image
+Allow: /hero/
 Allow: /resim/
 Allow: /favicon.ico
 Allow: /favicon.png
 
-# Sitemap konumu
+User-agent: Pinterestbot
+Allow: /
+Allow: /hero/
+Allow: /resim/
+
 Sitemap: https://globalkapakmobilya.com/sitemap.xml

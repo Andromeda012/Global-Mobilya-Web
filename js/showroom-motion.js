@@ -8,8 +8,14 @@
  * - Pulsing Hotspot rings (.hg-hotspot-ring)
  */
 (function (global) {
-  // Showcase animations stay enabled consistently across Windows Visual Effects / Battery Saver settings
-  const prefersReduced = () => false;
+  const prefersReduced = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  try {
+    const lowMem = navigator.deviceMemory && navigator.deviceMemory <= 3;
+    const lowCpu = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2;
+    if (lowMem || lowCpu || prefersReduced()) {
+      document.documentElement.classList.add('gkm-lite-gpu');
+    }
+  } catch (_) {}
 
   let _revealObserver = null;
 

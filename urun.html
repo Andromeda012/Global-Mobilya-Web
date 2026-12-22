@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ürün Detayı | Global Mobilya — Mimari Tasarım</title>
 <meta name="description" content="Global Mobilya özel ölçü mobilya ve koleksiyon parçaları. Doğal ahşap kaplama gövde, sessiz mekanizmalar ve İstanbul atölyemizden doğrudan teslimat.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://globalkapakmobilya.com/urun.html">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:site_name" content="Global Mobilya">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:type" content="product">
+<meta property="og:title" content="Özel Ölçü Tasarım Mobilya | Global Mobilya">
+<meta property="og:description" content="Global Mobilya özel ölçü mobilya ve koleksiyon parçaları. İstanbul atölyesinden doğrudan imalat ve güvenli sevkiyat.">
+<meta property="og:url" content="https://globalkapakmobilya.com/urun.html">
+<meta property="og:image" content="https://globalkapakmobilya.com/resim/showroom/warm_atelier.jpg">
+<meta property="product:brand" content="Global Mobilya">
+<meta property="product:availability" content="in stock">
+<meta property="product:condition" content="new">
+<meta name="pinterest-rich-pin" content="true">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="/resim/logo.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/resim/logo.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/resim/logo.png">
@@ -748,15 +763,18 @@ html.gkm-lb-scroll-lock {
   <!-- SOL SÜTUN: TAM BOY FOTOĞRAF GALERİSİ -->
   <div class="gallery-sticky">
     <div class="main-photo-card" id="mainPhotoWrap" onclick="handleMainPhotoStageClick(event)">
-      <img id="mainPhotoBlurBg" class="main-photo-blur-fill" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" aria-hidden="true">
+      <img id="mainPhotoBlurBg" class="main-photo-blur-fill" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" aria-hidden="true" nopin="nopin">
       <div class="gallery-top-bar">
         <span class="gallery-pill" id="photoCounterBadge" style="display:none;">1 / 1</span>
+        <button type="button" class="gallery-pill" onclick="event.stopPropagation(); pinCurrentProduct()" title="Pinterest Panosuna Kaydet">
+          📌 Pinterest
+        </button>
         <button type="button" class="gallery-pill" onclick="event.stopPropagation(); openProdLightbox()" title="Tam Boy İncele">
           Tam Boy İncele ⤢
         </button>
       </div>
       <button type="button" class="gallery-arrow-btn prev" id="galleryPrevBtn" onclick="event.stopPropagation(); stepGalleryPhoto(-1)" aria-label="Önceki Görsel">←</button>
-      <img id="mainPhoto" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Ürün Fotoğrafı">
+      <img id="mainPhoto" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Global Mobilya Özel Tasarım Ürün Görseli" fetchpriority="high" decoding="async">
       <button type="button" class="gallery-arrow-btn next" id="galleryNextBtn" onclick="event.stopPropagation(); stepGalleryPhoto(1)" aria-label="Sonraki Görsel">→</button>
     </div>
     <div class="thumbs-row" id="thumbsRow"></div>
@@ -993,6 +1011,14 @@ function stepGalleryPhoto(delta, opts = {}) {
   currentPhotoIdx = (currentPhotoIdx + delta + currentPhotos.length) % currentPhotos.length;
   const thumbs = document.querySelectorAll('#thumbsRow .thumb-item');
   changePhoto(currentPhotos[currentPhotoIdx], thumbs[currentPhotoIdx] || null, currentPhotoIdx, opts);
+}
+
+function pinCurrentProduct() {
+  const activeUrl = currentPhotos[currentPhotoIdx] || document.getElementById('mainPhoto')?.src || '';
+  const title = document.getElementById('prodTitle')?.textContent?.trim() || 'Global Mobilya';
+  const dims = document.getElementById('specDimensions')?.textContent?.trim() || '';
+  const desc = [title, dims ? `(${dims})` : '', document.getElementById('prodDesc')?.textContent?.trim() || '', '#mobilyatasarım #içmimarlık #kahveköşesi'].filter(Boolean).join(' ');
+  window.GKM_SEO?.openPinterestSave?.({ url: window.location.href, media: activeUrl, description: desc.slice(0, 480) });
 }
 
 function stepLightboxPhoto(delta) {
@@ -1359,12 +1385,21 @@ function renderProduct(p) {
   }
 
   const mainImgUrl = p.ana_resim || 'resim/logo.png';
-  document.getElementById('mainPhoto').src = mainImgUrl;
+  const mainImgEl = document.getElementById('mainPhoto');
+  const prodCatLabel = p.kategori || p.parent_collection?.category || 'Mimari Mobilya';
+  const mainAlt = window.GKM_SEO?.buildImageAlt
+    ? window.GKM_SEO.buildImageAlt({ title, category: prodCatLabel, dimensions: rawDims || '', index: 0 })
+    : `${title} — ${prodCatLabel} | Global Mobilya`;
+  if (mainImgEl) {
+    mainImgEl.src = mainImgUrl;
+    mainImgEl.alt = mainAlt;
+  }
   const mainBlurBg = document.getElementById('mainPhotoBlurBg');
   if (mainBlurBg) mainBlurBg.src = mainImgUrl;
   const bgEl = document.getElementById('atelierBackdropPhoto');
   if (bgEl && !bgEl.getAttribute('src') && mainImgUrl) {
     bgEl.src = mainImgUrl;
+    bgEl.setAttribute('nopin', 'nopin');
     bgEl.classList.add('is-ready');
   }
 
@@ -1428,14 +1463,67 @@ function renderProduct(p) {
   const thumbsRow = document.getElementById('thumbsRow');
   if (currentPhotos.length > 1) {
     thumbsRow.style.display = 'flex';
-    thumbsRow.innerHTML = currentPhotos.map((url, i) => `
+    thumbsRow.innerHTML = currentPhotos.map((url, i) => {
+      const thumbAlt = window.GKM_SEO?.buildImageAlt
+        ? window.GKM_SEO.buildImageAlt({ title, category: prodCatLabel, dimensions: rawDims || '', index: i })
+        : `${title} — Görünüm ${i + 1} | Global Mobilya`;
+      return `
       <div class="thumb-item ${i===0?'active':''}" onclick="changePhoto('${escTxt(url)}', this, ${i})">
-        <img src="${escTxt(url)}" alt="Görsel ${i + 1}">
+        <img src="${escTxt(url)}" alt="${escTxt(thumbAlt)}" loading="lazy" decoding="async">
       </div>
-    `).join('');
+    `;
+    }).join('');
   } else {
     thumbsRow.style.display = 'none';
     thumbsRow.innerHTML = '';
+  }
+
+  // Dinamik Google Görsel Arama, Schema.org Product + ImageObject & Pinterest Rich Pins SEO
+  if (window.GKM_SEO?.applyPageSeo) {
+    const canUrl = `https://globalkapakmobilya.com/urun.html?id=${encodeURIComponent(p.slug || p.id || '')}`;
+    const seoDesc = (descClean && !isLegacyKapak(descClean))
+      ? descClean.slice(0, 160)
+      : `${title} — ${prodCatLabel}. İstanbul Bağcılar atölyemizden özel ölçü üretim ve 5 yıl üretici garantisi.`;
+    const imgObjects = currentPhotos.map((u, idx) => ({
+      '@type': 'ImageObject',
+      contentUrl: window.GKM_SEO.toAbsolutePublicUrl(u),
+      name: window.GKM_SEO.buildImageAlt({ title, category: prodCatLabel, dimensions: rawDims || '', index: idx }),
+      caption: `${title} (${rawDims || 'Özel Ölçü'}) — ${prodCatLabel}`
+    }));
+    window.GKM_SEO.applyPageSeo({
+      title: `${title} | Global Mobilya`,
+      description: seoDesc,
+      canonicalUrl: canUrl,
+      imageUrl: mainImgUrl,
+      imageAlt: mainAlt,
+      ogType: 'product',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: 'https://globalkapakmobilya.com/' },
+              { '@type': 'ListItem', position: 2, name: prodCatLabel, item: 'https://globalkapakmobilya.com/koleksiyon.html' },
+              { '@type': 'ListItem', position: 3, name: title, item: canUrl }
+            ]
+          },
+          {
+            '@type': 'Product',
+            name: title,
+            sku: p.sku || p.slug || '',
+            category: prodCatLabel,
+            material: p.malzeme || p.material || 'E1 Ahşap Gövde & Doğal Kaplama',
+            description: seoDesc,
+            url: canUrl,
+            image: imgObjects,
+            brand: { '@type': 'Brand', name: 'Global Mobilya' },
+            manufacturer: { '@type': 'Organization', name: 'Global Mobilya' },
+            ...(rawDims ? { additionalProperty: [{ '@type': 'PropertyValue', name: 'Ölçüler', value: rawDims }] } : {})
+          }
+        ]
+      }
+    });
   }
 
   const rawColors = p.renkler || p.colors || p.renk || '';

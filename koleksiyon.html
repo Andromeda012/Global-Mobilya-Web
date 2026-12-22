@@ -5,7 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Koleksiyonlar | Global Mobilya — Mimari Mobilya Serileri</title>
 <meta name="description" content="Global Mobilya koleksiyonları: Kahve Köşesi Koleksiyonları, Dolap Koleksiyonları ve Yatak Odası Koleksiyonları için 3B uzamsal kamera geçişli mimari vitrin.">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://globalkapakmobilya.com/koleksiyon.html">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:site_name" content="Global Mobilya">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Koleksiyonlar | Global Mobilya — Mimari Mobilya Serileri">
+<meta property="og:description" content="Kahve Köşesi, Modüler Dolap ve Yatak Odası Koleksiyonlarını yüksek çözünürlüklü showroom sahneleriyle keşfedin.">
+<meta property="og:url" content="https://globalkapakmobilya.com/koleksiyon.html">
+<meta property="og:image" content="https://globalkapakmobilya.com/hero/bergamo-final.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="pinterest-rich-pin" content="true">
 <link rel="icon" type="image/png" href="resim/logo.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1678,8 +1689,8 @@
 <body>
 
 <div id="collectionCanvas">
-  <img id="ambientBgImgA" class="ambient-photo-layer active" src="/hero/bergamo-final.jpg" alt="" aria-hidden="true">
-  <img id="ambientBgImgB" class="ambient-photo-layer" src="" alt="" aria-hidden="true">
+  <img id="ambientBgImgA" class="ambient-photo-layer active" src="/hero/bergamo-final.jpg" alt="" aria-hidden="true" nopin="nopin">
+  <img id="ambientBgImgB" class="ambient-photo-layer" src="" alt="" aria-hidden="true" nopin="nopin">
   <div class="ambient-tint-wash"></div>
   <div class="chroma-orb chroma-orb-1"></div>
   <div class="chroma-orb chroma-orb-2"></div>
@@ -1747,7 +1758,7 @@
       <h2 id="quoteModalTitle" style="font-family:var(--font-hg-serif);font-size:32px;font-weight:400;margin:6px 0 14px;">Özel Üretim Teklifi İste</h2>
 
       <div class="gkm-qm-summary" id="qmSummary">
-        <img id="qmHeroThumb" class="gkm-qm-thumb" src="resim/showroom/hero_bergamo.jpg" alt="" style="display:none;">
+        <img id="qmHeroThumb" class="gkm-qm-thumb" src="resim/showroom/hero_bergamo.jpg" alt="Seçilen Koleksiyon Önizlemesi" nopin="nopin" style="display:none;">
         <div>
           <strong id="qmColName" style="display:block;font-size:15px;color:#fff;">Özel Koleksiyon</strong>
           <span id="qmColMeta" style="font-size:12px;color:rgba(247,245,240,0.68);">Özel ölçü &amp; atölye imalatı</span>
@@ -1846,7 +1857,7 @@
 <div class="col-lightbox" id="colLightbox" onclick="if(event.target===this) closeColLightbox()">
   <button type="button" class="quote-modal-close" style="position:fixed;top:24px;right:28px;font-size:32px;color:#fff;" onclick="closeColLightbox()" aria-label="Kapat">×</button>
   <div class="col-lightbox-box">
-    <img id="colLightboxImg" src="" alt="">
+    <img id="colLightboxImg" src="" alt="Koleksiyon Yüksek Çözünürlüklü Önizleme">
     <div class="col-lightbox-caption" id="colLightboxCap"></div>
   </div>
 </div>
@@ -2426,6 +2437,31 @@ function flyCameraToSlide(targetIdx, instant = false, opts = {}) {
       window.GKM_COLLECTION_STAGE?.activateSlide(activeSlug);
     }
     syncAllStageWidths();
+
+    if (activeCol && window.GKM_SEO?.applyPageSeo) {
+      const canColUrl = `https://globalkapakmobilya.com/koleksiyon.html?id=${encodeURIComponent(activeCol.slug || '')}`;
+      const colAlt = window.GKM_SEO.buildImageAlt({ title: activeCol.name, category: activeCol.category || 'Koleksiyon', index: 0 });
+      window.GKM_SEO.applyPageSeo({
+        title: `${activeCol.name} | Global Mobilya`,
+        description: String(activeCol.design_story || `${activeCol.name} — ${activeCol.category || 'Mimari Mobilya Koleksiyonu'}. Özel ölçü imalat ve 5 yıl üretici garantisi.`).slice(0, 160),
+        canonicalUrl: canColUrl,
+        imageUrl: activeCol.hero_image_url || 'hero/bergamo-final.jpg',
+        imageAlt: colAlt,
+        ogType: 'website',
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: activeCol.name,
+          description: activeCol.design_story || '',
+          url: canColUrl,
+          primaryImageOfPage: {
+            '@type': 'ImageObject',
+            contentUrl: window.GKM_SEO.toAbsolutePublicUrl(activeCol.hero_image_url || 'hero/bergamo-final.jpg'),
+            name: colAlt
+          }
+        }
+      });
+    }
   };
 
   if (instant || !prevEl || !window.GKM_SKY_ELEVATOR) {
@@ -2610,12 +2646,15 @@ function renderCategoryDeck(category, initialSlideIdx = 0, opts = {}) {
     const pieces = Array.isArray(c.pieces) ? c.pieces : [];
     const heroUrl = c.hero_image_url || 'resim/showroom/hero_bergamo.jpg';
 
+    const heroAlt = window.GKM_SEO?.buildImageAlt
+      ? window.GKM_SEO.buildImageAlt({ title: c.name, category: c.category || 'Mimari Koleksiyon', index: 0 })
+      : `${c.name} — ${c.category || 'Mimari Koleksiyon'} | Global Mobilya`;
     const visualBlockHtml = `
       <div data-collection-scene="${escHtml(c.slug)}">
         <div class="scase-stage-shell">
           <div class="scase-stage-viewport">
             <div class="scase-stage scase-stage-exact">
-              <img src="${escHtml(heroUrl)}" alt="${escHtml(c.name)}" class="scase-master-photo">
+              <img src="${escHtml(heroUrl)}" alt="${escHtml(heroAlt)}" class="scase-master-photo" decoding="async">
             </div>
           </div>
           ${pieces.length ? `
@@ -2678,6 +2717,9 @@ function renderCategoryDeck(category, initialSlideIdx = 0, opts = {}) {
                     <button type="button" class="btn-stage-secondary" onclick="openCollection3DModal('${escHtml(c.name)}', '${escHtml(c.model_3d_url)}')">
                       3D / AR
                     </button>` : ''}
+                  <button type="button" class="btn-stage-secondary" onclick="pinCollection('${escHtml(c.slug)}')" title="Pinterest Panosuna Kaydet">
+                    📌 Pinterest
+                  </button>
                 </div>
               </div>
             </div>
@@ -2821,6 +2863,14 @@ function openCollection3DModal(name, modelUrl) {
 function closeCol3dModal() {
   document.getElementById('col3dModal').classList.remove('open');
   document.getElementById('col3dMount').innerHTML = '';
+}
+
+function pinCollection(slug) {
+  const col = (_visibleList || []).find(c => c.slug === slug);
+  if (!col) return;
+  const pageUrl = `https://globalkapakmobilya.com/koleksiyon.html?id=${encodeURIComponent(col.slug)}`;
+  const desc = `${col.name} — ${col.category || 'Mimari Koleksiyon'} | ${col.design_story || 'Özel ölçü tasarım mobilya'} #kahveköşesi #mobilya #içmimarlık`;
+  window.GKM_SEO?.openPinterestSave?.({ url: pageUrl, media: col.hero_image_url || 'hero/bergamo-final.jpg', description: desc.slice(0, 480) });
 }
 
 async function submitCollectionQuote(e) {

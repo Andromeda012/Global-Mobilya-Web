@@ -36,11 +36,19 @@
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return null;
 
+    const isCoarsePointer = Boolean(window.matchMedia?.('(pointer: coarse)')?.matches);
+    const lowMem = Boolean(navigator.deviceMemory && navigator.deviceMemory <= 4);
+    const lowCpu = Boolean(navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+    const reducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+    const isLiteDevice = isCoarsePointer || lowMem || lowCpu;
+
     let w = 1;
     let h = 1;
     let dpr = 1;
     let rafId = 0;
     let startTs = performance.now();
+    let lastDrawTs = 0;
+    let isCanvasVisible = true;
     let ptrX = 0;
     let ptrY = 0;
     let targetPtrX = 0;
@@ -80,9 +88,9 @@
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       w = Math.max(320, Math.floor(rect.width || window.innerWidth));
       h = Math.max(240, Math.floor(rect.height || window.innerHeight));
+      dpr = (isLiteDevice || w < 768) ? 1 : Math.min(window.devicePixelRatio || 1, 1.35);
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -96,29 +104,42 @@
     }
 
     window.addEventListener('resize', resize, { passive: true });
-    window.addEventListener('pointermove', onMove, { passive: true });
+    if (!isCoarsePointer) {
+      window.addEventListener('pointermove', onMove, { passive: true });
+    }
+    let visObserver = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      visObserver = new IntersectionObserver((entries) => {
+        isCanvasVisible = Boolean(entries[0]?.isIntersecting);
+      }, { threshold: 0.01 });
+      visObserver.observe(canvas);
+    }
     resize();
     refreshTargetPalette();
 
     function drawFrame(now) {
       rafId = requestAnimationFrame(drawFrame);
-      if (document.hidden) return;
+      if (document.hidden || !isCanvasVisible || reducedMotion) return;
+
+      const minFrameMs = (isLiteDevice || w < 768) ? 42 : 22;
+      if (now - lastDrawTs < minFrameMs) return;
+      lastDrawTs = now;
 
       if (now - lastPalettePoll > 420) {
         refreshTargetPalette();
         lastPalettePoll = now;
       }
 
-      c1 = lerpRgb(c1, targetC1, 0.035);
-      c2 = lerpRgb(c2, targetC2, 0.035);
-      c3 = lerpRgb(c3, targetC3, 0.035);
-      ptrX += (targetPtrX - ptrX) * 0.04;
-      ptrY += (targetPtrY - ptrY) * 0.04;
+      c1 = lerpRgb(c1, targetC1, 0.045);
+      c2 = lerpRgb(c2, targetC2, 0.045);
+      c3 = lerpRgb(c3, targetC3, 0.045);
+      ptrX += (targetPtrX - ptrX) * 0.05;
+      ptrY += (targetPtrY - ptrY) * 0.05;
 
       const t = (now - startTs) * 0.001;
       ctx.clearRect(0, 0, w, h);
 
-      const segs = Math.max(18, Math.min(34, Math.ceil(w / 52)));
+      const segs = (isLiteDevice || w < 768) ? 14 : Math.max(16, Math.min(28, Math.ceil(w / 56)));
       const dx = w / segs;
 
       if (flowMode === 'arch-waves') {
@@ -254,8 +275,11 @@
       },
       destroy() {
         cancelAnimationFrame(rafId);
+        visObserver?.disconnect?.();
         window.removeEventListener('resize', resize);
-        window.removeEventListener('pointermove', onMove);
+        if (!isCoarsePointer) {
+          window.removeEventListener('pointermove', onMove);
+        }
       },
     };
   }

@@ -1580,3 +1580,43 @@
   color: #e4c694;
   font-weight: 700;
 }
+
+/* ── CROSS-DEVICE GPU & CORE WEB VITALS TUNING ── */
+.band-light,
+.band-linen,
+.hg-col-showcase-band,
+.secki-band {
+  contain: layout style;
+}
+@media (max-width: 768px) {
+  .hg-header-pill {
+    backdrop-filter: blur(12px) saturate(1.25);
+    -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  }
+  .ambient-photo-layer {
+    filter: blur(10px) saturate(1.12) brightness(0.46) !important;
+  }
+  .chroma-orb {
+    animation-duration: 24s !important;
+  }
+}
+html.gkm-lite-gpu .ambient-photo-layer {
+  filter: blur(8px) brightness(0.45) !important;
+}
+html.gkm-lite-gpu .hg-header-pill,
+html.gkm-lite-gpu .hg-back-top-btn {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hg-reveal,
+  .reveal-on-scroll {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+  .chroma-orb {
+    animation: none !important;
+  }
+}

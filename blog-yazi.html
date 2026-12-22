@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Blog Yazısı | Global Mobilya</title>
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://globalkapakmobilya.com/blog.html">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="/resim/logo.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/resim/logo.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/resim/logo.png">
@@ -300,6 +304,29 @@ async function loadBlog() {
         ${bodyHtml ? `${pdfUrl ? '<h2 class="art-text-heading">Rehber Özeti &amp; Metin İçeriği</h2>' : ''}<div class="art-body">${bodyHtml}</div>` : ''}
       </article>
     `;
+    if (window.GKM_SEO?.applyPageSeo) {
+      const canArt = `https://globalkapakmobilya.com/blog-yazi.html?id=${encodeURIComponent(post.slug || blogId)}`;
+      const absCover = window.GKM_SEO.toAbsolutePublicUrl(coverImg || 'resim/showroom/warm_atelier.jpg');
+      window.GKM_SEO.applyPageSeo({
+        title: `${post.title} | Global Mobilya`,
+        description: String(post.ozet || post.title || '').slice(0, 160),
+        canonicalUrl: canArt,
+        imageUrl: absCover,
+        imageAlt: `${post.title} — ${post.kategori || 'Mimari Rehber'} | Global Mobilya`,
+        ogType: 'article',
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: post.title,
+          description: post.ozet || '',
+          datePublished: post.tarih || undefined,
+          image: absCover,
+          author: { '@type': 'Organization', name: 'Global Mobilya' },
+          publisher: { '@type': 'Organization', name: 'Global Mobilya', logo: { '@type': 'ImageObject', url: 'https://globalkapakmobilya.com/resim/logo.png' } },
+          mainEntityOfPage: canArt
+        }
+      });
+    }
   } catch (_) {
     bcBlog.textContent = 'Yazı Bulunamadı';
     container.innerHTML = `<div class="by-state-box"><h2>Yazı Bulunamadı</h2><p>İstenen rehber yazısı kaldırılmış veya henüz yayınlanmamış olabilir.</p><a href="blog.html">← Tüm Yazılara Dön</a></div>`;
