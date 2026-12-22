@@ -1403,8 +1403,9 @@
     letter-spacing: 0.04em;
     opacity: 0;
     filter: blur(8px);
+    clip-path: inset(-12% 100% -14% -4%);
     transform: translateY(14px) scale(0.985);
-    transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.24s, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.24s, filter 0.95s ease 0.24s, letter-spacing 1.4s ease 0.24s;
+    transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.24s, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.24s, filter 0.95s ease 0.24s, clip-path 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.24s, letter-spacing 1.4s ease 0.24s;
   }
   .gkm-tour-curtain-title em {
     font-style: italic;
@@ -1415,7 +1416,7 @@
     height: 1px;
     background: linear-gradient(90deg, transparent, #DFC793, transparent);
     margin: 20px auto 16px;
-    transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.38s;
+    transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.44s;
   }
   .gkm-tour-curtain-sub {
     font-family: var(--font-hg-sans);
@@ -1426,7 +1427,7 @@
     margin: 0;
     opacity: 0;
     transform: translateY(10px);
-    transition: opacity 0.85s ease 0.52s, transform 0.85s ease 0.52s;
+    transition: opacity 0.85s ease 0.66s, transform 0.85s ease 0.66s;
   }
   .gkm-tour-curtain.is-revealed .gkm-tour-curtain-eyebrow,
   .gkm-tour-curtain.is-revealed .gkm-tour-curtain-sub {
@@ -1436,6 +1437,7 @@
   .gkm-tour-curtain.is-revealed .gkm-tour-curtain-title {
     opacity: 1;
     filter: blur(0);
+    clip-path: inset(-12% -4% -14% -4%);
     transform: none;
     letter-spacing: 0.01em;
   }
@@ -1641,15 +1643,22 @@
   <p class="gkm-tour-curtain-sub" id="gkmTourCurtainSub">Yaşam alanları için özgün tasarım serileri</p>
 </div>
 <script>
-  // ?tur=1 ile açıldığında beyaz parlama olmadan ilk milisaniyede karartı perdesini aktif et
+  // ?tur=1 ile açıldığında doğrudan gelindiyse yumuşak kararma; ana sayfadan geçişte kesintisiz karanlık tut (yazıyı henüz oynatma!)
   if (new URLSearchParams(window.location.search).get('tur') === '1') {
     const _c = document.getElementById('gkmTourCurtain');
+    let _hasHandoff = false;
+    try {
+      const ts = Number(sessionStorage.getItem('gkm_tour_dark_handoff') || 0);
+      sessionStorage.removeItem('gkm_tour_dark_handoff');
+      _hasHandoff = ts > 0 && (Date.now() - ts) < 8000;
+    } catch (_) {}
     if (_c) {
-      _c.classList.add('is-instant', 'is-visible');
-      requestAnimationFrame(() => {
-        _c.classList.remove('is-instant');
-        _c.classList.add('is-revealed');
-      });
+      if (_hasHandoff) {
+        _c.classList.add('is-instant', 'is-visible');
+        requestAnimationFrame(() => _c.classList.remove('is-instant'));
+      } else {
+        requestAnimationFrame(() => _c.classList.add('is-visible'));
+      }
     }
   }
 </script>
@@ -1911,11 +1920,25 @@ const _guidedTour = {
   paused: false,
   timerId: null,
   curtainTimer: null,
+  curtainFadeTimer: null,
+  curtainResolve: null,
   progressRaf: 0,
   stepStartedAt: 0,
+  listenersBound: false,
 };
 
-function showTourCurtain({ eyebrow = 'GLOBAL MOBİLYA · VİTRİN TURU', titleHtml = 'Mimari <em>Koleksiyonlar</em>', sub = '', holdMs = 2700, keepDark = false, onDarkReady = null } = {}) {
+function bindGuidedTourInterruptListeners() {
+  if (_guidedTour.listenersBound) return;
+  _guidedTour.listenersBound = true;
+  document.addEventListener('click', (e) => {
+    if (!_guidedTour.active || _guidedTour.paused) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('#gkmGuidedTourHud, #quoteModal, #col3dModal, #colLightbox')) return;
+    pauseGuidedTour();
+  }, { capture: true });
+}
+
+function showTourCurtain({ eyebrow = 'GLOBAL MOBİLYA · VİTRİN TURU', titleHtml = 'Mimari <em>Koleksiyonlar</em>', sub = '', holdMs = 2900, keepDark = false, onDarkReady = null } = {}) {
   return new Promise((resolve) => {
     const el = document.getElementById('gkmTourCurtain');
     if (!el) {
@@ -1923,6 +1946,15 @@ function showTourCurtain({ eyebrow = 'GLOBAL MOBİLYA · VİTRİN TURU', titleHt
       resolve();
       return;
     }
+    if (_guidedTour.curtainTimer) { clearTimeout(_guidedTour.curtainTimer); _guidedTour.curtainTimer = null; }
+    if (_guidedTour.curtainFadeTimer) { clearTimeout(_guidedTour.curtainFadeTimer); _guidedTour.curtainFadeTimer = null; }
+    if (typeof _guidedTour.curtainResolve === 'function') {
+      const prevRes = _guidedTour.curtainResolve;
+      _guidedTour.curtainResolve = null;
+      prevRes();
+    }
+    _guidedTour.curtainResolve = resolve;
+
     const eyEl = document.getElementById('gkmTourCurtainEyebrow');
     const tiEl = document.getElementById('gkmTourCurtainTitle');
     const suEl = document.getElementById('gkmTourCurtainSub');
@@ -1933,26 +1965,37 @@ function showTourCurtain({ eyebrow = 'GLOBAL MOBİLYA · VİTRİN TURU', titleHt
       suEl.style.display = sub ? '' : 'none';
     }
     const alreadyVisible = el.classList.contains('is-visible');
+    el.classList.remove('is-revealed', 'is-instant');
     if (!alreadyVisible) {
-      el.classList.remove('is-revealed');
       el.classList.add('is-visible');
-      void el.offsetWidth;
-      requestAnimationFrame(() => el.classList.add('is-revealed'));
-    } else {
-      el.classList.add('is-revealed');
     }
+    void el.offsetWidth;
+    setTimeout(() => {
+      if (_guidedTour.active && el.classList.contains('is-visible')) {
+        el.classList.add('is-revealed');
+      }
+    }, alreadyVisible ? 90 : 380);
 
     if (typeof onDarkReady === 'function') {
       setTimeout(() => onDarkReady(), alreadyVisible ? 50 : 620);
     }
 
-    if (_guidedTour.curtainTimer) clearTimeout(_guidedTour.curtainTimer);
     _guidedTour.curtainTimer = setTimeout(() => {
-      if (!keepDark) {
-        el.classList.remove('is-revealed');
-        el.classList.remove('is-visible');
+      _guidedTour.curtainTimer = null;
+      if (keepDark) {
+        const res = _guidedTour.curtainResolve;
+        _guidedTour.curtainResolve = null;
+        if (res) res();
+        return;
       }
-      resolve();
+      el.classList.remove('is-revealed');
+      el.classList.remove('is-visible');
+      _guidedTour.curtainFadeTimer = setTimeout(() => {
+        _guidedTour.curtainFadeTimer = null;
+        const res = _guidedTour.curtainResolve;
+        _guidedTour.curtainResolve = null;
+        if (res) res();
+      }, 620);
     }, holdMs);
   });
 }
@@ -1962,8 +2005,17 @@ function hideTourCurtainImmediate() {
     clearTimeout(_guidedTour.curtainTimer);
     _guidedTour.curtainTimer = null;
   }
+  if (_guidedTour.curtainFadeTimer) {
+    clearTimeout(_guidedTour.curtainFadeTimer);
+    _guidedTour.curtainFadeTimer = null;
+  }
   const el = document.getElementById('gkmTourCurtain');
   if (el) el.classList.remove('is-visible', 'is-revealed', 'is-instant');
+  if (typeof _guidedTour.curtainResolve === 'function') {
+    const res = _guidedTour.curtainResolve;
+    _guidedTour.curtainResolve = null;
+    res();
+  }
 }
 
 function prehideTourSlide(slideIdx) {
@@ -2098,7 +2150,7 @@ function advanceGuidedTourStep() {
     eyebrow: 'BÖLÜM 02 · SEÇKİ',
     titleHtml: 'Özel <em>Ürünler</em>',
     sub: 'Bağımsız tasarım parçalarına geçiliyor',
-    holdMs: 850,
+    holdMs: 1850,
     keepDark: true
   }).then(() => {
     window.location.href = '/galeri.html?tur=1';
@@ -2113,6 +2165,7 @@ async function startGuidedTour() {
   }
   _guidedTour.active = true;
   _guidedTour.paused = false;
+  bindGuidedTourInterruptListeners();
 
   // Karartı tamamen kapalıyken 1. koleksiyonu prehide durumunda hazırla (asla çift yüklenme/flaş olmaz!)
   selectCategory(nonEmptyCats[0], 1, { fromTour: true, skipSchedule: true });
@@ -2120,12 +2173,12 @@ async function startGuidedTour() {
   clearGuidedTourTimers();
   updateGuidedTourHud();
 
-  // 2.8 saniye zarif açılış karartısı + yavaş animasyonlu başlık
+  // 2.9 saniye zarif açılış karartısı + animasyonla yazılan başlık -> perde tamamen açılınca 1. seriye gir!
   await showTourCurtain({
     eyebrow: 'GLOBAL MOBİLYA · VİTRİN TURU',
     titleHtml: 'Mimari <em>Koleksiyonlar</em>',
     sub: 'Önce özel koleksiyon serileri, ardından seçkin bağımsız parçalar',
-    holdMs: 2800,
+    holdMs: 2950,
     keepDark: false
   });
 

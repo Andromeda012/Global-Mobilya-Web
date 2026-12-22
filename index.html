@@ -1118,6 +1118,28 @@
 </style>
 </head>
 <body>
+<script>
+  (function () {
+    try {
+      const retTs = Number(sessionStorage.getItem('gkm_tour_return_home') || 0);
+      if (retTs > 0) {
+        sessionStorage.removeItem('gkm_tour_return_home');
+        if (Date.now() - retTs < 10000) {
+          if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+          window.scrollTo(0, 0);
+          const v = document.createElement('div');
+          v.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#050A12;opacity:1;pointer-events:none;transition:opacity 0.7s cubic-bezier(0.22,1,0.36,1);';
+          document.body.appendChild(v);
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            window.scrollTo(0, 0);
+            v.style.opacity = '0';
+            setTimeout(() => v.remove(), 750);
+          }));
+        }
+      }
+    } catch (_) {}
+  })();
+</script>
 
 <header id="hgSiteHeader" class="site-header"></header>
 
@@ -2140,10 +2162,11 @@ function launchGuidedTourTransition(ev, href) {
   if (document.getElementById('gkmLaunchCurtain')) return false;
   const curtain = document.createElement('div');
   curtain.id = 'gkmLaunchCurtain';
-  curtain.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#050A12;opacity:0;transition:opacity 0.42s cubic-bezier(0.22,1,0.36,1);pointer-events:all;';
+  curtain.style.cssText = 'position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 44%, rgba(20,38,64,0.96) 0%, #050A12 72%);opacity:0;transition:opacity 0.56s cubic-bezier(0.22,1,0.36,1);pointer-events:all;';
   document.body.appendChild(curtain);
   requestAnimationFrame(() => { curtain.style.opacity = '1'; });
-  setTimeout(() => { window.location.href = target; }, 420);
+  try { sessionStorage.setItem('gkm_tour_dark_handoff', String(Date.now())); } catch (_) {}
+  setTimeout(() => { window.location.href = target; }, 560);
   return false;
 }
 

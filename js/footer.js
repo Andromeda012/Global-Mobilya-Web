@@ -612,10 +612,11 @@ footer {
       if (document.getElementById('gkmLaunchCurtain')) return;
       const curtain = document.createElement('div');
       curtain.id = 'gkmLaunchCurtain';
-      curtain.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#050A12;opacity:0;transition:opacity 0.42s cubic-bezier(0.22,1,0.36,1);pointer-events:all;';
+      curtain.style.cssText = 'position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 44%, rgba(20,38,64,0.96) 0%, #050A12 72%);opacity:0;transition:opacity 0.56s cubic-bezier(0.22,1,0.36,1);pointer-events:all;';
       document.body.appendChild(curtain);
       requestAnimationFrame(() => { curtain.style.opacity = '1'; });
-      setTimeout(() => { window.location.href = '/koleksiyon.html?tur=1'; }, 420);
+      try { sessionStorage.setItem('gkm_tour_dark_handoff', String(Date.now())); } catch (_) {}
+      setTimeout(() => { window.location.href = '/koleksiyon.html?tur=1'; }, 560);
     });
     document.getElementById('gkmQuoteFabBtn')?.addEventListener('click', () => openGlobalQuote());
     document.getElementById('gkmGqClose')?.addEventListener('click', () => gqModal?.classList.remove('open'));

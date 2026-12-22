@@ -597,8 +597,9 @@
     letter-spacing: 0.04em;
     opacity: 0;
     filter: blur(7px);
+    clip-path: inset(-12% 100% -14% -4%);
     transform: translateY(12px) scale(0.985);
-    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.16s, transform 0.75s ease 0.16s, filter 0.75s ease 0.16s, letter-spacing 1.1s ease 0.16s;
+    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.22s, transform 0.85s ease 0.22s, filter 0.85s ease 0.22s, clip-path 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.22s, letter-spacing 1.15s ease 0.22s;
   }
   .gkm-gal-tour-curtain-title em { font-style: italic; color: #DFC793; }
   .gkm-gal-tour-curtain-line {
@@ -606,7 +607,7 @@
     height: 1px;
     background: linear-gradient(90deg, transparent, #DFC793, transparent);
     margin: 18px auto 14px;
-    transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.24s;
+    transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.36s;
   }
   .gkm-gal-tour-curtain-sub {
     font-family: var(--font-hg-sans);
@@ -617,11 +618,11 @@
     margin: 0;
     opacity: 0;
     transform: translateY(8px);
-    transition: opacity 0.65s ease 0.32s, transform 0.65s ease 0.32s;
+    transition: opacity 0.65s ease 0.48s, transform 0.65s ease 0.48s;
   }
   .gkm-gal-tour-curtain.is-revealed .gkm-gal-tour-curtain-eyebrow,
   .gkm-gal-tour-curtain.is-revealed .gkm-gal-tour-curtain-sub { opacity: 1; transform: none; }
-  .gkm-gal-tour-curtain.is-revealed .gkm-gal-tour-curtain-title { opacity: 1; filter: blur(0); transform: none; letter-spacing: 0.01em; }
+  .gkm-gal-tour-curtain.is-revealed .gkm-gal-tour-curtain-title { opacity: 1; filter: blur(0); clip-path: inset(-12% -4% -14% -4%); transform: none; letter-spacing: 0.01em; }
   .gkm-gal-tour-curtain.is-revealed .gkm-gal-tour-curtain-line { width: min(170px, 42vw); }
 
   /* Ürünler Arası Kısa Sade Siyahlık (Dip-to-Black ~400ms) */
@@ -639,8 +640,10 @@
   /* YALNIZCA SERGİ TURU AKTİFKEN: Sayfa Sayfa Kamera Sabitli Özel Ürün Sunumu */
   body.gkm-gal-tour-stage-mode {
     overflow: hidden !important;
+    height: 100svh;
   }
   body.gkm-gal-tour-stage-mode #hgSiteHeader,
+  body.gkm-gal-tour-stage-mode .secki-landing,
   body.gkm-gal-tour-stage-mode .secki-stage-nav,
   body.gkm-gal-tour-stage-mode .secki-stage-hero,
   body.gkm-gal-tour-stage-mode .gal-footer-blend,
@@ -648,30 +651,36 @@
   body.gkm-gal-tour-stage-mode .wa-concierge-float,
   body.gkm-gal-tour-stage-mode .quote-concierge-float,
   body.gkm-gal-tour-stage-mode .exhibit-concierge-float,
-  body.gkm-gal-tour-stage-mode .scroll-top-lux {
-    opacity: 0 !important;
-    pointer-events: none !important;
-    visibility: hidden !important;
+  body.gkm-gal-tour-stage-mode .scroll-top-lux,
+  body.gkm-gal-tour-stage-mode .hg-back-top-btn {
+    display: none !important;
   }
   body.gkm-gal-tour-stage-mode .secki-main {
     padding: 0 !important;
     min-height: 100svh;
     height: 100svh;
+    width: 100%;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
   }
   body.gkm-gal-tour-stage-mode .secki-stage.is-active {
     width: 100%;
+    max-width: 100%;
     height: 100svh;
-    padding: clamp(20px, 3vh, 36px) clamp(16px, 3vw, 48px) 84px !important;
+    margin: 0;
+    padding: clamp(20px, 3vh, 36px) clamp(18px, 4vw, 56px) 92px !important;
     display: flex !important;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
   }
   body.gkm-gal-tour-stage-mode .secki-zigzag-stack {
-    width: min(1320px, 100%);
+    width: min(1240px, 100%);
     margin: 0 auto;
+    padding: 0 !important;
     gap: 0 !important;
   }
   body.gkm-gal-tour-stage-mode .secki-band {
@@ -680,8 +689,57 @@
   body.gkm-gal-tour-stage-mode .secki-band.is-tour-active {
     display: grid !important;
     width: 100%;
-    max-height: calc(100svh - 110px);
+    min-height: 0 !important;
+    height: min(560px, calc(100svh - 134px));
+    max-height: calc(100svh - 134px);
     margin: 0 auto !important;
+    align-items: stretch;
+  }
+  body.gkm-gal-tour-stage-mode .secki-band.is-tour-active.is-landscape {
+    height: min(500px, calc(100svh - 134px));
+  }
+  body.gkm-gal-tour-stage-mode .secki-band.is-tour-active .hg-col-band-media,
+  body.gkm-gal-tour-stage-mode .secki-band.is-tour-active.is-portrait .hg-col-band-media,
+  body.gkm-gal-tour-stage-mode .secki-band.is-tour-active.is-landscape .hg-col-band-media {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+  }
+  body.gkm-gal-tour-stage-mode .secki-band.is-tour-active .hg-col-band-inner {
+    height: 100%;
+    min-height: 0;
+    padding: clamp(22px, 2.8vw, 42px) clamp(24px, 3vw, 44px);
+    overflow-y: auto;
+  }
+  body.gkm-gal-tour-stage-mode .secki-band.is-tour-active .hg-col-band-title {
+    font-size: clamp(26px, 3vw, 44px);
+    margin-bottom: 10px;
+  }
+  body.gkm-gal-tour-stage-mode .secki-band.is-tour-active .hg-col-band-desc {
+    font-size: clamp(13px, 1.05vw, 14.5px);
+    line-height: 1.56;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 920px) {
+    body.gkm-gal-tour-stage-mode .secki-band.is-tour-active,
+    body.gkm-gal-tour-stage-mode .secki-band.is-tour-active.is-landscape {
+      height: auto;
+      min-height: 0 !important;
+      max-height: calc(100svh - 118px);
+      overflow-y: auto;
+    }
+    body.gkm-gal-tour-stage-mode .secki-band.is-tour-active .hg-col-band-media,
+    body.gkm-gal-tour-stage-mode .secki-band.is-tour-active.is-portrait .hg-col-band-media,
+    body.gkm-gal-tour-stage-mode .secki-band.is-tour-active.is-landscape .hg-col-band-media {
+      height: min(320px, 40svh) !important;
+      min-height: 210px !important;
+      max-height: 44svh !important;
+    }
+    body.gkm-gal-tour-stage-mode .secki-band.is-tour-active .hg-col-band-inner {
+      height: auto;
+      overflow-y: visible;
+      padding: 22px 20px 26px;
+    }
   }
 
   /* Kamera Geri Gelme (Zoom-Out) + Yavaş & Kesintisiz Yazı/Görsel Animasyonlu Giriş */
@@ -1215,10 +1273,7 @@
     const _gc = document.getElementById('gkmGalTourCurtain');
     if (_gc) {
       _gc.classList.add('is-instant', 'is-visible');
-      requestAnimationFrame(() => {
-        _gc.classList.remove('is-instant');
-        _gc.classList.add('is-revealed');
-      });
+      requestAnimationFrame(() => _gc.classList.remove('is-instant'));
     }
   }
 </script>
@@ -1645,17 +1700,27 @@ function renderCategoryShowcaseBands() {
     return;
   }
 
+  const isValidDimText = (val) => {
+    const s = String(val || '').trim();
+    if (!s) return false;
+    if (/^1(?:\s*[\/x×*,-]\s*1){0,2}$/i.test(s)) return false;
+    return true;
+  };
+
   const displayList = items.length
-    ? items.map((p, i) => ({
-        isLive: true,
-        slug: p.slug,
-        title: p.title,
-        eyebrow: `${String(i + 1).padStart(2, '0')} · ${sc.title}`,
-        badge: p.olcu || 'Özel Ölçü Seçenekli',
-        desc: p.kisa_aciklama || p.aciklama || sc.desc,
-        img: p.ana_resim || sc.img,
-        feats: Array.isArray(p.ozellikler) ? p.ozellikler.slice(0, 3) : []
-      }))
+    ? items.map((p, i) => {
+        const rawDim = p.olcu || p.dimensions || p.body || '';
+        return {
+          isLive: true,
+          slug: p.slug,
+          title: p.title,
+          eyebrow: `${String(i + 1).padStart(2, '0')} · ${sc.title}`,
+          badge: isValidDimText(rawDim) ? String(rawDim).trim() : 'Özel Ölçü Seçenekli',
+          desc: p.kisa_aciklama || p.aciklama || sc.desc,
+          img: p.ana_resim || sc.img,
+          feats: Array.isArray(p.ozellikler) ? p.ozellikler.slice(0, 3) : []
+        };
+      })
     : sc.configs.map((cfg, i) => ({
         isLive: false,
         slug: '',
@@ -1857,12 +1922,14 @@ const _galTour = {
   itemCount: 0,
   timerId: null,
   curtainTimer: null,
+  curtainFadeTimer: null,
+  curtainResolve: null,
   progressRaf: 0,
   stepStartedAt: 0,
   listenersBound: false,
 };
 
-function showGalTourCurtain({ eyebrow = 'BÖLÜM 02 · SEÇKİ', titleHtml = 'Özel <em>Ürünler</em>', sub = '', holdMs = 2150, onDarkReady = null } = {}) {
+function showGalTourCurtain({ eyebrow = 'BÖLÜM 02 · SEÇKİ', titleHtml = 'Özel <em>Ürünler</em>', sub = '', holdMs = 2150, keepDark = false, onDarkReady = null } = {}) {
   return new Promise((resolve) => {
     const el = document.getElementById('gkmGalTourCurtain');
     if (!el) {
@@ -1870,39 +1937,68 @@ function showGalTourCurtain({ eyebrow = 'BÖLÜM 02 · SEÇKİ', titleHtml = 'Ö
       resolve();
       return;
     }
+    if (_galTour.curtainTimer) { clearTimeout(_galTour.curtainTimer); _galTour.curtainTimer = null; }
+    if (_galTour.curtainFadeTimer) { clearTimeout(_galTour.curtainFadeTimer); _galTour.curtainFadeTimer = null; }
+    if (typeof _galTour.curtainResolve === 'function') {
+      const prevRes = _galTour.curtainResolve;
+      _galTour.curtainResolve = null;
+      prevRes();
+    }
+    _galTour.curtainResolve = resolve;
+
     const ey = document.getElementById('gkmGalCurtainEyebrow');
     const ti = document.getElementById('gkmGalCurtainTitle');
     const su = document.getElementById('gkmGalCurtainSub');
     if (ey) ey.textContent = eyebrow;
     if (ti) ti.innerHTML = titleHtml;
     if (su) { su.textContent = sub || ''; su.style.display = sub ? '' : 'none'; }
+
     const alreadyVisible = el.classList.contains('is-visible');
+    el.classList.remove('is-revealed', 'is-instant');
     if (!alreadyVisible) {
-      el.classList.remove('is-revealed');
       el.classList.add('is-visible');
-      void el.offsetWidth;
-      requestAnimationFrame(() => el.classList.add('is-revealed'));
-    } else {
-      el.classList.add('is-revealed');
     }
+    void el.offsetWidth;
+    setTimeout(() => {
+      if (_galTour.active && el.classList.contains('is-visible')) {
+        el.classList.add('is-revealed');
+      }
+    }, alreadyVisible ? 40 : 280);
 
     if (typeof onDarkReady === 'function') {
       setTimeout(() => onDarkReady(), alreadyVisible ? 50 : 540);
     }
 
-    if (_galTour.curtainTimer) clearTimeout(_galTour.curtainTimer);
     _galTour.curtainTimer = setTimeout(() => {
+      _galTour.curtainTimer = null;
+      if (keepDark) {
+        const res = _galTour.curtainResolve;
+        _galTour.curtainResolve = null;
+        if (res) res();
+        return;
+      }
       el.classList.remove('is-revealed');
       el.classList.remove('is-visible');
-      resolve();
+      _galTour.curtainFadeTimer = setTimeout(() => {
+        _galTour.curtainFadeTimer = null;
+        const res = _galTour.curtainResolve;
+        _galTour.curtainResolve = null;
+        if (res) res();
+      }, 520);
     }, holdMs);
   });
 }
 
 function hideGalTourCurtainImmediate() {
   if (_galTour.curtainTimer) { clearTimeout(_galTour.curtainTimer); _galTour.curtainTimer = null; }
+  if (_galTour.curtainFadeTimer) { clearTimeout(_galTour.curtainFadeTimer); _galTour.curtainFadeTimer = null; }
   document.getElementById('gkmGalTourCurtain')?.classList.remove('is-visible', 'is-revealed', 'is-instant');
   document.getElementById('gkmGalDipOverlay')?.classList.remove('is-dark');
+  if (typeof _galTour.curtainResolve === 'function') {
+    const res = _galTour.curtainResolve;
+    _galTour.curtainResolve = null;
+    res();
+  }
 }
 
 function runQuickDipToBlack(onDarkSwap, onOpenStart) {
@@ -2077,11 +2173,22 @@ async function stepGalleryTour(delta = 1, opts = {}) {
       return;
     }
 
-    // 3. Tüm özel ürün kategorileri tamamlandı
+    // 3. Tüm özel ürün kategorileri tamamlandı -> Ana sayfa başlangıcına zarifçe dön
     if (delta > 0) {
       _galTour.completed = true;
-      document.body.classList.remove('gkm-gal-tour-stage-mode');
+      clearGalleryTourTimers();
       updateGalleryTourHud();
+      await showGalTourCurtain({
+        eyebrow: 'VİTRİN TURU TAMAMLANDI',
+        titleHtml: 'Ana Sayfaya <em>Dönülüyor</em>',
+        sub: 'Global Mobilya koleksiyonlarını ve özel seçkiyi incelediğiniz için teşekkürler',
+        holdMs: 1850,
+        keepDark: true
+      });
+      if (_galTour.active) {
+        try { sessionStorage.setItem('gkm_tour_return_home', String(Date.now())); } catch (_) {}
+        window.location.href = '/';
+      }
     } else if (_galTour.active && !_galTour.paused && opts.auto) {
       scheduleNextGalleryTourStep();
     }
@@ -2093,6 +2200,12 @@ async function stepGalleryTour(delta = 1, opts = {}) {
 function bindGalleryTourInterruptListeners() {
   if (_galTour.listenersBound) return;
   _galTour.listenersBound = true;
+  document.addEventListener('click', (e) => {
+    if (!_galTour.active || _galTour.paused || _galTour.completed) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('#gkmGalTourHud, #lightboxModal, #galQuoteModal')) return;
+    pauseGalleryTour();
+  }, { capture: true });
   window.addEventListener('keydown', (e) => {
     if (!_galTour.active || _galTour.completed) return;
     if (e.key === 'Escape') {
@@ -2132,7 +2245,7 @@ async function startGalleryAutoScrollTour() {
     eyebrow: 'BÖLÜM 02 · ÖZEL ÜRÜNLER SEÇKİSİ',
     titleHtml: firstSc.titleHtml || 'Özel <em>Ürünler</em>',
     sub: firstSc.shortDesc || 'Bağımsız tasarım parçaları',
-    holdMs: 1450
+    holdMs: 2250
   });
 
   if (!_galTour.active || _galTour.paused) return;
@@ -2156,7 +2269,7 @@ function pauseGalleryTour() {
   _galTour.paused = true;
   clearGalleryTourTimers();
   hideGalTourCurtainImmediate();
-  releaseGalleryTourCameraToCurrentBand();
+  document.querySelectorAll('#seckiZigzagMount .secki-band').forEach(b => b.classList.remove('is-tour-cinema', 'is-tour-prehide'));
   updateGalleryTourHud();
 }
 

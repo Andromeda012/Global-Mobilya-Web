@@ -402,7 +402,10 @@ export function resolveCollectionSceneConfig(collection) {
       if (byRole) return byRole;
     }
 
-    const lbl = String(unit?.custom_label || unit?.label || '').toLowerCase();
+    const rawCustomText = (typeof unit?.custom_label === 'string' && !/^(true|false)$/i.test(unit.custom_label.trim()))
+      ? unit.custom_label.trim()
+      : '';
+    const lbl = String(rawCustomText || unit?.label || '').toLowerCase();
 
     // 1. Özel bilinen çoklu kahve köşesi sırası (Bergamo)
     if (colSlug.includes('bergamo') && totalUnits >= 3) {
@@ -487,13 +490,21 @@ export function resolveCollectionSceneConfig(collection) {
       const y1 = Math.max(0.02, Math.min(0.90, Number(u.y1 ?? 0.16)));
       const y2 = Math.max(y1 + 0.08, Math.min(0.98, Number(u.y2 ?? 0.90)));
 
-      const customLabel = String(u.custom_label || '').trim();
+      const explicitCustomText = (typeof u.custom_label === 'string' && !/^(true|false)$/i.test(u.custom_label.trim()))
+        ? u.custom_label.trim()
+        : '';
+      const isCustomFlag = u.custom_label === true || (typeof u.custom_label === 'string' && u.custom_label.trim().toLowerCase() === 'true');
+      const verifiedUnitLabel = (isCustomFlag && u.label)
+        ? cleanGeminiUnitFallbackLabel(u.label, colName, idx)
+        : '';
       const canonicalPieceLabel = matched ? formatCanonicalPieceTitle(matched, colName) : '';
-      const displayLabel = customLabel
-        ? customLabel
-        : (canonicalPieceLabel && !isLegacyKapak(canonicalPieceLabel))
-          ? canonicalPieceLabel
-          : cleanGeminiUnitFallbackLabel(u.label, colName, idx);
+      const displayLabel = explicitCustomText
+        ? explicitCustomText
+        : (verifiedUnitLabel && !isLegacyKapak(verifiedUnitLabel))
+          ? verifiedUnitLabel
+          : (canonicalPieceLabel && !isLegacyKapak(canonicalPieceLabel))
+            ? canonicalPieceLabel
+            : cleanGeminiUnitFallbackLabel(u.label, colName, idx);
       const dims = String(matched?.dimensions || matched?.olcu || '').trim();
       const validDim = dims && dims !== '1' && !isLegacyKapak(dims) && !isPriceLikeText(dims) ? dims : '';
 
