@@ -2475,7 +2475,7 @@ async function syncHomeWithDatabaseSafe() {
 
     // 3. 3 Ana Koleksiyon Kategorisi Kartları
     if (a.categories_section) {
-      const deckSec = document.getElementById('homeCategoryDeck')?.closest('section');
+      const deckSec = document.getElementById('homeCollectionBands') || document.getElementById('homeCategoryDeck')?.closest('section');
       if (deckSec) {
         const sk = deckSec.querySelector('.section-kicker');
         const sh = deckSec.querySelector('.section-heading');

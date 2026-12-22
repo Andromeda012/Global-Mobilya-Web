@@ -468,8 +468,12 @@
   });
 
   // ── 4. OTOMATİK ETKİLEŞİM & ÇEREZ BANNER BAŞLATMA ────────────────────────
-  document.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => renderCookieBanner(false, false), 900);
+  let _telemetryBooted = false;
+  function bootTelemetryAndConsent() {
+    if (_telemetryBooted) return;
+    _telemetryBooted = true;
+
+    setTimeout(() => renderCookieBanner(false, false), 350);
 
     const pageType = document.documentElement.dataset.page || '';
     const params = new URLSearchParams(window.location.search);
@@ -518,5 +522,12 @@
         });
       }
     });
-  });
+  }
+
+  // supabase-config.js bu betiği DOMContentLoaded sonrası enjekte edebileceği için readyState kontrol edilir
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootTelemetryAndConsent, { once: true });
+  } else {
+    bootTelemetryAndConsent();
+  }
 })();

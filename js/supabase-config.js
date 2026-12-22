@@ -54,14 +54,44 @@
   ];
   const B2C_CACHE_KEY = 'gkm_b2c_public_v2';
   const CMS_CACHE_KEY = 'gkm_cms_bundle_v1';
-  const CACHE_SOFT_TTL_MS = 90 * 1000;
-  const CACHE_HARD_TTL_MS = 20 * 60 * 1000;
+  const CACHE_SOFT_TTL_MS = 5 * 1000;
+  const CACHE_HARD_TTL_MS = 15 * 1000;
   let cachedB2CPublicPayload = null;
   let inflightUnifiedPromise = null;
   let cachedCmsPromise = null;
   const CMS_KEYS = ['anasayfa_v2', 'koleksiyon_sayfasi', 'galeri_sayfasi', 'iletisim_sayfasi', 'hakkimizda', 'genel'];
 
+  function detectFreshRequest() {
+    let bypass = false;
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get('fresh') === '1' || sp.get('fresh') === 'true') {
+        bypass = true;
+        sp.delete('fresh');
+        const nextSearch = sp.toString();
+        const cleanUrl = window.location.pathname + (nextSearch ? `?${nextSearch}` : '') + window.location.hash;
+        if (window.history && typeof window.history.replaceState === 'function') {
+          window.history.replaceState(null, '', cleanUrl);
+        }
+      }
+      const navEntry = performance.getEntriesByType?.('navigation')?.[0];
+      if (navEntry && navEntry.type === 'reload') {
+        bypass = true;
+      }
+    } catch (_) {}
+    if (bypass) {
+      try {
+        sessionStorage.removeItem(B2C_CACHE_KEY);
+        sessionStorage.removeItem(CMS_CACHE_KEY);
+      } catch (_) {}
+    }
+    return bypass;
+  }
+
+  let _forceFreshSession = detectFreshRequest();
+
   function readSessionCache(key, maxAgeMs) {
+    if (_forceFreshSession) return null;
     try {
       if (typeof sessionStorage === 'undefined') return null;
       const raw = sessionStorage.getItem(key);
@@ -83,15 +113,18 @@
     } catch (_) {}
   }
 
-  function fetchUnifiedFromNetwork() {
-    if (inflightUnifiedPromise) return inflightUnifiedPromise;
+  function fetchUnifiedFromNetwork(forceFresh = false) {
+    if (inflightUnifiedPromise && !forceFresh) return inflightUnifiedPromise;
+    const useFresh = Boolean(forceFresh || _forceFreshSession);
     inflightUnifiedPromise = (async () => {
       for (const ep of B2C_API_ENDPOINTS) {
         try {
-          const res = await fetch(ep, { method: 'GET', cache: 'default' });
+          const reqUrl = useFresh ? `${ep}${ep.includes('?') ? '&' : '?'}fresh=1&_t=${Date.now()}` : ep;
+          const res = await fetch(reqUrl, { method: 'GET', cache: useFresh ? 'no-store' : 'default' });
           if (res.ok) {
             const json = await res.json();
             if (json && json.ok) {
+              _forceFreshSession = false;
               cachedB2CPublicPayload = json;
               writeSessionCache(B2C_CACHE_KEY, json);
               if (typeof syncTurnstileFromPayload === 'function') syncTurnstileFromPayload(json);
@@ -107,16 +140,16 @@
     return inflightUnifiedPromise;
   }
 
-  async function fetchUnifiedB2CPublicCatalog() {
-    if (cachedB2CPublicPayload) return cachedB2CPublicPayload;
-    const stored = readSessionCache(B2C_CACHE_KEY, CACHE_HARD_TTL_MS);
+  async function fetchUnifiedB2CPublicCatalog(forceFresh = false) {
+    if (!forceFresh && !_forceFreshSession && cachedB2CPublicPayload) return cachedB2CPublicPayload;
+    const stored = !forceFresh ? readSessionCache(B2C_CACHE_KEY, CACHE_HARD_TTL_MS) : null;
     if (stored?.data) {
       cachedB2CPublicPayload = stored.data;
       if (typeof syncTurnstileFromPayload === 'function') syncTurnstileFromPayload(stored.data);
-      if (stored.isStale) fetchUnifiedFromNetwork().catch(() => {});
+      if (stored.isStale) fetchUnifiedFromNetwork(true).catch(() => {});
       return cachedB2CPublicPayload;
     }
-    return fetchUnifiedFromNetwork();
+    return fetchUnifiedFromNetwork(forceFresh || _forceFreshSession);
   }
 
   // Cloudflare Turnstile Bot Koruması Yöneticisi (Site Key tanımlandığında otomatik aktif olur)
@@ -1005,21 +1038,10 @@
       return data[0].data;
     },
 
-    async getCmsBundle() {
+    async getCmsBundle(forceFresh = false) {
+      if (forceFresh) cachedCmsPromise = null;
       if (!cachedCmsPromise) {
         cachedCmsPromise = (async () => {
-          const stored = readSessionCache(CMS_CACHE_KEY, CACHE_HARD_TTL_MS);
-          if (stored?.data) {
-            syncTurnstileFromPayload({ cms: stored.data });
-            if (stored.isStale) fetchUnifiedFromNetwork().catch(() => {});
-            return stored.data;
-          }
-          const pub = await fetchUnifiedB2CPublicCatalog().catch(() => null);
-          if (pub?.cms && typeof pub.cms === 'object' && Object.keys(pub.cms).length) {
-            writeSessionCache(CMS_CACHE_KEY, pub.cms);
-            syncTurnstileFromPayload(pub);
-            return pub.cms;
-          }
           const out = {};
           try {
             const rows = await restSelect(`site_settings?key=in.(${CMS_KEYS.join(',')})&select=key,data`);
@@ -1032,6 +1054,20 @@
           if (Object.keys(out).length) {
             writeSessionCache(CMS_CACHE_KEY, out);
             syncTurnstileFromPayload({ cms: out });
+            // Arka planda B2C public env (Turnstile key vb.) senkronizasyonunu tetikle
+            fetchUnifiedB2CPublicCatalog(forceFresh).catch(() => {});
+            return out;
+          }
+          const stored = !forceFresh ? readSessionCache(CMS_CACHE_KEY, CACHE_HARD_TTL_MS) : null;
+          if (stored?.data) {
+            syncTurnstileFromPayload({ cms: stored.data });
+            return stored.data;
+          }
+          const pub = await fetchUnifiedB2CPublicCatalog(forceFresh).catch(() => null);
+          if (pub?.cms && typeof pub.cms === 'object' && Object.keys(pub.cms).length) {
+            writeSessionCache(CMS_CACHE_KEY, pub.cms);
+            syncTurnstileFromPayload(pub);
+            return pub.cms;
           }
           return out;
         })();
